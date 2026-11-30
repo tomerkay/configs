@@ -20,6 +20,33 @@ it, so a session that imports this file loads every reference with it.
 - **`SendFeedback` and auto memory**: @references/off-switches.md
 - **The handoff directory and its cleanup**: @references/handoff.md
 
+## Hooks
+
+Loaded with this folder as a plugin, the hooks under `hooks/` hold the
+rules a command can break whoever allowed it. Each one's docstring says
+exactly what it stops, and `--selftest` runs its cases.
+
+- **`words.py` asks** before a call that needs my words for that one call,
+  in every state of the session.
+- **`guards.py` denies** a push, a commit on a default branch, an `rm`
+  chained with other work and a write under `/tmp` I did not name, and
+  asks before a new worktree.
+- **`scratch_paths.py` records** the `/tmp` paths my own messages name,
+  which `guards.py` lets a write land in.
+- **`config_guard.py` asks** before any change to this skill's config.
+
+**The config is `~/.config/tkay-house-rules.json`**: `hooks` switches
+`words.py`, `guards.py` or `scratch_paths.py` off by its name (the config
+guard has no switch), `repos_on_default_branch` lists the repos committed
+on their default branch by design, `alert_channels` the chat channels
+whose alert threads take an investigation's summary unasked, and
+`workplace_extension` a file of rows a workplace adds. With no file every
+hook runs on its generic rows; a file that does not load makes `words.py`
+and `guards.py` deny every call they guard until it is fixed.
+
+**`python3 hooks/<hook>.py --decide [--open] <command>`** prints what one
+deciding hook would answer for a Bash command, without running it.
+
 ## Shared references
 
 The references below are shared with other skills of mine and kept in this

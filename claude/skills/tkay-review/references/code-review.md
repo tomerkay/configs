@@ -805,6 +805,7 @@ break of it blocks:
 | **IM7** | a check costs what its answer is worth | A check costs what its answer is worth | 🟡 | it sits on a hot path |
 | **IM8** | tests check the contract, not the code | Tests check the contract, not the code | 🟡 | a 🟠 of the test rule in "Rules that keep the tags honest" |
 | **IM9** | enums over strings | Enums over strings | 🟡 | a string value already misspelled somewhere |
+| **IM10** | on a hot path, a measurement decides the cost, both ways | Performance: the measurement decides, both ways | 🟠 | the code is on a hot path and builds costly state per call, or its cost grows faster than its input |
 
 - **A section that holds at both levels gives a row in each**, worded for
   that level: Over-engineering (**DS10**, **IM1**), One source of truth
@@ -816,6 +817,15 @@ break of it blocks:
   one, and none is split across two. Against a plan, it also checks that
   the code's owner, state and interface are the plan's; with no plan
   given, "How we know" says that check was skipped.
+- **IM10 judges each function on a hot path, as `clean-code.md`'s
+  Performance section defines one, whose per-call work the branch adds
+  or changes.** "How we know" names what one call builds and how its
+  cost grows with the input, read from the code; when a one-off
+  measurement is cheap, the review runs it and gives the numbers, as it
+  runs tests. A commit that claims a cost carries the measurement in its
+  body, which the review reads against the code. An optimisation that
+  adds complexity with no measurement behind it is a 🟡 break of
+  **IM10**, never of **IM5**.
 - **Call** - ✅ Holds, a colour and Broken with what is broken, or
   ➖ Irrelevant when the branch's code never touches the rule; "How we
   know" then says why, such as "the branch takes no lock".
@@ -1148,7 +1158,7 @@ included.
   - A name that holds more than its words say, is named for a cause instead of a meaning, or kept its name after its meaning changed (see "A name means one thing, literally" in `clean-code.md`) → 🟡. A reader already acting on the literal word and doing the wrong thing → 🔴 for that reader, with the rename as the fix. A label (enum, metric label value, status word) whose words are false for some case that produces it → 🟡.
   - Clever code a plain version replaces with the same behaviour → 🟡. Clever code hiding a bug you traced → 🔴 for the bug, and the plain version is the fix.
   - Suspicious logic you traced and it's genuinely wrong → 🔴. Suspicious logic you can't prove either way → 🟠, and say what would prove it.
-  - Perf: measurable regression on the per-request path → 🟠 minimum. Cold path → 🟡.
+  - Perf: measurable regression on a hot path → 🟠 minimum. Cold path → 🟡.
   - The test rule: a test pins a promise - a behaviour the component's callers rely on, never each function behind it. "Tests check the contract, not the code" in `clean-code.md` says what a good one checks.
     - **No test**: a promise the branch adds or changes with no test through the component's public interface → 🟠 when a unit test could fail on the code without it: the promise can break and nothing will notice. A bug fix is one, with the bug as the promise. When no unit test could - a race, a behaviour only a live cluster shows, a change to config alone - it is 🟡, and the bracket names which of those it is. A test the spec names that the branch does not have is a "No test" finding too, and that one is 🟠 whatever kind of test it is: the spec asked for it, so the branch can add it.
     - **Every test the branch adds or changes is asked these questions**, the first two from Google's [What to look for in a code review](https://google.github.io/eng-practices/review/reviewer/looking-for.html):

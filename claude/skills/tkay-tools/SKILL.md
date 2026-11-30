@@ -24,3 +24,22 @@ description: How tool calls run - shell commands, file reads and MCP tools alike
 
 **Read the reference before the call that needs it.** Never answer from
 memory of a reference you have not read this session.
+
+## Hooks
+
+Loaded with this folder as a plugin. Each script's docstring says what it
+does, and `--selftest` runs its cases where it has one.
+
+- **`hooks/rate.py`** opens every Bash call's description with what the
+  command can change, as `hooks/command_parser.py` rates it; the parser's
+  docstring gives the config, `~/.config/tkay-tools.json`, and the
+  extension it names.
+- **`hooks/config_guard.py`** asks before any change to the config of the
+  skill it runs from.
+- **`python3 hooks/decide.py [--open] <command>`** prints what the Bash
+  hooks of every `tkay-` skill in the folder this one sits in would decide
+  for a command, without running it.
+
+`command_parser.py`, `hook_support.py` and `config_guard.py` are shared:
+a skill whose hooks need one links it into its own `hooks/` folder, and a
+change to one is tested against every hook that imports it.

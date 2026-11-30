@@ -1,0 +1,4 @@
+{
+  "name": "tkay-house-rules",
+  "description": "Asks before a call that needs the user's words, denies a push, a commit on a default branch and a write to an unnamed /tmp path, and records the /tmp paths the user names"
+}

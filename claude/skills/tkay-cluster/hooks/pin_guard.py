@@ -11,7 +11,8 @@ request for help, need neither.
 It only denies, never asks, and never changes a call's input. A crash exits non-zero, and
 the hook's `|| exit 2` blocks the call.
 
-`pin_guard.py --selftest` runs the decision table's cases.
+`pin_guard.py --selftest` runs the decision table's cases; `--decide [--open] <command>`
+prints what it decides for one command.
 """
 
 import json
@@ -135,6 +136,12 @@ def main():
         json.dump(result, sys.stdout)
 
 
+def decide_command(command, _gate_open):
+    """What the hook decides for one command, as (decision, reason) or None."""
+    reason = denial(command)
+    return ("deny", reason) if reason else None
+
+
 def selftest():
     cases = [
         # (command, the reason it is denied for, or None when it passes)
@@ -243,7 +250,16 @@ def selftest():
         failures += not ok
         print(f"{'ok  ' if ok else 'FAIL'} payload {payload} -> {got}"
               + ("" if ok else f" (want {expected})"))
-    total = len(cases) + len(payload_cases)
+    # The --decide mode answers with the same decision as the hook.
+    decide_cases = [("kubectl get pods", ("deny", KUBECTL_CONTEXT)),
+                    ("kubectl get pods --context X -n Y", None)]
+    for command, expected in decide_cases:
+        got = decide_command(command, False)
+        ok = got == expected
+        failures += not ok
+        print(f"{'ok  ' if ok else 'FAIL'} decide {command} -> {got}"
+              + ("" if ok else f" (want {expected})"))
+    total = len(cases) + len(payload_cases) + len(decide_cases)
     print(f"\n{total - failures}/{total} passed")
     return failures == 0
 
@@ -251,4 +267,8 @@ def selftest():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--selftest"]:
         sys.exit(0 if selftest() else 1)
+    if sys.argv[1:2] == ["--decide"]:
+        from hook_support import decide_cli
+        decide_cli(sys.argv[1:], decide_command)
+        sys.exit(0)
     main()

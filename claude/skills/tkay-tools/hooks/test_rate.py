@@ -374,5 +374,46 @@ with tempfile.TemporaryDirectory() as tmp:
           json.loads(hooked.stdout or "{}").get("hookSpecificOutput", {}).get("updatedInput", {}).get("description"),
           f"{READ} · d")
 
+# changes_only_outside_repos: true only when everything an invocation is known to change
+# lies outside every repo - an HTTP write that also saves the reply where it runs is not.
+command_parser.load_extension(None)
+ONLY_OUTSIDE_CASES = [
+    # (program, args, expected)
+    ("ls", ["-la"], False),
+    ("pkill", ["-f", "server"], True),
+    ("curl", ["-X", "POST", "https://h/x"], True),
+    ("curl", ["-X", "POST", "https://h/x", "-o", "f"], False),
+    ("curl", ["-X", "POST", "https://h/x", "-o", "/dev/null"], True),
+    ("curl", ["-X", "POST", "https://h/x", "-O"], False),
+    ("wget", ["--body-data", "a", "https://h/x"], False),
+    ("wget", ["-O", "-", "--body-data", "a", "https://h/x"], True),
+    ("wget", ["--output-document=-", "--body-data", "a", "https://h/x"], True),
+    ("xh", ["https://h/x", "a=1"], True),
+    ("xh", ["https://h/x", "a=1", "--download"], False),
+    ("xh", ["https://h/x", "a=1", "-o", "out.json"], False),
+    # A file written besides the reply - headers, cookies, a trace, a log, a session - is a
+    # local write too, unless it goes to a stream.
+    ("curl", ["-X", "POST", "https://h/x", "-D", "h.txt"], False),
+    ("curl", ["-X", "POST", "https://h/x", "-D", "-"], True),
+    ("curl", ["-X", "POST", "https://h/x", "--dump-header=/dev/stderr"], True),
+    ("curl", ["-X", "POST", "https://h/x", "-cjar"], False),
+    ("curl", ["-X", "POST", "https://h/x", "--cookie-jar", "jar"], False),
+    ("curl", ["-X", "POST", "https://h/x", "--trace-ascii", "t.txt"], False),
+    ("curl", ["-X", "POST", "https://h/x", "--stderr", "e.txt"], False),
+    ("curl", ["-X", "POST", "https://h/x", "--libcurl", "c.c"], False),
+    ("curl", ["-X", "POST", "https://h/x", "--etag-save", "e"], False),
+    ("curl", ["-X", "POST", "https://h/x", "--hsts", "h"], False),
+    ("curl", ["-X", "POST", "https://h/x", "--alt-svc", "a"], False),
+    ("wget", ["-O", "-", "-o", "log.txt", "--body-data", "a", "https://h/x"], False),
+    ("wget", ["-O", "-", "-a", "log.txt", "--body-data", "a", "https://h/x"], False),
+    ("wget", ["-O", "-", "--save-cookies", "c.txt", "--body-data", "a", "https://h/x"], False),
+    ("wget", ["-O", "-", "-o", "/dev/null", "--body-data", "a", "https://h/x"], True),
+    ("xh", ["https://h/x", "a=1", "--session=./s.json"], False),
+    ("xh", ["https://h/x", "a=1", "--session", "s"], False),
+]
+for prog, args, expected in ONLY_OUTSIDE_CASES:
+    check(f"only outside repos: {prog} {' '.join(args)}",
+          command_parser.changes_only_outside_repos(prog, args), expected)
+
 print(f"\n{'all passed' if not failures else f'{failures} failed'}")
 sys.exit(1 if failures else 0)

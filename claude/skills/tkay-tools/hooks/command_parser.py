@@ -28,6 +28,12 @@ to the tables below and never replaces an entry; every name in it is optional:
                         writes, or None, for a caller that judges where writes land
     READ_ONLY_SCRIPTS   {path}: Python scripts that change nothing, READ unless Python's
                         -i follows the script with stdin's code
+    OUTSIDE_ASKS        {program: reason(args)}: invocations that change state outside
+                        every repo which the user decides on, each giving what it changes,
+                        or None for an invocation that changes no such state
+
+The extension module itself stays readable as `extension` once it loads, so a hook can read
+a table of its own from the same file; with none loaded it is None.
 
 A config or an extension that fails to load - unreadable, a clash with a built-in entry,
 a value of the wrong type - leaves every rating UNCLASSIFIED: a personal tool rated
@@ -35,6 +41,7 @@ generically could read green.
 """
 
 import contextlib
+import enum
 import importlib.util
 import json
 import os
@@ -111,6 +118,7 @@ PUBLISHING_SCRIPTS = set()
 SCRIPT_HANDLERS = {}
 SCRIPT_OUTPUTS = {}
 READ_ONLY_SCRIPTS = set()
+OUTSIDE_ASKS = {}
 
 GENERIC_READ_WORDS = {"list", "describe", "get", "show", "read", "info", "version", "help",
                       "status", "whoami", "print-access-token", "print-identity-token",
@@ -1909,6 +1917,652 @@ def python_script(args):
     return run[1] if run and run[0] == "script" else None
 
 
+# ----- where a command runs and what it writes ----------------------------------------
+
+# The words that open and close a compound command, whose body a pipe runs apart.
+COMPOUND_OPENERS = {"if", "while", "until", "for", "case", "select", "{"}
+COMPOUND_CLOSERS = {"fi", "done", "esac", "}"}
+CHDIR_PROGRAMS = {"cd", "pushd", "popd"}
+# Wrappers that run the program as a process of its own, so a `cd` behind one moves no
+# directory of the shell's.
+CHILD_WRAPPERS = {"env", "nohup", "nice", "stdbuf", "caffeinate", "timeout"}
+# GOTCHA: brace expansion, a variable or a substitution can turn a relative word into an
+# absolute path, so such a word is never joined to the working directory.
+SHELL_EXPANSION_CHARS = set("${`")
+
+
+def resolved_dir(base, path):
+    """base joined with path, or None when either is known only once the command runs."""
+    path = os.path.expanduser(path)
+    if "$" in path:
+        return None
+    if os.path.isabs(path):
+        return path
+    return None if base is None else os.path.join(base, path)
+
+
+def path_from(here, path):
+    """path as a command run in here opens it, or None when only the shell knows."""
+    if os.path.isabs(path):
+        return path
+    if here is None or SHELL_EXPANSION_CHARS & set(path):
+        return None
+    return os.path.join(here, path)
+
+
+def env_chdir(here, segment):
+    """here, moved by every -C or --chdir an env ahead of the segment's program gives, or
+    None when only the shell knows where."""
+    prefix, _ = split_prefix(segment)
+    after_env = False
+    for k, w in enumerate(prefix):
+        if w == "env":
+            after_env = True
+            continue
+        if not after_env:
+            continue
+        value = None
+        if w in ("-C", "--chdir") and k + 1 < len(prefix):
+            value = prefix[k + 1]
+        elif w.startswith("--chdir="):
+            value = w.split("=", 1)[1]
+        elif w.startswith("-C") and len(w) > 2:
+            value = w[2:]
+        if value is not None:
+            here = resolved_dir(here, value)
+    return here
+
+
+def cd_sticks(segments, apart):
+    """For each segment, whether a `cd` in it moves the rest of the line.
+
+    Only a `cd` the line's own shell runs does: not one apart from it, and not one inside
+    a compound command, which the shell runs in a process of its own when it is piped or
+    sent to the background.
+    """
+    sticks, depth = [], 0
+    for segment, alone in zip(segments, apart):
+        for word in segment:
+            if word in COMPOUND_OPENERS:
+                depth += 1
+            elif word in COMPOUND_CLOSERS:
+                depth = max(depth - 1, 0)
+            elif word not in TRANSPARENT:
+                break
+        sticks.append(not alone and depth == 0)
+    return sticks
+
+
+def cd_target(here, prog, args):
+    """The directory a `cd`, `pushd` or `popd` with these args moves to, or None when it is
+    known only at run time.
+
+    A `popd`, and a `pushd` with no directory or with +N / -N, land on a directory stack
+    entry, which may predate this command.
+    """
+    pos = positionals(args)
+    if prog == "cd":
+        return resolved_dir(here, pos[0] if pos else "~")
+    if prog == "pushd" and pos and not pos[0].startswith("+"):
+        return resolved_dir(here, pos[0])
+    return None
+
+
+def uv_runs_module(args):
+    """True when uv run's own options ask it to run a module: --module, or an m in a bundle
+    of short flags, which takes no value of its own."""
+    return any(a == "--module" or (not a.startswith("--") and "m" in uv_short_flags(a)[0])
+               for a in uv_run_options(args) if a.startswith("-"))
+
+
+def uv_directory(words):
+    """The directory uv's --directory moves to before it runs anything, as typed, or None.
+    The last one given wins, before the subcommand or among `uv run`'s options."""
+    words = strip_prefix(words)
+    if not words or program_of(words) != "uv":
+        return None
+    args = words[1:]
+    i = uv_subcommand(args)
+    options = args if i is None else args[:i]
+    if i is not None and args[i] == "run":
+        options = options + uv_run_options(args)
+    value = None
+    for k, a in enumerate(options):
+        if a == "--directory" and k + 1 < len(options):
+            value = options[k + 1]
+        elif a.startswith("--directory="):
+            value = a.split("=", 1)[1]
+    return value
+
+
+def uv_here(here, words):
+    """The directory a uv command runs in: here, moved by its --directory, or None when
+    only the shell knows it."""
+    directory = uv_directory(words)
+    return here if directory is None else resolved_dir(here, directory)
+
+
+def uv_run_command(here, words):
+    """Where and what a `uv run` runs, through every `uv run` the words start with, or here
+    and the words as they are: uv runs it as the segment's own command, in the directory
+    its --directory names, so its writes are that command's, from there."""
+    while words and program_of(words) == "uv" and uv_runs(words[1:]):
+        raw = uv_run_tail(words[1:])
+        tail = strip_prefix(raw)
+        if not tail:
+            break
+        here, words = env_chdir(uv_here(here, words), raw), tail
+    return here, words
+
+
+def invocations_with_moves(command):
+    """invocations(command), each with whether it is a `cd` that moves the rest of the
+    command: a nested one, run by `bash -c`, `xargs` or `find -exec`, never does."""
+    for line in command_lines(command):
+        try:
+            segments, _, apart, _ = parse_line(line)
+        except ValueError:
+            continue
+        for segment, sticks in zip(segments, cd_sticks(segments, apart)):
+            for n, (prog, args) in enumerate(invocations_in(segment)):
+                yield prog, args, sticks and n == 0
+
+
+def rm_paths(args):
+    if "--" in args:
+        end = args.index("--")
+        return positionals(args[:end]) + args[end + 1:]
+    return positionals(args)
+
+
+def cp_paths(args):
+    """The paths a cp may write: its last operand, or with a -t every operand and every value
+    inside a -t flag word, since the target can then stand anywhere on the line."""
+    end = args.index("--") if "--" in args else len(args)
+    operands = positionals(args[:end]) + args[end + 1:]
+    targets = []
+    for a in args[:end]:
+        if a.startswith("--t"):
+            targets.append(a.partition("=")[2])
+        elif a[:1] == "-" and a[1:2] != "-" and "t" in a[1:]:
+            targets.append(a[a.index("t", 1) + 1:])
+    if not targets:
+        return operands[-1:]
+    return operands + [t for t in targets if t]
+
+
+def ln_paths(args):
+    """The paths an ln may write: the links it makes, which stand where cp's target does. With
+    one operand the link lands in the working directory under the target's name, so nothing
+    is returned."""
+    end = args.index("--") if "--" in args else len(args)
+    if len(positionals(args[:end]) + args[end + 1:]) < 2:
+        return []
+    return cp_paths(args)
+
+
+def mode_paths(args):
+    """The paths a chmod, chown or chgrp changes: every operand after the mode or the
+    owner, which `--reference` replaces. A mode that starts with `-`, such as `-x`,
+    reads as a flag, so the first path is dropped as the mode and the rest still hold."""
+    operands = rm_paths(args)
+    if has_flag(args, "--reference"):
+        return operands
+    return operands[1:]
+
+
+def split_value_cluster(args, value_flags):
+    """args with each short-flag cluster whose last letter alone takes a value split before
+    that letter, so `-Dm 644` reads as `-D -m 644`; an earlier value letter takes the rest
+    of the cluster as its value, as getopt reads it."""
+    out = []
+    for k, a in enumerate(args):
+        if a == "--":
+            return out + args[k:]
+        if (len(a) > 2 and a[0] == "-" and a[1] != "-" and "-" + a[-1] in value_flags
+                and not any("-" + c in value_flags for c in a[1:-1])):
+            out += [a[:-1], "-" + a[-1]]
+        else:
+            out.append(a)
+    return out
+
+
+def may_be_folder(here, path):
+    """True when path names a folder from where the command stands, or where that is is
+    known only once the command runs."""
+    if os.path.basename(path.rstrip("/")) in (".", ".."):
+        return True
+    full = resolved_dir(here, path)
+    return full is None or os.path.isdir(full)
+
+
+# Writers that copy, move or link sources to a target, by the targets each may write. An
+# ln of one operand makes its link in the working directory.
+COPY_WRITERS = {"cp": cp_paths, "mv": cp_paths, "install": cp_paths,
+                "ln": lambda args: ln_paths(args) or ["."],
+                "rsync": lambda args: positionals(args)[-1:]}
+# The options of those writers that take a value, which is no source.
+COPY_VALUE_FLAGS = {
+    "install": {"-m", "--mode", "-o", "--owner", "-g", "--group", "--suffix"},
+    "rsync": {"-e", "--rsh", "-f", "--filter", "--exclude", "--include",
+              "--exclude-from", "--include-from", "--files-from", "--rsync-path"},
+}
+# Writers whose every positional is a path they create, change or delete.
+PATH_WRITERS = {"mkdir", "touch", "tee", "truncate", "rm"}
+IN_PLACE_EDITORS = {"sed", "gsed", "perl", "ruby"}
+
+
+def changes_file(command, matches, name, cwd):
+    """True when a redirect, or a writer the command names, changes a file `matches` takes:
+    the target of a cp, mv, ln, install or rsync, and the file each source lands as when
+    that target is a folder; the sources of an mv; the of= of a dd; the path of a tee,
+    touch, truncate or rm; or a file an in-place editor rewrites. A copy from one only reads
+    it. A relative folder target counts from where the writer runs: the line's working
+    directory, which follows every cd the line's own shell runs, never one a child wrapper
+    runs, and is unknown after one that may not stick, then moved by any env -C ahead of the
+    writer. A line the lexer cannot split changes one when it holds `name`."""
+    here = cwd
+    for line in command_lines(command):
+        try:
+            segments, targets, apart, _ = parse_line(line)
+        except ValueError:
+            return name in line
+        if any(matches(t) for t in targets):
+            return True
+        for words, moves in zip(segments, cd_sticks(segments, apart)):
+            raw, at = words, env_chdir(here, words)
+            words = strip_prefix(words)
+            if not words:
+                continue
+            prog, args = program_of(words), words[1:]
+            if prog in CHDIR_PROGRAMS:
+                if not CHILD_WRAPPERS & set(split_prefix(raw)[0]):
+                    here = cd_target(here, prog, args) if moves else None
+                continue
+            if prog in COPY_WRITERS:
+                value_flags = COPY_VALUE_FLAGS.get(prog, ())
+                args = split_globals(split_value_cluster(args, value_flags), value_flags)[0]
+                paths = COPY_WRITERS[prog](args)
+                sources = [s for s in positionals(args) if s not in paths]
+                # A source copied into a folder lands there under its own name.
+                paths += [os.path.join(p, os.path.basename(s.rstrip("/")))
+                          for p in paths if p.endswith("/") or len(sources) > 1
+                          or may_be_folder(at, p)
+                          for s in sources]
+                # A move also takes its sources away.
+                if prog == "mv":
+                    paths += sources
+            elif prog == "dd":
+                paths = [a[len("of="):] for a in args if a.startswith("of=")]
+            elif prog in PATH_WRITERS:
+                paths = rm_paths(args) if prog == "rm" else positionals(args)
+            elif prog in IN_PLACE_EDITORS and edits_in_place(args):
+                paths = positionals(args)
+            else:
+                continue
+            if any(matches(p) for p in paths):
+                return True
+    return False
+
+
+def config_file_matcher(config_path):
+    """A `matches` for changes_file: true for config_path, or a relative path of its name,
+    whose folder only the shell knows."""
+    real, name = os.path.realpath(config_path), os.path.basename(config_path)
+
+    def matches(path):
+        path = os.path.expanduser(path.rstrip("/"))
+        if os.path.basename(path) != name:
+            return False
+        return not os.path.isabs(path) or os.path.realpath(path) == real
+    return matches
+
+
+# ----- what a command changes outside every repo --------------------------------------
+
+class Outside(enum.Enum):
+    """A change an invocation makes to state no repo holds: a remote, a registry, a
+    cluster, the kube context, running processes. The detail beside it, where one is
+    given, names the URL, the verb or the reason."""
+    PUSH_BRANCH = "pushes a branch"
+    PUSH_IMAGE = "pushes an image"
+    REMOTE_TAG = "creates a remote tag or release"
+    PUBLISHING_SCRIPT = "runs a publishing script"
+    KILL_BY_NAME = "kills processes by name"
+    MR_MOVE = "moves an MR or its review threads"
+    API_WRITE = "writes through a code host's API"
+    HTTP_WRITE = "sends an HTTP write to a remote host"
+    CONTEXT_SWITCH = "switches the kube context or namespace"
+    RUNTIME_VERB = "runs a cluster verb built at run time"
+    KUBECTL_WRITE = "writes live cluster state"
+    POD_WRITE = "changes what runs or is stored inside a pod"
+    HELM_FORCE_CONFLICTS = "takes field ownership with --force-conflicts"
+    HELM_RELEASE_MOVE = "deletes or rewinds a release"
+    HELM_DEPLOY = "changes what runs on the cluster"
+    HELM_REUSE_VALUES = "reuses the previous values"
+    HELM_RESET_THEN_REUSE_VALUES = "carries the previous values onto a new chart"
+    HELMFILE_WRITE = "changes what helmfile releases run"
+    EXTENSION_ASK = "changes state the extension names"
+
+
+KUBECTL_CONTEXT_SETTERS = {"use-context", "set-context"}
+
+
+def writes_inside_pod(verb, rest):
+    """An exec that is not a read, a cp whose destination is `pod:path`, or an attach."""
+    if verb == "exec":
+        return classify_kubectl(rest) != READ
+    if verb == "cp":
+        paths = [a for i, a in enumerate(rest)
+                 if not a.startswith("-") and not (i and rest[i - 1] in ("-c", "--container"))]
+        return len(paths) > 2 and ":" in paths[-1]
+    return verb == "attach"
+
+
+# A URL, as opposed to a header or a field whose value merely holds one.
+SCHEME_URL_RE = re.compile(r"^[A-Za-z][\w+.-]*://")
+# xh's `:<port>/path` shorthand, and a bare loopback host curl accepts without a scheme.
+LOOPBACK_BARE_RE = re.compile(r"^(?::\d+|localhost|[\w.-]+\.localhost|127\.\d+\.\d+\.\d+"
+                              r"|\[::1\])(?::\d+)?(?:/|$)")
+WGET_BODY_FLAGS = ("--post-data", "--post-file", "--body-data", "--body-file")
+
+
+def curl_request(args):
+    """The method curl sends and its URL: a body makes a POST unless -G turns it into a query."""
+    explicit = has_flag(args, "-X", "--request") or any(
+        a.startswith("-X") and len(a) > 2 for a in args)
+    if explicit:
+        method = http_method(args, "-X", "--request")
+    elif curl_sends_body(args) and not has_flag(args, "-G", "--get"):
+        method = "POST"
+    else:
+        method = "GET"
+    url = next((args[i + 1] for i, a in enumerate(args[:-1]) if a == "--url"), None)
+    if url is None:
+        url = next((a for a in args if SCHEME_URL_RE.match(a) or LOOPBACK_BARE_RE.match(a)),
+                   "")
+    return method, url
+
+
+def wget_request(args):
+    method = next((a.split("=", 1)[1].upper() for a in args if a.startswith("--method=")), None)
+    if method is None and "--method" in args[:-1]:
+        method = args[args.index("--method") + 1].upper()
+    if method is None:
+        method = "POST" if has_flag(args, *WGET_BODY_FLAGS) else "GET"
+    url = next((a for a in args if SCHEME_URL_RE.match(a)), None)
+    if url is None:
+        pos = positionals(args)
+        url = pos[-1] if pos else ""
+    return method, url
+
+
+def url_is_loopback(url):
+    """Loopback per RFC 6761 section 6.3 and RFC 1122: a URL built at run time is not."""
+    if "$" in url or not url:
+        return False
+    if url.startswith(":"):
+        return True
+    host = url.split("://", 1)[-1].split("/", 1)[0].rsplit("@", 1)[-1]
+    if host.startswith("["):
+        return host.split("]", 1)[0] == "[::1"
+    host = host.split(":", 1)[0].lower()
+    return (host == "localhost" or host.endswith(".localhost")
+            or bool(re.fullmatch(r"127\.\d+\.\d+\.\d+", host)))
+
+
+def remote_http_write(prog, args):
+    """The URL of an HTTP write this invocation sends to a host that is not loopback, or None."""
+    if prog == "curl":
+        method, url = curl_request(args)
+    elif prog in ("xh", "http", "https"):
+        if has_flag(args, "--offline"):
+            return None
+        method, url = xh_request(args)
+    elif prog == "wget":
+        method, url = wget_request(args)
+    else:
+        return None
+    if method in SAFE_HTTP_METHODS or url_is_loopback(url):
+        return None
+    return url or "a URL the hook cannot read"
+
+
+def creates_remote_tag(args):
+    rest, _ = split_globals(args, GH_GLOBAL_VALUE_FLAGS)
+    pos = positionals(rest)
+    if pos[:2] == ["release", "create"]:
+        return True
+    return (pos[:1] == ["api"] and classify_gh(args) == WRITE
+            and any(re.search(r"/(repository/tags|releases)\b", a) for a in pos[1:]))
+
+
+# Opening, closing, merging or approving an MR/PR, and posting to, resolving or reopening
+# its review threads. A rebase or branch update of an MR pushes to its branch, so it counts
+# too. `new` and glab's `for` create an MR, and glab's `accept` merges one.
+MR_MOVES = {"create", "new", "for", "reopen", "close", "merge", "accept", "approve", "rebase",
+            "update-branch", "comment", "review"}
+MR_API_MOVE_RES = (
+    re.compile(r"/(?:merge_requests|pulls)/?$"),
+    re.compile(r"/(?:merge_requests|pulls)/[^/]+/(?:merge|approve|auto_merge"
+               r"|merge_when_pipeline_succeeds|rebase|update-branch)/?$"),
+    # Branch writes that skip `git push`: GitLab's commit, file and branch API, GitHub's
+    # refs, merges and contents API.
+    re.compile(r"/(?:repository/(?:commits|files|branches)|git/refs|merges|contents)(?:/|$)"),
+    # Review threads. A GitLab draft note stays private until it is published. GitHub files a
+    # PR's conversation under the issues API, so issue comments count too.
+    re.compile(r"/merge_requests/[^/]+/(?:notes|discussions"
+               r"|draft_notes/(?:bulk_publish|[^/]+/publish))(?:/|$)"),
+    re.compile(r"/(?:pulls/[^/]+/(?:comments|reviews)|pulls/comments|issues/[^/]+/comments)"
+               r"(?:/|$)"),
+)
+MR_ITEM_RE = re.compile(r"/(?:merge_requests|pulls)/[^/]+/?$")
+MR_STATE_FIELD_RE = re.compile(r"(?:-[fF]|--(?:raw-)?field=)?(?:state|state_event)=")
+GRAPHQL_MOVE_RE = re.compile(r"(?i)mutation[\s\S]*(?:merge|approve|close|reopen|pullrequest"
+                             r"|createref|updateref|commitonbranch|note|discussion"
+                             r"|reviewthread|addcomment)")
+# An MR's own title or description, and a draft note: the API writes on an MR that stay
+# its author's to make.
+MR_DRAFT_NOTE_RE = re.compile(r"/merge_requests/[^/]+/draft_notes(?:/[^/]+)?/?$")
+
+
+def mr_api_moves(args, pos):
+    if pos[1:2] == ["graphql"]:
+        return any(GRAPHQL_MOVE_RE.search(a) for a in args)
+    if classify_gh(args) == READ:
+        return False
+    paths = [a.split("?", 1)[0] for a in pos[1:]]
+    if any(r.search(p) for r in MR_API_MOVE_RES for p in paths):
+        return True
+    # A body from --input can carry the state where no argument shows it.
+    return (any(MR_ITEM_RE.search(p) for p in paths)
+            and (has_flag(args, "--input") or any(MR_STATE_FIELD_RE.match(a) for a in args)))
+
+
+def moves_mr(prog, args):
+    if prog not in ("gh", "glab"):
+        return False
+    rest, _ = split_globals(args, GH_GLOBAL_VALUE_FLAGS)
+    pos = positionals(rest)
+    if pos[:1] == ["api"]:
+        return mr_api_moves(rest, pos)
+    if pos[:1] not in (["mr"], ["pr"]):
+        return False
+    sub = pos[1] if len(pos) > 1 else ""
+    if sub == "note":
+        return pos[2:3] != ["list"] and (pos[2:3] != ["draft"] or pos[3:4] == ["publish"])
+    return sub in MR_MOVES
+
+
+def api_write_besides_mr_edits(prog, args):
+    """True for a gh or glab api write that moves no MR and edits neither an MR's own title
+    or description nor a draft note."""
+    if prog not in ("gh", "glab"):
+        return False
+    rest, _ = split_globals(args, GH_GLOBAL_VALUE_FLAGS)
+    pos = positionals(rest)
+    if pos[:1] != ["api"] or classify_gh(rest) == READ or mr_api_moves(rest, pos):
+        return False
+    if http_method(rest, "-X", "--method") == "DELETE":
+        return True
+    paths = [a.split("?", 1)[0] for a in pos[1:]]
+    return not any(MR_ITEM_RE.search(p) or MR_DRAFT_NOTE_RE.search(p) for p in paths)
+
+
+def pushes_branch(prog, args):
+    if prog == "git":
+        sub = git_subcommand_args(args)
+        return sub[:1] == ["push"] or sub[:2] == ["lfs", "push"]
+    return prog == "git-lfs" and positionals(args)[:1] == ["push"]
+
+
+def kubectl_effects(args):
+    rest, _ = split_globals(args, KUBECTL_GLOBAL_VALUE_FLAGS)
+    pos = positionals(rest)
+    verb = pos[0] if pos else ""
+    sub = pos[1] if len(pos) > 1 else ""
+    if verb == "config" and sub in KUBECTL_CONTEXT_SETTERS:
+        return [(Outside.CONTEXT_SWITCH, None)]
+    if not pos or verb in KUBECTL_LOCAL or (verb == "version" and "--client" in rest):
+        return []
+    out = []
+    if "$" in verb:
+        out.append((Outside.RUNTIME_VERB, "kubectl"))
+    writes = (verb in KUBECTL_LIVE_WRITES
+              and not (verb == "rollout" and sub in KUBECTL_ROLLOUT_READS))
+    if writes and not dry_run(rest):
+        out.append((Outside.KUBECTL_WRITE, verb))
+    elif writes_inside_pod(verb, rest):
+        out.append((Outside.POD_WRITE, verb))
+    return out
+
+
+def helm_effects(args):
+    rest, _, pos = helm_words(args)
+    sub = pos[0] if pos else ""
+    if not pos or sub in HELM_LOCAL:
+        return []
+    out = []
+    if "$" in sub:
+        out.append((Outside.RUNTIME_VERB, "helm"))
+    if has_flag(rest, "--force-conflicts"):
+        out.append((Outside.HELM_FORCE_CONFLICTS, sub))
+    if sub in HELM_RELEASE_MOVES:
+        out.append((Outside.HELM_RELEASE_MOVE, sub))
+    if sub in ("install", "upgrade") and not dry_run(rest):
+        out.append((Outside.HELM_DEPLOY, sub))
+    if sub in ("install", "upgrade") and has_flag(rest, "--reuse-values"):
+        out.append((Outside.HELM_REUSE_VALUES, sub))
+    if sub in ("install", "upgrade") and has_flag(rest, "--reset-then-reuse-values"):
+        out.append((Outside.HELM_RESET_THEN_REUSE_VALUES, sub))
+    return out
+
+
+def helmfile_effects(args):
+    rest, _ = split_globals(args, HELMFILE_GLOBAL_VALUE_FLAGS)
+    pos = positionals(rest)
+    sub = pos[0] if pos else ""
+    out = []
+    if "$" in sub:
+        out.append((Outside.RUNTIME_VERB, "helmfile"))
+    if sub in HELMFILE_RELEASE_WRITES:
+        out.append((Outside.HELMFILE_WRITE, sub))
+    return out
+
+
+def effects_outside_repos(prog, args):
+    """What one program invocation changes outside every repo, as (Outside, detail) pairs in
+    a fixed order; empty for a request for help."""
+    if help_only(prog, args):
+        return []
+    out = []
+    if ((HANDLERS.get(prog) is classify_docker and pushes_image(args))
+            or (prog == "skopeo" and skopeo_pushes(args))):
+        out.append((Outside.PUSH_IMAGE, None))
+    elif prog == "glab" and creates_remote_tag(args):
+        out.append((Outside.REMOTE_TAG, None))
+    elif prog in PUBLISHING_SCRIPTS or ((PYTHON_RE.fullmatch(prog) or prog == "uv") and any(
+            os.path.basename(a) in PUBLISHING_SCRIPTS for a in positionals(args))):
+        out.append((Outside.PUBLISHING_SCRIPT, None))
+    if pushes_branch(prog, args):
+        out.append((Outside.PUSH_BRANCH, None))
+    if prog in ("pkill", "killall") or (prog == "fuser" and fuser_kills(args)):
+        out.append((Outside.KILL_BY_NAME, None))
+    if moves_mr(prog, args):
+        out.append((Outside.MR_MOVE, None))
+    elif api_write_besides_mr_edits(prog, args):
+        out.append((Outside.API_WRITE, None))
+    url = remote_http_write(prog, args)
+    if url:
+        out.append((Outside.HTTP_WRITE, url))
+    if prog in ("kubectx", "kubens"):
+        out.append((Outside.CONTEXT_SWITCH, None))
+    elif prog in ("kubectl", "k", "oc"):
+        out.extend(kubectl_effects(args))
+    elif prog == "helm":
+        out.extend(helm_effects(args))
+    elif prog == "helmfile":
+        out.extend(helmfile_effects(args))
+    ask = OUTSIDE_ASKS.get(prog)
+    reason = ask(args) if ask else None
+    if reason:
+        out.append((Outside.EXTENSION_ASK, reason))
+    return out
+
+
+WGET_TO_STDOUT = ("-O-", "--output-document=-")
+# The options that make an HTTP client write a local file besides its reply: headers,
+# cookies, a trace, a log, a session.
+SIDE_FILE_FLAGS = {
+    "curl": ("-D", "--dump-header", "-c", "--cookie-jar", "--trace", "--trace-ascii",
+             "--stderr", "--libcurl", "--etag-save", "--hsts", "--alt-svc"),
+    "wget": ("-o", "--output-file", "-a", "--append-output", "--save-cookies"),
+    "xh": ("--session",), "http": ("--session",), "https": ("--session",),
+}
+# Where a side file goes when it lands in no file: a stream, or nowhere.
+SIDE_FILE_SINKS = HARMLESS_TARGETS | {"-"}
+
+
+def side_file_targets(prog, args):
+    """The values of the options that make an HTTP client write a file besides its reply."""
+    targets = []
+    for k, a in enumerate(args):
+        for flag in SIDE_FILE_FLAGS.get(prog, ()):
+            if a == flag:
+                targets.append(args[k + 1] if k + 1 < len(args) else "")
+            elif a.startswith(flag + "="):
+                targets.append(a.split("=", 1)[1])
+            elif len(flag) == 2 and a.startswith(flag) and len(a) > 2:
+                targets.append(a[2:])
+    return targets
+
+
+def writes_local_file(prog, args):
+    """True when an HTTP client also saves a file where it runs: a side file - headers,
+    cookies, a trace, a log, a session - anywhere but a stream; curl's -o to a file, -O or
+    --remote-name; xh's and httpie's -o or --download; wget unless it writes the reply to
+    stdout or fetches nothing."""
+    if any(t not in SIDE_FILE_SINKS for t in side_file_targets(prog, args)):
+        return True
+    if prog == "curl":
+        return (any(t not in STDOUT_SINKS for t in curl_output_targets(args))
+                or has_flag(args, "-O", "--remote-name", "--remote-name-all"))
+    if prog in ("xh", "http", "https"):
+        return has_flag(args, "-d", "--download", "-o", "--output")
+    if prog == "wget":
+        to_stdout = any(a in WGET_TO_STDOUT for a in args) or any(
+            a == "-O" and value == "-" for a, value in zip(args, args[1:]))
+        return not to_stdout and not has_flag(args, "--spider")
+    return False
+
+
+def changes_only_outside_repos(prog, args):
+    """True when everything the invocation is known to change is state outside every repo:
+    it has such an effect, and it saves no local file of its own. A hook that guards repos
+    leaves such an invocation to the hooks that guard that state."""
+    return bool(effects_outside_repos(prog, args)) and not writes_local_file(prog, args)
+
+
 # ----- the extension ------------------------------------------------------------------
 
 CONFIG_PATH = os.path.expanduser("~/.config/tkay-tools.json")
@@ -1917,11 +2571,14 @@ CONFIG_KEY = "rating_extensions"
 # Why the configured extension failed to load, or None; while it is set, every rating is
 # UNCLASSIFIED.
 extension_error = None
+# The extension module that loaded, or None.
+extension = None
 
 # The tables an extension adds to, each put back to its generic entries before one loads.
 _EXTENDED = {"HANDLERS": HANDLERS, "READ_PROGRAMS": READ_PROGRAMS,
              "PUBLISHING_SCRIPTS": PUBLISHING_SCRIPTS, "SCRIPT_HANDLERS": SCRIPT_HANDLERS,
-             "SCRIPT_OUTPUTS": SCRIPT_OUTPUTS, "READ_ONLY_SCRIPTS": READ_ONLY_SCRIPTS}
+             "SCRIPT_OUTPUTS": SCRIPT_OUTPUTS, "READ_ONLY_SCRIPTS": READ_ONLY_SCRIPTS,
+             "OUTSIDE_ASKS": OUTSIDE_ASKS}
 _GENERIC = {name: table.copy() for name, table in _EXTENDED.items()}
 
 
@@ -1929,13 +2586,16 @@ def load_extension(path):
     """Rate with the generic tables plus the extension at path, or the generic tables alone
     when path is None. Raises when the extension fails to load, leaving the generic
     tables."""
-    global extension_error
+    global extension_error, extension
     extension_error = None
+    extension = None
     for name, table in _EXTENDED.items():
         table.clear()
         table.update(_GENERIC[name])
     if path is not None:
-        _merge(_load(path))
+        module = _load(path)
+        _merge(module)
+        extension = module
 
 
 def configure(config_path):
@@ -1965,7 +2625,7 @@ def _extension_path(config_path):
 
 
 def _load(path):
-    spec = importlib.util.spec_from_file_location("rating_extensions", path)
+    spec = importlib.util.spec_from_file_location("extension", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -2001,9 +2661,11 @@ def _merge(module):
     script_outputs = _callables(module, "SCRIPT_OUTPUTS")
     read_only = {os.path.realpath(os.path.expanduser(p))
                  for p in _names(module, "READ_ONLY_SCRIPTS")}
+    outside_asks = _callables(module, "OUTSIDE_ASKS")
     HANDLERS.update(handlers)
     READ_PROGRAMS.update(read_programs)
     PUBLISHING_SCRIPTS.update(publishing)
     SCRIPT_HANDLERS.update(script_handlers)
     SCRIPT_OUTPUTS.update(script_outputs)
     READ_ONLY_SCRIPTS.update(read_only)
+    OUTSIDE_ASKS.update(outside_asks)

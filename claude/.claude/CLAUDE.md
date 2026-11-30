@@ -284,12 +284,14 @@ of its own:
   the live file is touched. Time it there too, as "A hook is small and
   fast" says.
 - **A change to a file another hook imports tests that hook too**: a
-  change to `skills/tkay-tools/hooks/command_parser.py` runs the gate's
-  selftest and `skills/tkay-cluster/hooks/pin_guard.py --selftest`
-  against the staged parser, since either one failing to import blocks
-  every Bash call. Neither reaches it as it stands - the gate imports the
-  parser from its live path, the pin guard through the link beside it -
-  so each runs with the staged parser put in the live one's place.
+  change to `skills/tkay-tools/hooks/command_parser.py` or
+  `hook_support.py` runs the selftest of every hook that imports it
+  against the staged module, since one failing to import blocks every call
+  it guards: the gate and `repo-watch.py`, which import the parser from its
+  live path, and every hook of a skill that links it into its own `hooks/`
+  folder, which `find ~/.claude/skills -lname '*tkay-tools/hooks/*'`
+  lists. None of them reaches the staged module as it stands, so each runs
+  with the staged module put in the live one's place.
 - **Install it in one `cp`**, behind step 4's compare, then run the same
   tests against the live file before the commit. No allow rule passes a
   hook's install: a wildcard rule matched copies out of the hooks
@@ -405,8 +407,14 @@ side, so `tkay-house-rules` and the other skills never hold the same rule.
   `CLAUDE.md`**, beside the hook that enforces them, whatever this test
   says of each row - and so does every line that names the gate, which
   lives in that file alone. The skill states the habit - what is never
-  offered, how a rewrite I asked for runs - and never which command needs
-  my words.
+  offered, how a rewrite I asked for runs - and its `SKILL.md` never says
+  which command needs my words; the hook's docstring does, as the next
+  bullet says.
+- **Its hooks enforce the words rule and the every-state guards beside
+  the gate**, by a config under `~/.config` that nothing tracks. Its
+  `SKILL.md` names each hook and the kind of call it stops; which command
+  needs my words is the hook's own docstring, and in prose the root
+  `CLAUDE.md`'s.
 
 ## `personal/` holds what is mine alone, and is never published
 

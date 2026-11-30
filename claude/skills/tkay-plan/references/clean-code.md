@@ -435,7 +435,7 @@ sentence that you considered it and moved on. I decide, not you.
   the rate it could reach - and build nothing until I decide
 - **Retries, backoff, jitter, circuit breakers** - a failed call is allowed to
   just fail, counted and logged
-- **Caching / memoisation / pooling to speed up a read that must be fresh** -
+- **Caching / memoisation to speed up a read that must be fresh** -
   measure first. No numbers, no cache. A reader that need not be fresh reads
   a cached copy by "A check costs what its answer is worth", with no number
   asked for
@@ -898,9 +898,47 @@ bisect, and buys nothing when the plain version is as correct and fast enough.
 - **Past two levels, nesting is the spaghetti "One reason to change" names**:
   the inner level becomes a named function, and early returns flatten the
   branches.
-- **Performance buys complexity only with a measurement** on a path that
-  matters - per token or per request. The WHY comment names what it buys;
-  without the measurement, the plain version stays.
+
+---
+
+# Performance: the measurement decides, both ways
+
+**On a hot path - code that runs over and over, once per request,
+message, row, event, token or loop step - a measurement decides what the
+code may cost and what it may add to cut that cost.** Code that runs
+rarely - once at startup, or once per operator action - needs none: its
+cost is never multiplied by traffic.
+
+- **What one call costs is measured before a commit that changes the
+  work each call does** - builds an object, allocates in step with its
+  input, loops over it or calls out: its time and the memory it
+  allocates, on an input the size real traffic sends, in a one-off run
+  that is never committed as a test. The numbers go in the commit body. A
+  cost that grows faster than the input is a finding of the run, whatever
+  the totals.
+- **An object that is costly to build is built once and reused, never per
+  call**: one that allocates large state, compiles, or opens a
+  connection. One instance is reused when it is safe for concurrent use,
+  or when only one caller holds it at a time; one that is not safe for
+  concurrent use - most often because it keeps state between its calls,
+  a buffer, a stream, a cursor - and that callers reach at the same time
+  is taken from a pool and returned after each call. Either is the plain
+  version here, not a mechanism nobody asked for: the run above is its
+  number.
+- **Performance buys complexity only with a measurement** on such a path.
+  The WHY comment names what it buys; without the measurement, the plain
+  version stays.
+
+The case that taught it, a compressor built for every message a service
+sent from several workers at once, which passed three reviews of its
+behaviour and was found by a bot:
+
+```
+❌ zw, _ := gzip.NewWriterLevel(&buf, gzip.BestSpeed)
+   per message: ~800 KB of tables handed to the collector, never measured by its writer
+✅ zw := writers.Get().(*gzip.Writer); zw.Reset(&buf); ...; writers.Put(zw)
+   0.85 KB per message; the fix's commit body gives both numbers, from one run
+```
 
 ---
 

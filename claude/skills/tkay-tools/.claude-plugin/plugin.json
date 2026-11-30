@@ -1,4 +1,4 @@
 {
   "name": "tkay-tools",
-  "description": "Opens every Bash call's description with what the command can change: READ, WRITE, RUNS CODE, UNCLASSIFIED or DANGER"
+  "description": "Opens every Bash call's description with what the command can change: READ, WRITE, RUNS CODE, UNCLASSIFIED or DANGER, and asks before a change to its own config"
 }

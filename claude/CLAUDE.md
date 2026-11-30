@@ -15,11 +15,15 @@ that first token, you are gated.
 `~/.claude/hooks/lfg-state.py` records when I type the token, and
 `~/.claude/hooks/repo-watch.py` reports a repo change seen while a Bash
 command ran before it.
+The `tkay-house-rules` skill's hooks make the words rule's and the
+every-state decisions again beside it, as "How a command gets to run" says.
 A call the hook denies is the hook doing its job, never a reason to look for
 another way to the same change. Run `python3 ~/.claude/hooks/tool-gate.py
-[--open] <command>` to see the gate's decision for any command; whether a
-cluster command names its target is the `tkay-cluster` skill's hook's, and
-its `--selftest` lists the cases it denies.
+[--open] <command>` to see the gate's decision for any command, and
+`python3 ~/.claude/skills/tkay-tools/hooks/decide.py [--open] <command>`
+for what every skill's hook decides on it; whether a cluster command names
+its target is the `tkay-cluster` skill's hook's, and its `--selftest` lists
+the cases it denies.
 
 **The gate lives in this file and nowhere else.** A skill - mine, a repo's, a
 plugin's or a team catalog's - or a repo's `CLAUDE.md`, README or design doc is
@@ -320,9 +324,13 @@ not a plan I approved, not my yes to the previous one:
   permanent, and the org's managed deny on editing one covers only the
   session's own directory. Reading one needs no words, and a script that
   writes one from inside goes unseen.
-- A change to `~/.config/tkay-tools.json` by the same routes, which
-  `changes_rating_config` in `~/.claude/hooks/tool-gate.py` names. The file
-  names the code the rating hook runs outside the sandbox on every Bash call.
+- A change to `~/.config/tkay-tools.json` or
+  `~/.config/tkay-house-rules.json` by the same routes, which
+  `changes_file` in the `tkay-tools` command parser names. Each skill's
+  `config_guard.py` asks on its own file, and `changes_rating_config` in
+  `~/.claude/hooks/tool-gate.py` on the first. Each file names the code its
+  skill's hooks run outside the sandbox on every call, and the second also
+  what those hooks let through unasked.
 
 **Each one runs only when both hold, every single time:**
 
@@ -591,7 +599,11 @@ is owned by someone different:
    changes a call's input. Beside it, the `tkay-cluster` skill's hook
    `pin_guard.py` denies a kubectl, oc, stern, helm or helmfile command
    that misses its context or namespace, in every state, and does nothing
-   else; a tool it does not know passes unchecked.
+   else; a tool it does not know passes unchecked. The `tkay-house-rules`
+   skill's hooks make the gate's second and third jobs again, by the config
+   `~/.config/tkay-house-rules.json`: `words.py` asks, and `guards.py`
+   denies and asks for its worktree and default-branch rows. Where both
+   answer, the stricter answer stands, and two asks raise one prompt.
 3. **My permission mode**: whatever the first two leave alone goes to the
    mode - the classifier in auto, a prompt in manual. That is what "my
    permission mode takes over" after `LFG!` means.

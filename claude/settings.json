@@ -40,7 +40,7 @@
       "/Users/tkay/.cache/claude-handoff"
     ]
   },
-  "model": "opus",
+  "model": "fable",
   "hooks": {
     "PreToolUse": [
       {
