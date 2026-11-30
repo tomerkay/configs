@@ -1,6 +1,6 @@
 # Code Review Standards
 
-`clean-code.md`, `security.md`, `commit-boundaries.md`, `assessment.md`,
+`clean-code.md`, `security.md`, `commit-boundaries.md`, `commits.md`, `assessment.md`,
 `severity.md`, `bycatch.md`, `docs.md` and
 `copied-stale-and-personal.md` sit beside this file in `references/`; this
 skill's SKILL.md says what each is for.
@@ -34,7 +34,7 @@ commit judged against the one before it, and nobody judging what lands.
   together, a change no later commit finishes - is still a finding. It goes in
   the review of the commit that should carry the fix, so that commit's call
   blocks. One that lives between two repos is a seam finding instead, as
-  "One CR per repo, and a shared part across them" says.
+  "A CR over several repos" says.
 - **The commit calls never read greener than the outcome.** If the branch
   at HEAD is broken, at least one row of the In short table is none of
   `✅ Ship it`, `👌 Fixed later`, `🪓 Split`, `📝 Reword`,
@@ -50,25 +50,58 @@ commit judged against the one before it, and nobody judging what lands.
   easier to understand or to bisect, not by existing. The review recommends
   every squash and split; the rewrite itself waits for my word.
 
-## One CR per repo, and a shared part across them
+## A CR over several repos: one CR, each section split by repo
 
-**A CR over more than one repo is one CR per repo, one after the other,
-never interleaved, below a shared part that judges what lies between
-them.** Each repo's CR is a full CR - every section of "The CR's
-sections", its own title, its own numbering and its own file - so
-"<repo> row 2" names one row and no row carries a repo tag.
+**A CR over more than one repo is one CR in one file**, with every section
+of "The CR's sections" in its order, and **each section split by repo**,
+so a repo reads whole inside every section and what spans the repos is
+read once, where both sides are seen. Right under a section's heading -
+or, in `# Commits` and `# To do`, under each of their own subheadings,
+`## In short`, `## In detail`, `## Before it merges` and `## Optional` -
+come its parts, one heading level below it:
 
-**The shared part judges the seams**: what one repo reads that another
-writes - an API, a flag, a values key, a metric name. Neither repo's CR
-sees a seam whole, so a break there shows in neither. The shared part
-comes first, in a file of its own, and holds these sections, in this
-order:
+- **1.** **`Across repos`** - only what needs more than one repo to hold
+  or to fix: a goal the repos meet together, a rule broken between them,
+  a To do row whose fix touches two. A section where nothing spans the
+  repos leaves this part out.
+- **2.** **`Repo <repo>`**, one per repo, in merge order, or in the order
+  the title names them when the branches merge independently - only what
+  lives in that repo. A repo with nothing in a section says why in one
+  line, as an empty section does.
 
-- **1.** **Its title and `# Overview`**: `# Across repo <repo> branch
-  <branch>, repo <repo> branch <branch> CR`, every repo in it, then what
-  the change does across the repos and its Given line, as "The overview"
-  gives them.
-- **2.** **`# Seams`**: one **SM** row per promise between two repos,
+**Each row lives in exactly one part**: `Across repos` when it needs more
+than one repo, otherwise its repo's part, never both.
+
+- **Each repo's part of Design and Implementation lists every rule**, as
+  a CR of one repo does; `Across repos` lists only a rule broken between
+  the repos.
+- **Under `## In detail`, a commit's review sits one level down** inside
+  its repo's part: every heading "Mandatory output shape per commit" gives
+  it takes one `#` more.
+
+**Numbers run through the whole section, across its parts**, so a number
+names one row with no repo tag - the changes, the goals and the To do
+rows. Two kinds of row are numbered within each repo instead: the
+commits, **C1** to the last in each repo's branch, so a commit's number
+is its place in its branch, and the rows of Design and Implementation,
+which keep in every part the numbers every CR gives them. Inside a repo's
+own part a bare **C2** is that repo's; anywhere a reference could mean
+either repo - an `Across repos` part, the seam sections, the overall
+call - it carries its repo in front, `<repo> **C2**`, `<repo> **DS4**`.
+
+**The title names every repo**: `# Across repo <repo> branch <branch>,
+repo <repo> branch <branch> CR`. The overview's `Across repos` part says
+what the change does across the repos and holds the Given line; each
+repo's part says what its branch does.
+
+**The seams are what only a CR over several repos judges**: what one repo
+reads that another writes - an API, a flag, a values key, a metric name.
+Neither repo's part sees a seam whole, so a break there shows in neither.
+Four sections hold them, cross-repo by nature and so never split by repo,
+the first three right after `# Incidents` and the fourth right after
+`# Commits`:
+
+- **1.** **`# Seams`**: one **SM** row per promise between two repos,
   checked from both sides. Only a pair of repos that touch gets rows.
 
   ```
@@ -77,7 +110,7 @@ order:
   | **SM1** | <repo> and <repo> | <what one reads that the other writes> | <the read or run on both sides> | <repo> **C2**, <repo> **C1** | ✅ Met | - |
   ```
 
-- **3.** **`# Version mismatch`**: one **VM** row per seam and side that
+- **2.** **`# Version mismatch`**: one **VM** row per seam and side that
   can run new while the other side still runs old - during a rollout, and
   during a rollback.
 
@@ -87,68 +120,45 @@ order:
   | **VM1** | **SM1**, new <repo>, old <repo>, rollout | <the read or run> | **SF1** | ❌ Missed (<what breaks>) | ⛔ Hard: code |
   ```
 
-- **4.** **`# Order`**: two lines - **Merge:** the order the branches
+- **3.** **`# Order`**: two lines - **Merge:** the order the branches
   merge in, or that they merge independently; **Deploy:** the order they
   go live in, which can differ from the merge order.
-- **5.** **`# Seam findings`**: every finding that lives between two
+- **4.** **`# Seam findings`**: every finding that lives between two
   repos rather than in one, worst colour first, each under `### SF<n> ·
   🔴 BUG between <repo> and <repo>: <what breaks>`, its colour tag as a
   commit's finding gives it, with the file and line on each
   side, how it fails, the fix written out and its Fix Profile, as a
   commit's finding gives them. A seam finding lives here once and is
-  never also a finding on a commit. With none, it is one line: "No seam
-  findings."
+  never also a finding on a commit.
 
-Then the same `# To do` and `# Summary` as a repo's CR, with three
-differences:
+When the repos share no seam, `# Seams`, `# Version mismatch` and
+`# Seam findings` each say so in one line, and `# Order` still gives both
+orders.
 
-- **To do holds every repo's To do rows**, in the order to do them across
-  the repos, so each seam finding's work comes in once, through the row
-  that repeats it in the repo that makes the fix. Each Where cell names
-  the repo and its row, `<repo> **TD2**`, and the seam finding when the
-  row repeats one: `<repo> **TD3** (**SF1**)`. A seam finding fixed in
-  two repos is a row in each.
-- **The Summary has one row per repo after the shared sections' rows**,
-  its Section cell the repo's name, its Calls cell the repo's branch call
-  and its Blocker cell that call's blocker.
-- **`**Overall call:**` stands in for the branch call**: one of the branch
-  calls, following from every repo's branch call and the shared sections'
-  rows as a branch call follows from its sections, the worst deciding.
+**SM** and **VM** rows take the calls of a row of a spec table. **A seam
+finding's To do row** goes in the part of the repo that makes the fix,
+with **SF<n>** in its Where cell, or in `Across repos` when the fix spans
+two repos. **SF1** goes on the Work line of the change entry the fix lands
+in, beside its commits, and from there counts exactly as the same finding
+on one of those commits would: it moves the entry's call, carries the
+blocker badge that finding would carry, and its To do row goes in the
+table that finding's row would. When a seam finding that would move a
+call lands in no change a branch makes, that repo's part of `# Changes`
+gets an entry for it, `• **CH<n>** <what the fix adds>` with
+`**Work:** not built: <what the fix adds>, **SF1**`, and that entry takes
+the call.
 
-**The rows and calls of the shared part are a CR's.** **SM** and **VM**
-rows take the calls of a row of a spec table, and their Work cell names
-each commit as `<repo> **C2**`, or the seam finding that carries the fix.
-A row not met holds the overall call as it would a branch call.
+**The Summary splits the same way, and ends on one overall call**:
+`Across repos` holds the rows of the seam sections and of every section's
+`Across repos` part, and each repo's part holds its sections' rows and
+ends on that repo's `**Branch call:**`, since each branch merges on its
+own. Below the parts, `**Overall call:**` is one of the branch calls,
+following from every repo's branch call and the `Across repos` rows as a
+branch call follows from its sections, the worst deciding.
 
-**When the repos share no seam**, the shared part is its title, `#
-Order` and `# Summary`: the sections between judge a seam, and there is
-none.
-
-**Each repo's CR says it is part of a larger one**, so read on its own it
-never passes for the whole picture. A line under its title names the
-rest:
-
-```
-**Part of:** a CR across <the other repos>; merges <independently | after <repo>>; shared part: <its file's full path>
-```
-
-Its To do repeats every seam finding whose fix is made in that repo, with
-**SF<n> (shared part)** as its Where cell. **SF1** goes on the Work line
-of the change entry the fix lands in, beside its commits, and from there
-counts exactly as the same finding on one of those commits would: it
-moves the entry's call, carries the blocker badge that finding would
-carry, and its To do row goes in the table that finding's row would.
-
-When a seam finding that would move a call lands in no change the branch
-makes, the repo's CR gets an entry for it, `• **CH<n>** <what the fix
-adds>` with `**Work:** not built: <what the fix adds>, **SF1**`, and that
-entry takes the call.
-
-**A CR Digest, a CR Brief and a CR Summary over several repos are split
-the same way**: the Digest keeps the shared part whole, the Brief keeps
-its overview, To do and Summary, and the Summary view its Summary. A
-repeat CR keeps the numbers of the **SM**, **VM** and **SF** rows as it
-keeps a bycatch row's.
+**A view of a CR over several repos shows each section it holds whole**,
+every part of it. A repeat CR keeps the numbers of the **SM**, **VM** and
+**SF** rows as it keeps a bycatch row's.
 
 ## The CR's sections
 
@@ -164,9 +174,10 @@ branch and whatever it was given:**
 4. `# Contract`, `# Readiness`, `# Incidents` - whether it keeps the
    promises its spec makes for the running software; see "The spec
    tables". *Judges running code.*
-5. `# Design` and `# Implementation` - every rule of `clean-code.md`, held
-   against the branch at the level its break lives; see "The Design and
-   Implementation tables". *Judges running code.*
+5. `# Design` and `# Implementation` - every rule of `clean-code.md`, and
+   the commits as a whole, held against the branch at the level its break
+   lives; see "The Design and Implementation tables". *Judges running
+   code.*
 6. `# Commits` - `## In short`, each commit in one line, then `## In
    detail`, each commit's review; see "The commits".
 7. `# 🎣 Bycatch` - what the review turned up on the way; see "The bycatch
@@ -177,7 +188,10 @@ branch and whatever it was given:**
    see "The ending".
 
 A CR that checks the fixes of an earlier one adds `# Was it fixed` right
-after the overview; see "Was it fixed?".
+after the overview; see "Was it fixed?". A CR over several repos adds
+`# Seams`, `# Version mismatch` and `# Order` after `# Incidents`, and
+`# Seam findings` after `# Commits`, and splits every section by repo;
+see "A CR over several repos".
 
 **A section tagged *judges running code* is one the doc review leaves
 out**, as `doc-review.md` says. A new section is tagged here when what it
@@ -211,9 +225,9 @@ row and nothing else: **CH** a change, **G** a goal, **A** an API row,
 **IV** a constraint or invariant, **SE**, **HA** and **OP** a security,
 high-availability and operability claim, **IN** an incident, **DS** a
 Design row, **IM** an Implementation row, **C** a commit, **B** a bycatch row, **TD** a To do row,
-**SC** a row of the section calls the CR ends with, and in the shared part
-of a CR over several repos **SM** a seam, **VM** a version mismatch and
-**SF** a seam finding.
+**SC** a row of the section calls the CR ends with, and in a CR over
+several repos **SM** a seam, **VM** a version mismatch and **SF** a seam
+finding.
 Each is bold and counts from 1 in its section; **B** goes on from the
 session's count of bycatch.
 
@@ -223,7 +237,9 @@ closes as "The ending" says.
 
 ### The views: CR, CR Digest, CR Brief and CR Summary
 
-**A CR comes in these views, each asked for by its name:**
+**A CR comes in these views, each asked for by its name**, and the view
+sets what the CR's file holds; chat shows the same few sections whatever
+the view, as `SKILL.md` says:
 
 - **CR** - every section.
 - **CR Digest** - every section but `## In detail`.
@@ -234,10 +250,10 @@ closes as "The ending" says.
 
 - **This session already reviewed the branch**: the sections are rebuilt
   from that review under "A repeat CR". A commit whose review is carried
-  stays off the screen; a commit that needs a fresh review brings its
+  is not written again; a commit that needs a fresh review brings its
   review back under `## In detail`, because its findings are new to me.
 - **No CR of the branch in this session**: the view is a full CR. Every
-  commit is reviewed, and the reply is every section.
+  commit is reviewed, and the file is every section.
 
 **A table is never cut to fit a view.** A section is in a view whole, or
 not at all.
@@ -618,7 +634,7 @@ judged:
   run's report, one per line. It is the one place the CR names its
   spec, and what it read recorded runs from. Whether it runs tests, and
   what it was not handed, are asked before the review starts, as
-  `test-record.md` says.
+  `separate-sessions.md` says.
 
 ### The changes — after the overview, every CR
 
@@ -656,7 +672,7 @@ never folded into one entry where a weak part hides behind a strong one.
   and what a fix costs is in the commit's row.
 - **The call follows the commits and the seam findings it names**: a seam
   finding on its Work line counts as a finding on one of its commits, as
-  "One CR per repo, and a shared part across them" says. `✅ Keep it`
+  "A CR over several repos" says. `✅ Keep it`
   only when every
   one of them is `✅ Ship it`, `👌 Fixed later`, `🪓 Split`, `📝 Reword`,
   `📭 Missing description` or `🔀 Squash into`; `🧪 Needs test` when one or more is `🧪 Needs test` and
@@ -756,11 +772,12 @@ says", holding the status the spec claims.
 
 ### The Design and Implementation tables — before the commits, every CR
 
-**Every rule of `clean-code.md` gets a row at the level its break lives, in
-the same order in every CR**, so the two tables show at a glance which rules
-the branch keeps, which it breaks, and which it never touches. `# Design`
-judges the structure - who owns what, what state is kept and who writes it,
-how the parts call each other - and `# Implementation` judges the lines:
+**Every rule of `clean-code.md`, and the commits as IM11, get a row at the
+level its break lives, in the same order in every CR**, so the two tables
+show at a glance which rules the branch keeps, which it breaks, and which
+it never touches. `# Design` judges the structure - who owns what, what
+state is kept and who writes it, how the parts call each other - and
+`# Implementation` judges the lines:
 
 ```
 # Design
@@ -779,8 +796,8 @@ how the parts call each other - and `# Implementation` judges the lines:
 ```
 
 **The rows, in the order and with the numbers every CR gives them**, each
-with the section of `clean-code.md` it judges, its usual colour and when a
-break of it blocks:
+with the section it judges - of `clean-code.md`, or for **IM11** of the
+two commit standards - its usual colour and when a break of it blocks:
 
 | # | Rule | Section | Usual | Blocks (🟠, or 🔴 when the failure can be shown) when |
 |---|---|---|---|---|
@@ -796,6 +813,7 @@ break of it blocks:
 | **DS10** | no mechanism nobody asked for | Over-engineering | 🟡 | never: the code works, it is only bigger than needed |
 | **DS11** | one owner for each piece of state and config | One source of truth | 🟡 | the copies already disagree, or one will drift with nothing to catch it |
 | **DS12** | public names say what is true | A name means one thing, literally | 🟡 | a label or status value false for some case, not shipped yet |
+| **DS13** | a value someone must change without a build is a knob, and only that | Knobs | 🟡 | an operator will need to change the value during an incident, and only a new build can |
 | **IM1** | no option, parameter or abstraction nobody asked for | Over-engineering | 🟡 | never: the code works, it is only bigger than needed |
 | **IM2** | no value or logic written twice | One source of truth | 🟡 | the copies already disagree, or one will drift with nothing to catch it |
 | **IM3** | internal names mean one thing, literally | A name means one thing, literally | 🟡 | never: only the next reader pays |
@@ -806,12 +824,16 @@ break of it blocks:
 | **IM8** | tests check the contract, not the code | Tests check the contract, not the code | 🟡 | a 🟠 of the test rule in "Rules that keep the tags honest" |
 | **IM9** | enums over strings | Enums over strings | 🟡 | a string value already misspelled somewhere |
 | **IM10** | on a hot path, a measurement decides the cost, both ways | Performance: the measurement decides, both ways | 🟠 | the code is on a hot path and builds costly state per call, or its cost grows faster than its input |
+| **IM11** | the commits tell the change | `commit-boundaries.md`, and "Verifying a commit message" in `commits.md` | 🟡 / ⚪ | never |
 
 - **A section that holds at both levels gives a row in each**, worded for
   that level: Over-engineering (**DS10**, **IM1**), One source of truth
   (**DS11**, **IM2**) and A name means one thing (**DS12**, **IM3**). A break
   goes in the row of the level it lives at, never in both: a cache nobody
   asked for is **DS10**, an unused parameter **IM1**.
+- **A knob that fails the test of "Knobs" is a break of DS13**, never of
+  **DS10** or **IM1**, which keep every other mechanism and option nobody
+  asked for.
 - **DS1 judges each responsibility the branch adds.** Reading the code is
   enough to check that each has exactly one owner: none is left without
   one, and none is split across two. Against a plan, it also checks that
@@ -826,6 +848,11 @@ break of it blocks:
   body, which the review reads against the code. An optimisation that
   adds complexity with no measurement behind it is a 🟡 break of
   **IM10**, never of **IM5**.
+- **IM11 judges the branch's commits as a whole**, from what each
+  commit's review found: its Work cell names every commit that needs a
+  split, a reword, a description or a squash - whether that is its call
+  or its call's reason names it, as a 🔧 Needs change or a 🧪 Needs test
+  does - and each break stays a finding on its own commit.
 - **Call** - ✅ Holds, a colour and Broken with what is broken, or
   ➖ Irrelevant when the branch's code never touches the rule; "How we
   know" then says why, such as "the branch takes no lock".
@@ -894,7 +921,7 @@ shape "Mandatory output shape per commit" gives, in branch order.
 | `🙋 Needs your call (<the decision>)` | a 🔴 or 🟠 whose fix is a choice only I can make, written out as "🙋 Your call" says. It outranks 🔧 Needs change: the other fixes wait on the answer |
 | `🧪 Needs test (<the run>)` | no 🔴 or 🟠, and a 🧪 UNTESTED finding. Once I accept the commit untested, the bracket reads `accepted untested`, and the call stays: the commit is still unrun. A commit that also needs 🪓 Split, 📝 Reword or 📭 Missing description keeps this call, and its reason names the other need too. A `🔀 Squash into` or `🗑 Drop` keeps its own call, and the 🧪 moves with a squash to the commit it lands in |
 | `🪓 Split (<the parts>)` | no 🔴 or 🟠, but it does more than one thing a reader, a revert or a bisect would want apart - the one-thing test in `commit-boundaries.md`. It works as it is, so it blocks nothing. A fix the message lists as found on the way, which needs a reason of its own, is the usual sign. A commit that also has a 🔴 or 🟠 is `🔧 Needs change`, and its reason names the split too |
-| `📝 Reword (<the reason>)` | no 🔴 or 🟠, but its message does not hold - a claim the diff does not back, or a behaviour change the diff makes that the message leaves out - a 🟡 in the message with the code right. Only the message changes, so it blocks nothing. When the message and the code disagree, the review says which side is wrong before it picks the call: the code right and the message not is this call; the message describing what the code should have done and the code not doing it is a 🔴 or 🟠 on the code and `🔧 Needs change`; and no way to tell which was meant is a 🟠 on the commit and `🔧 Needs change (message and code disagree)`, the finding stating both readings, what would settle it, and a fix for each |
+| `📝 Reword (<the reason>)` | no 🔴 or 🟠, but its message does not hold, by the check of "Verifying a commit message" in `commits.md` - a 🟡 in the message with the code right. Only the message changes, so it blocks nothing. When the message and the code disagree, the review says which side is wrong before it picks the call: the code right and the message not is this call; the message describing what the code should have done and the code not doing it is a 🔴 or 🟠 on the code and `🔧 Needs change`; and no way to tell which was meant is a 🟠 on the commit and `🔧 Needs change (message and code disagree)`, the finding stating both readings, what would settle it, and a fix for each |
 | `📭 Missing description` | no 🔴 or 🟠, and its message holds, but it has nothing under its subject line - a 🟡 in the message with the code right. A description fixes it, so it blocks nothing. A message that also does not hold is `📝 Reword`, its reason naming both |
 | `🔀 Squash into <sha> (<which message survives>)` | it only exists because another commit on the branch got something wrong or left it half done, or the two read better as one — apart they hide what the branch does — the squash rule in `commit-boundaries.md`. Never a fix for a bug that reached the default branch or a release, which stands alone in either direction. It works as it is, so it blocks nothing. A commit that also has a 🔴 or 🟠 is `🔧 Needs change`, and its reason names the squash too |
 | `🗑 Drop` | the branch is better without it: nothing needs it, a later commit undoes it, or it is out of scope |
@@ -1135,7 +1162,7 @@ included.
 - **No severity deflation.** Never bury a 🔴 inside a nit list and never soften it ("might be worth considering..."). If it's broken, the first words are "🔴 **BUG**:".
 - **Verify before tagging 🔴.** Read the code path, grep the callers, check HEAD. If you couldn't verify, tag it **🔴 BUG (UNVERIFIED)** and state exactly what you couldn't check.
 - **✅ Ship it, 🪓 Split, 📝 Reword and 📭 Missing description need executed evidence, not reasoning.** Every runtime claim a commit's correctness rests on - a path resolving, a command working, a permission rule firing, a script running from another directory - is proven by running or rendering it before the assessment, and the review names the command that proved it. "The docs say so" is a reason to expect it works, not proof that it does. A command that changes state is proven by its dry run or render, or handed to me to run - never run to prove it.
-  **Every test you can run yourself is run before the assessment, as `assessment.md` says - without asking and without reporting it as a finding - unless the CR was told to read the code only, as `test-record.md` says: then it runs nothing - no test, build, render or dry run, wherever this standard orders one - and each claim that needs a run is a 🧪 UNTESTED finding, or a 🟠 RISK (UNVERIFIED) when the review has a doubt it can name, as below.** A local command, a render, a dry run, a script run from a scratch directory, a read against something already reachable: run it, and the review names the command and what it showed. **A run the writer, a goal run or CI already passed on the exact code under review is read, never run again**: `test-record.md` says when a recorded run counts, and which runs no writer makes, so the review still runs them itself unless it was told to read the code only. A run is left to me only when its proof genuinely needs me: something only I can supply (a cluster, a machine, a credential, a setting), a command that would change state with no dry run, or a test long or costly enough that it is worth my decision. What the claim becomes depends on what you found when you traced it:
+  **Every test you can run yourself is run before the assessment, as `assessment.md` says - without asking and without reporting it as a finding - unless the CR was told to read the code only, as `separate-sessions.md` says: then it runs nothing - no test, build, render or dry run, wherever this standard orders one - and each claim that needs a run is a 🧪 UNTESTED finding, or a 🟠 RISK (UNVERIFIED) when the review has a doubt it can name, as below.** A local command, a render, a dry run, a script run from a scratch directory, a read against something already reachable: run it, and the review names the command and what it showed. **A run the writer, a goal run or CI already passed on the exact code under review is read, never run again**: `recorded-runs.md` says when a recorded run counts, and which runs no writer makes, so the review still runs them itself unless it was told to read the code only. A run is left to me only when its proof genuinely needs me: something only I can supply (a cluster, a machine, a credential, a setting), a command that would change state with no dry run, or a test long or costly enough that it is worth my decision. What the claim becomes depends on what you found when you traced it:
   - **You traced it and found nothing wrong**: a **🧪 UNTESTED** finding. It names the claim and the command that would prove it, and gives the commit `🧪 Needs test` until it is run; once I accept it untested, the call reads `🧪 Needs test (accepted untested)`.
   - **You have a doubt you can name**: a **🟠 RISK (UNVERIFIED)**. It names the doubt, the claim and the command that would settle it, and blocks ✅ Ship it until it is run or I accept it as untested - and accepting it changes no colour: it stays a 🟠 I chose to merge past.
 
@@ -1152,7 +1179,7 @@ included.
   session handed the CR runs it.
 - **State confidence when you're unsure**, as an Evidence level from `assessment.md` and what backs it: "🟠 RISK (CONFIDENT)" vs "🟠 RISK (50-50 - couldn't reproduce)". Never hide uncertainty behind vague wording, and never let low confidence silently turn a 🟠 into a 🟡.
 - **Where the borderline cases land:**
-  - Commit message making a claim the diff does not back, or leaving out a behaviour change the diff makes → 🟡, the code works; the commit's call is 📝 Reword, and the Fix 🟡⚪ line names the new message. Nothing under the subject line → 🟡, and the call is 📭 Missing description. A message the code disagrees with is coloured by which side is wrong - the 📝 Reword row of the commit calls says how - and when you cannot tell, the doubt is a 🟠 on the commit. Docs that now lie about behaviour → 🟡, unless the lie makes someone do harm, which is a 🟠 as a silent failure.
+  - A commit message that does not hold, by "Verifying a commit message" in `commits.md` → 🟡, the code works; the commit's call is 📝 Reword, and the Fix 🟡⚪ line names the new message. Nothing under the subject line → 🟡, and the call is 📭 Missing description. A message the code disagrees with is coloured by which side is wrong - the 📝 Reword row of the commit calls says how - and when you cannot tell, the doubt is a 🟠 on the commit. Docs that now lie about behaviour → 🟡, unless the lie makes someone do harm, which is a 🟠 as a silent failure.
   - Missing log, or wrong log level → 🟡. Metric defined but never called, or called on only some code paths → 🟠 (blind in prod).
   - Redundant comment, YAML whitespace/blank lines, ordering, style preference → ⚪. Genuinely misleading name or a DRY violation someone will trip over → 🟡.
   - A name that holds more than its words say, is named for a cause instead of a meaning, or kept its name after its meaning changed (see "A name means one thing, literally" in `clean-code.md`) → 🟡. A reader already acting on the literal word and doing the wrong thing → 🔴 for that reader, with the rename as the fix. A label (enum, metric label value, status word) whose words are false for some case that produces it → 🟡.
@@ -1221,9 +1248,8 @@ This is the checklist order for *looking*, not for *writing the review*. Commit 
 Each category below has a **default severity** - deviate only with a stated reason.
 
 1. **Commit Messages & Descriptions** [default: 🟡; a message that does not hold makes the commit's call 📝 Reword, one with nothing under its subject 📭 Missing description]
-   - **A message is read as it is written and judged only on whether it holds.** No format is expected of it - not a subject form, a set of sections, a footer or a length - so how it is laid out is never a finding.
-   - **Every claim is found in the diff**: each thing the message says the commit does, each old and new value it names, each commit a footer says it fixes. A claim with no line behind it, or one about work this commit does not do, does not hold.
-   - **Every behaviour change in the diff is in the message**: a change of behaviour the message leaves out, a fix carried along that it never names, does not hold either. A file the message does not name is no finding when what the file's change does is said.
+   - **Whether a message holds is decided by "Verifying a commit message" in `commits.md`**, the check its writer ran.
+   - **A message is read as it is written and judged only on whether it holds.** The format `commits.md` gives is for writing one: no subject form, set of sections, footer or length is expected, so how a message is laid out is never a finding.
 
 2. **Critical Bugs** [default: 🔴 if you can show the failure, 🟠 if you can only name the trigger condition]
    - Will this break production?
@@ -1279,7 +1305,7 @@ Each category below has a **default severity** - deviate only with a stated reas
 
 **When I ask for a CR on an MR or PR link, the link names what to review, not
 where the review goes.** A link on its own asks for no review. The review runs
-locally and its findings come back in chat:
+locally, to its file and to chat as `SKILL.md` says:
 
 - **The MR itself is read through its API**: the description, the review
   threads and the pipeline.
@@ -1427,7 +1453,7 @@ earlier CR's To do, each row with what became of it.
 - **When reviewing a commit, check HEAD state to verify later commits didn't break it**
 - **When methods/functions/metrics are removed, verify they're not called in HEAD**
 - **Read and understand new code logic** - don't just hunt for bugs, analyze whether the logic makes sense (see "Logical correctness of new code" in the checklist above)
-- **Lay the CR out in the sections of "The CR's sections"**, the overview first and To do last, every section present, and one CR per repo, below a shared part when it spans several
+- **Lay the CR out in the sections of "The CR's sections"**, the overview first and To do last, every section present, and each section split by repo when it spans several
 - **Open with the FINDINGS line and the Full Assessment, colour every finding (🔴/🟠/🟡/⚪) or mark it 🧪 UNTESTED, and split MUST HAVE from NICE TO HAVE with the divider** (see the colour section above)
 - **For every 🔴, write the concrete failure scenario**: what input/state, what goes wrong, at which `file:line`
 - **Say it out loud when a section is empty** - I need to hear it, not deduce it (exact wording in "Mandatory output shape per commit" above)

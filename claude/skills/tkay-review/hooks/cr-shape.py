@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Stop hook: sends a reply back when a CR's assessment or one of its tables breaks its shape.
+"""Stop and PostToolUse hook: sends a reply or a review's file back when a CR's assessment or
+one of its tables breaks its shape.
 
 It owns the assessment blocks a CR call opens - a commit's, a bycatch's, a plan's
 call - and checks them for the frame `frame_checks.py` holds: a known call in its
@@ -9,18 +10,26 @@ so no block is checked twice.
 
 It also checks every table of a CR - Goals, Contract, Readiness, Incidents, Design,
 Implementation, In short, Bycatch, the two of To do, Was it fixed, Summary, and the Seams and
-Version mismatch of the shared part of a CR over several repos - and of a plan
+Version mismatch of a CR over several repos - and of a plan
 review, which shares them but for its own In short and its Before it is built: each opens
 with the header row the standard gives, and each row is numbered with its table's letters, or
-is the Profile row under one in the tables that have one.
+is the Profile row under one in the tables that have one. A CR over several repos splits each
+section into an `Across repos` part and a `Repo <repo>` part per repo, under subheadings of
+its own; a table under one of them is held as its section's table.
 
 A blocked reply is returned once: on the retry `stop_hook_active` is set and the hook stays
-quiet, so it can never hold the session in a loop. A failure exits 1, which Claude Code
-reports and ignores - this hook never stops a reply from ending on its own error.
-`--selftest` runs the cases.
+quiet, so it can never hold the session in a loop. With `--write` it checks a review's file
+as the Write tool writes it - `cr-<n>.md`, `plan-review-<n>.md` or `doc-review-<n>.md` - from
+the content the tool call carries, since chat shows only part of a review; it reads no file,
+and the file stays written, so a check that misfires never stops a review from landing. A
+failure exits 1, which Claude Code reports and ignores - this hook never stops a reply from
+ending, or a file from being written, on its own error. `--selftest` runs the cases.
 """
 
+import json
+import os
 import re
+import subprocess
 import sys
 
 # The shared module sits beside this script; no bytecode cache is left in the skill.
@@ -32,8 +41,6 @@ SHAPE = ("the commit's assessment as list items: **Call:** with the call alone, 
          "**Commit:** Profile with Evidence, Size and Difficulty; and each table with the "
          "standard's header row")
 
-# A heading of any level, so a table under a sub-heading - To do's two, or a CR nested in a
-# reply - is held too.
 # Each table: its header row, the letters its rows are numbered with, and whether a row may
 # be the unnumbered Profile row under the one above it.
 TABLES = {
@@ -64,8 +71,14 @@ CR_ONLY = {"Summary": "| # | Section | Calls |", "Design": "| # | Rule |",
 PLAN_REVIEW_TABLES = {
     "In short": ("| # | What the section says | Findings | Call | Blocker |", "S", True),
 }
-HEADING_RE = re.compile(r"^#{1,4} (.+?)\s*$")
+# A heading of level one to four, so a table under a sub-heading - To do's two, or a CR nested
+# in a reply - is held too.
+HEADING_RE = re.compile(r"^(#{1,4}) (.+?)\s*$")
+# The parts a CR over several repos splits a table's section into, one heading level or more
+# below it: a table under one is held as the section's own.
+PART_RE = re.compile(r"^(Across repos|Repo \S.*)$")
 SEPARATOR_RE = re.compile(r"^\|[\s|:-]+\|$")
+REVIEW_FILE_RE = re.compile(r"^(cr|plan-review|doc-review)-\d+\.md$")
 
 
 def row_re(letters, profile_rows):
@@ -77,11 +90,19 @@ def row_re(letters, profile_rows):
 def table_problems(lines):
     """Each CR table whose header or row numbers depart from the standard."""
     found = []
+    owner = None  # the CR table heading, and its level, that the parts below it split
     for i, line in enumerate(lines):
         heading = HEADING_RE.match(line)
-        if not heading or heading.group(1) not in TABLES:
+        if not heading:
             continue
-        name = heading.group(1)
+        level, title = len(heading.group(1)), heading.group(2)
+        if title in TABLES:
+            owner = (title, level)
+        elif not (owner and level > owner[1] and PART_RE.match(title)):
+            owner = None
+        if owner is None:
+            continue
+        name = owner[0]
         want, letters, profile_rows = TABLES[name]
         rows = []
         for row in (row.strip() for row in lines[i + 1:]):
@@ -110,6 +131,30 @@ def problems(text):
         if frame.owned_by_cr(block):
             found += frame.frame_problems(block)
     return found + table_problems(lines)
+
+
+def write_reason(payload):
+    """The reason a review file the Write tool just wrote goes back, or None when it holds."""
+    tool_input = payload.get("tool_input")
+    if payload.get("tool_name") != "Write" or not isinstance(tool_input, dict):
+        return None
+    path, content = tool_input.get("file_path"), tool_input.get("content")
+    if not isinstance(path, str) or not isinstance(content, str):
+        return None
+    if not REVIEW_FILE_RE.match(os.path.basename(path)):
+        return None
+    found = problems(content)
+    if not found:
+        return None
+    return (f"The review file {path} breaks {STANDARD}: " + "; ".join(found)
+            + ". Fix only those lines or rows in the file, in place. A corrected line reads "
+            + f"as {SHAPE}.")
+
+
+def run_write():
+    reason = write_reason(json.load(sys.stdin))
+    if reason:
+        print(json.dumps({"decision": "block", "reason": reason}))
 
 
 def selftest():
@@ -292,6 +337,30 @@ def selftest():
         ("a Version mismatch table that is not a CR's is left alone",
          "## Version mismatch\n\n| # | Library | Pinned |\n|---|---|---|\n"
          "| 1 | numpy | 1.26 |\n", False),
+        ("a Goals table under a repo's part is held to the Goals header",
+         "# Goals\n\n## Repo a\n\n| # | Goal | Work |\n|---|---|---|\n| **G1** | x | y |\n",
+         True),
+        ("a Goals table under the Across repos part passes",
+         "# Goals\n\n## Across repos\n\n"
+         "| # | Goal | How we know | Work | Call | Blocker |\n|---|---|---|---|---|---|\n"
+         "| **G1** | x | read | a **C1**, b **C2** | ✅ Met | - |\n\n"
+         "## Repo b\n\n"
+         "| # | Goal | How we know | Work | Call | Blocker |\n|---|---|---|---|---|---|\n"
+         "| **G2** | y | read | **C2** | ✅ Met | - |\n", False),
+        ("a To do row under a repo's part inside Before it merges is held",
+         "## Before it merges\n\n### Repo a\n\n"
+         "| # | What to do | Where | Who | Fix Profile | Blocker |\n|---|---|---|---|---|---|\n"
+         "| 1 | fix it | **C1** | me | x | - |\n", True),
+        ("a Before it merges table under any other heading is still held",
+         "# To do\n\n## Repo a\n\n### Before it merges\n\n"
+         "| # | What to do | Where | Who | Fix Profile | Blocker |\n|---|---|---|---|---|---|\n"
+         "| 1 | fix it | **C1** | me | x | - |\n", True),
+        ("a table under another heading inside a CR section is left alone",
+         "# Goals\n\n## Notes\n\n| # | Fabric | Width |\n|---|---|---|\n| 1 | linen | 2 cm |\n",
+         False),
+        ("a Repo heading outside a CR section is left alone",
+         "# Notes\n\n## Repo a\n\n| # | Fabric | Width |\n|---|---|---|\n| 1 | linen | 2 cm |\n",
+         False),
         ("a table inside a fence is an example",
          "```\n# 🎣 Bycatch\n\n| # | What | Where |\n```\n", False),
     ]
@@ -311,6 +380,35 @@ def selftest():
         if bool(frame.run_payload(problems, payload)) != expect_output:
             ok = False
             print(f"FAIL {name}")
+    def write(path, content, tool="Write", field="content"):
+        return {"tool_name": tool, "tool_input": {"file_path": path, field: content}}
+
+    bad_table = "# Goals\n\n| # | Goal | Work |\n|---|---|---|\n| **G1** | x | y |\n"
+    for name, payload, expect_reason in [
+        ("a review file with a broken table goes back",
+         write("/s/cr-3.md", bad_table), True),
+        ("a plan review file is checked too", write("/s/plan-review-1.md", bad), True),
+        ("a doc review file is checked too", write("/s/doc-review-12.md", bad_table), True),
+        ("a review file in shape passes",
+         write("/s/cr-3.md", f"# Commits\n\n## In short\n\n{commits_table}"), False),
+        ("any other file is left alone", write("/s/notes.md", bad_table), False),
+        ("a name that only starts like a review file is left alone",
+         write("/s/cr-3.md.bak", bad_table), False),
+        ("an Edit is not the Write this checks",
+         write("/s/cr-3.md", bad_table, "Edit", "new_string"), False),
+        ("a payload with no content is left alone",
+         {"tool_name": "Write", "tool_input": {"file_path": "/s/cr-3.md"}}, False),
+    ]:
+        if bool(write_reason(payload)) != expect_reason:
+            ok = False
+            print(f"FAIL {name}")
+    # The hook itself, as the harness runs it, so the entry point's flag is covered too.
+    run = subprocess.run([sys.executable, "-B", os.path.abspath(__file__), "--write"],
+                         input=json.dumps(write("/s/cr-3.md", bad_table)),
+                         capture_output=True, text=True, timeout=10)
+    if json.loads(run.stdout or "{}").get("decision") != "block":
+        ok = False
+        print("FAIL a broken review file is sent back as a block decision")
     print("selftest: ok" if ok else "selftest: FAILED")
     return ok
 
@@ -319,7 +417,10 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--selftest"]:
         sys.exit(0 if selftest() else 1)
     try:
-        frame.run(problems, STANDARD, SHAPE)
+        if sys.argv[1:] == ["--write"]:
+            run_write()
+        else:
+            frame.run(problems, STANDARD, SHAPE)
     except Exception as exc:
         print(f"cr-shape: {type(exc).__name__}: {exc}", file=sys.stderr)
         sys.exit(1)

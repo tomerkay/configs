@@ -25,6 +25,12 @@ GENERIC_CASES = [
     (f"git commit -q -F - <<'EOF'\nfix: drop; rm -rf {s}x\nEOF", WRITE),
     ("cat <<EOF\nrm -rf /\nEOF", READ),
     ("cat <<EOF\nhello\nEOF\nrm -rf /", DANGER),
+    # curl's method and body read inside a cluster of short flags too.
+    ("curl -sX POST https://h/x", WRITE),
+    ("curl -sSXPOST https://h/x", WRITE),
+    ("curl -sX DELETE https://h/x", DANGER),
+    ("curl -sX GET https://h/x", READ),
+    ("curl -sd a=1 https://h/x", WRITE),
     # caffeinate's options are not the program it runs.
     ("caffeinate -i go vet ./x", READ),
     ("caffeinate -dims -t 600 rm -rf /etc", DANGER),
@@ -388,6 +394,8 @@ ONLY_OUTSIDE_CASES = [
     ("wget", ["--body-data", "a", "https://h/x"], False),
     ("wget", ["-O", "-", "--body-data", "a", "https://h/x"], True),
     ("wget", ["--output-document=-", "--body-data", "a", "https://h/x"], True),
+    ("wget", ["--post-data", "a", "-O", "/dev/null", "https://h/x"], True),
+    ("wget", ["--post-data", "a", "--output-document=/dev/null", "https://h/x"], True),
     ("xh", ["https://h/x", "a=1"], True),
     ("xh", ["https://h/x", "a=1", "--download"], False),
     ("xh", ["https://h/x", "a=1", "-o", "out.json"], False),
@@ -410,6 +418,24 @@ ONLY_OUTSIDE_CASES = [
     ("wget", ["-O", "-", "-o", "/dev/null", "--body-data", "a", "https://h/x"], True),
     ("xh", ["https://h/x", "a=1", "--session=./s.json"], False),
     ("xh", ["https://h/x", "a=1", "--session", "s"], False),
+    # Short flags read inside a cluster, as the clients read them.
+    ("curl", ["-X", "POST", "https://h/x", "-sSo", "out.json"], False),
+    ("curl", ["-X", "POST", "https://h/x", "-sO"], False),
+    ("curl", ["-X", "POST", "https://h/x", "-sD", "h.txt"], False),
+    ("curl", ["-X", "POST", "https://h/x", "-sDh.txt"], False),
+    ("curl", ["-X", "POST", "https://h/x", "-sc", "jar"], False),
+    ("curl", ["-X", "POST", "https://h/x", "-sSo", "/dev/null"], True),
+    ("curl", ["-X", "POST", "https://h/x", "-sSD", "-"], True),
+    ("curl", ["-sX", "POST", "https://h/x"], True),
+    ("curl", ["-sSXPOST", "https://h/x"], True),
+    ("curl", ["-sX", "GET", "https://h/x"], False),
+    ("curl", ["-sX", "POST", "http://localhost:8081/x"], False),
+    # A flag's value is never read as a cluster of its own.
+    ("curl", ["-X", "POST", "https://h/x", "-H", "-sO"], True),
+    ("wget", ["-O", "-", "-qo", "log.txt", "--body-data", "a", "https://h/x"], False),
+    ("wget", ["-qO-", "--body-data", "a", "https://h/x"], True),
+    ("xh", ["https://h/x", "a=1", "-do", "out"], False),
+    ("xh", ["https://h/x", "a=1", "-ho", "out"], False),
 ]
 for prog, args, expected in ONLY_OUTSIDE_CASES:
     check(f"only outside repos: {prog} {' '.join(args)}",

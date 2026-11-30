@@ -505,6 +505,7 @@ def curl_sends_body(args):
 
 
 def classify_curl(args):
+    args = unbundled("curl", args)
     method = http_method(args, "-X", "--request")
     if method == "DELETE":
         return DANGER
@@ -2268,7 +2269,9 @@ WGET_BODY_FLAGS = ("--post-data", "--post-file", "--body-data", "--body-file")
 
 
 def curl_request(args):
-    """The method curl sends and its URL: a body makes a POST unless -G turns it into a query."""
+    """The method curl sends and its URL: a body makes a POST unless -G turns it into a query.
+    Short flags count inside a cluster too, as `-sX POST`."""
+    args = unbundled("curl", args)
     explicit = has_flag(args, "-X", "--request") or any(
         a.startswith("-X") and len(a) > 2 for a in args)
     if explicit:
@@ -2521,6 +2524,42 @@ SIDE_FILE_FLAGS = {
 }
 # Where a side file goes when it lands in no file: a stream, or nowhere.
 SIDE_FILE_SINKS = HARMLESS_TARGETS | {"-"}
+# The short options of each HTTP client that take a value.
+XH_SHORT_VALUE_FLAGS = {f for f in XH_VALUE_FLAGS if len(f) == 2}
+HTTP_SHORT_VALUE_FLAGS = {
+    "curl": {"-A", "-b", "-c", "-C", "-d", "-D", "-e", "-E", "-F", "-H", "-K", "-m", "-o",
+             "-P", "-Q", "-r", "-t", "-T", "-u", "-U", "-w", "-x", "-X", "-y", "-Y", "-z"},
+    "wget": {"-a", "-A", "-B", "-D", "-e", "-i", "-I", "-l", "-o", "-O", "-P", "-Q", "-R",
+             "-t", "-T", "-U", "-w", "-X"},
+    "xh": XH_SHORT_VALUE_FLAGS, "http": XH_SHORT_VALUE_FLAGS, "https": XH_SHORT_VALUE_FLAGS,
+}
+
+
+def unbundled(prog, args):
+    """args with each cluster of short flags split into one word per flag, as getopt reads
+    it: the first flag that takes a value takes the rest of the word, or the next word,
+    which stays whole. `-sSo f` reads as `-s -S -o f`, `-sDh.txt` as `-s -D h.txt`."""
+    value_flags = HTTP_SHORT_VALUE_FLAGS.get(prog, set())
+    out, takes_value = [], False
+    for k, a in enumerate(args):
+        if takes_value:
+            out.append(a)
+            takes_value = False
+            continue
+        if a == "--":
+            return out + args[k:]
+        if not (len(a) > 1 and a[0] == "-" and a[1] != "-"):
+            out.append(a)
+            continue
+        for j, c in enumerate(a[1:], 1):
+            out.append("-" + c)
+            if "-" + c in value_flags:
+                if a[j + 1:]:
+                    out.append(a[j + 1:])
+                else:
+                    takes_value = True
+                break
+    return out
 
 
 def side_file_targets(prog, args):
@@ -2541,7 +2580,8 @@ def writes_local_file(prog, args):
     """True when an HTTP client also saves a file where it runs: a side file - headers,
     cookies, a trace, a log, a session - anywhere but a stream; curl's -o to a file, -O or
     --remote-name; xh's and httpie's -o or --download; wget unless it writes the reply to
-    stdout or fetches nothing."""
+    stdout or a sink such as /dev/null, or fetches nothing. Short flags count inside a cluster too, as `-sSo out`."""
+    args = unbundled(prog, args)
     if any(t not in SIDE_FILE_SINKS for t in side_file_targets(prog, args)):
         return True
     if prog == "curl":
@@ -2551,7 +2591,10 @@ def writes_local_file(prog, args):
         return has_flag(args, "-d", "--download", "-o", "--output")
     if prog == "wget":
         to_stdout = any(a in WGET_TO_STDOUT for a in args) or any(
-            a == "-O" and value == "-" for a, value in zip(args, args[1:]))
+            a in ("-O", "--output-document") and value in SIDE_FILE_SINKS
+            for a, value in zip(args, args[1:])) or any(
+            a.startswith("--output-document=") and a.split("=", 1)[1] in SIDE_FILE_SINKS
+            for a in args)
         return not to_stdout and not has_flag(args, "--spider")
     return False
 

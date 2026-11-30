@@ -538,7 +538,8 @@ MCP_READ_PREFIXES = (
     "agent_browser_reload", "agent_browser_scroll", "agent_browser_tab_new",
     "agent_browser_tab_switch", "agent_browser_tab_close", "agent_browser_close",
 )
-SLACK_SEND = "slack_send_message"
+# The tools that post a Slack message, now or at the time they are given.
+SLACK_SENDS = {"slack_send_message", "slack_schedule_message"}
 SLACK_REACT = "slack_add_reaction"
 # The reaction that marks an alert as picked up for investigation.
 ALERT_REACTION = "claude"
@@ -564,7 +565,7 @@ def extension_table(name, kind):
 def decide_mcp(tool_name, tool_input, settings):
     tool = tool_name.rsplit("__", 1)[-1]
     channels = settings["alert_channels"]
-    if tool == SLACK_SEND:
+    if tool in SLACK_SENDS:
         if tool_input.get("thread_ts") and tool_input.get("channel_id") in channels:
             return []
         return [(ASK, SLACK_REASON)]
@@ -742,6 +743,10 @@ def selftest():
             ("Bash", "xh PUT https://example.com/x a:=1", ASK),
             ("Bash", "xh PUT http://localhost:8081/x a:=1", None),
             ("Bash", "curl https://example.com/x", None),
+            ("Bash", "curl -sX POST https://example.com/x", ASK),
+            ("Bash", "curl -sSXPOST https://example.com/x -d a", ASK),
+            ("Bash", "curl -sX GET https://example.com/x", None),
+            ("Bash", "curl -sX POST http://localhost:8081/x", None),
             ("Bash", "pkill -f temporal", ASK),
             ("Bash", "kill 12345", None),
             ("Bash", "echo X=1 > /x/.env.local", ASK),
@@ -764,6 +769,16 @@ def selftest():
              {"channel_id": "C0OTHER", "thread_ts": "1.2", "message": "x"}, ASK),
             ("mcp__claude_ai_Slack__slack_send_message",
              {"channel_id": "C0ALERT", "message": "no thread"}, ASK),
+            ("mcp__claude_ai_Slack__slack_schedule_message",
+             {"channel_id": "C0OTHER", "message": "x", "post_at": 1}, ASK),
+            ("mcp__claude_ai_Slack__slack_schedule_message",
+             {"channel_id": "C0ALERT", "message": "no thread", "post_at": 1}, ASK),
+            ("mcp__claude_ai_Slack__slack_schedule_message",
+             {"channel_id": "C0ALERT", "thread_ts": "1.2", "message": "tl;dr", "post_at": 1},
+             None),
+            # A draft is saved for the user to send, and sends nothing.
+            ("mcp__claude_ai_Slack__slack_send_message_draft",
+             {"channel_id": "C0OTHER", "message": "x"}, None),
             ("mcp__claude_ai_Slack__slack_add_reaction",
              {"channel_id": "C0ALERT", "message_ts": "1.2", "emoji": "claude"}, None),
             ("mcp__claude_ai_Slack__slack_read_thread", {"channel_id": "C0ALERT"}, None),

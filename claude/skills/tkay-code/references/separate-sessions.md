@@ -184,6 +184,61 @@ work, never after each commit or at an inner step of a plan.
   goal runs, which starts its own reviews, when this session cannot
   start a subagent, or in a session the exemption below covers.
 
+## Before a CR starts
+
+**The session that takes a CR request asks two things before the review
+starts, each on a line of its own and both in one reply**: whether the
+CR also runs tests, and, when no plan or spec was given, whether there is
+one.
+
+**Whether it runs tests is asked whatever record is at hand**, worded by
+what is at hand:
+
+- **No record, and no CI on the commit under review:**
+
+  ```
+  ⚠️ Should this CR read the code only, or also run the tests? No test record was given and no CI ran on this commit, so running them means running all of them. Read only, every claim that needs a run stays untested, and the merge waits on tests.
+  ```
+
+- **A record or CI with runs a review may read, every one of them on
+  this commit** - a record's runs by what its own header says makes a
+  run readable, CI's by a pipeline that passed on this commit's tree -
+  with their count:
+
+  ```
+  ⚠️ Should this CR read the code only, or also run the tests? <The test record | CI> holds <n> passing runs on this commit, which it will read, not repeat; running adds only the new test against the parent commit and anything <the record | CI> misses. Read only, those stay untested.
+  ```
+
+- **A record none of whose runs a review may read, or only some**, with
+  the counts:
+
+  ```
+  ⚠️ Should this CR read the code only, or also run the tests? <n> of the test record's <m> runs can't be read as passing on this commit, so running means running those again. Read only, every claim that needs a run stays untested, and the merge waits on tests.
+  ```
+
+**The plan is asked about only when none was given:**
+
+```
+⚠️ No plan or spec was given for this CR, so it can only judge the branch against itself: no goal, contract or incident is checked. Is there one to give, or should it review the branch only?
+```
+
+- **A line is skipped when its answer is already known.** The tests line
+  only when the request says which ("read only", "with tests"); the plan
+  line when the request says there is none ("no plan", "branch only"),
+  names the plan or spec, or the session wrote the work from a plan and
+  hands it over itself.
+- **It is asked once per session**, so a review in a fresh agent is handed
+  the answers.
+- **"Read only" runs nothing**: every claim that needs a run is a 🧪
+  untested finding, or a 🟠 when the review doubts it, and the branch
+  call waits on tests.
+- **A review another agent started never asks**: nobody is there to
+  answer. It runs tests, reading what its record covers, unless its
+  prompt says to read only, and names what it was not given on its Given
+  line.
+- **Only a CR asks**: a plan review judges the plan itself, and a doc
+  review runs no tests.
+
 ## Asked once
 
 - **"Here", or a yes to the work, covers the rest of the session** for

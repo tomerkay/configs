@@ -110,6 +110,12 @@ not only this codebase - and bring me what you found:
 
 - **The candidates**: each known architecture that is relevant, with a link, and how
   it matches and does not match our needs.
+- **The software that already does the job**: an open source project, a library, or
+  a feature of a system the stack already runs, each with a link. Each is weighed
+  three ways - adopt it whole, build on top of it, or borrow only its design - with
+  what adopting costs: a dependency to keep up, its licence, how well it fits, and
+  the work of running it. A plan that builds what such a project already ships says
+  why it does not adopt it.
 - **Which one you recommend**, and why it suits us better than the others.
 - **When none is relevant, say so** and say what you searched, so I can point you
   at one you missed. Never present an invented design as if no search were needed.
@@ -118,7 +124,8 @@ The choice of architecture is mine, like any other decision in the plan. Every l
 question in the discussion - a race, a failure mode, a limit - is argued from that
 reference first: what it does in the same case, and whether we follow it.
 
-Once it is chosen, the plan carries it:
+Once it is chosen - an architecture, or software adopted or built on - the
+plan carries it:
 
 - **The fix opens by naming it**: "this follows X, because it suits us in A and B",
   with a link to where X is documented - or, when none fit, the ones considered.

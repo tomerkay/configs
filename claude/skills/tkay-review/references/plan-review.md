@@ -58,8 +58,8 @@ plan's call:
   a responsibility with no owner or a missing field is **DS1**, an owner
   with two reasons to change **DS2**, a piece of state with two writers
   **DS11**, and a departure nobody named the row of the rule it breaks.
-- **Every link to a known architecture**: opened, and read for whether it
-  says what the plan says it does.
+- **Every link to a known architecture or to software the plan weighs**:
+  opened, and read for whether it says what the plan says it does.
 
 **What a shape plan leaves out by design** - numbers, incidents, commits
 and tests - is no finding; its headings are checked for what they do say.

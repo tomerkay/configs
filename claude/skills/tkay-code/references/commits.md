@@ -208,8 +208,11 @@ Writing or amending a commit message follows this process:
    - If you claim "remove column Z", find the line that shows `-  { id: 'Z',
      ...` being removed
    - If you claim "add feature W", find the lines showing W being added
-3. **Flag missing changes** - check whether significant changes in the diff
-   are left out of the message
+   - Each commit a footer says this one fixes is one this commit fixes
+3. **Flag missing changes** - every behaviour change in the diff is in the
+   message, a fix carried along included, as "Bycatch in a Commit" says. A
+   file the message does not name is no gap when what its change does is
+   said
 4. **Remove false claims** - delete any claim you can't find evidence for in
    the actual diff
 5. **Be specific about what changed** - use actual old/new values from the diff

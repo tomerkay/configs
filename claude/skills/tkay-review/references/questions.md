@@ -15,13 +15,13 @@ proposal carries an assessment, and its Full Assessment nests under its line.
 session**, so I answer any of them ever asked by its number; the Q keeps it
 apart from the reading list's `R<n>` and from the outline numbers of the
 issue tree. A new one takes the next free number, whatever reply it is
-in, and one asked again keeps its number. After a context summary,
-numbering goes on from the highest `Q<n>` still in the context. When one
-rests on material above it - a diff, a doubt, a risk, the steps it would
-take - that part of the reply is headed `Q<n>. <the decision>` with the same
-number, and the shared number is the whole reference: the ❓ line never says
-"see above". Those numbered parts are the elaboration; no separate section
-repeats them.
+in, and one asked again word for word keeps its number. After a context
+summary, numbering goes on from the highest `Q<n>` still in the context.
+When one rests on material above it - a diff, a doubt, a risk, the
+steps it would take - that part of the reply is headed `Q<n>. <the
+decision>` with the same number, and the shared number is the whole
+reference: the ❓ line never says "see above". Those numbered parts are
+the elaboration; no separate section repeats them.
 
 **An earlier one is referred to by its own `Q<n>`**, in any later reply, and
 a new one never reuses a number. The case that taught it, a reply that
@@ -35,6 +35,29 @@ cleanup:
 ✅ **Q1**: paste into a new session opened in <repo>: ...
    **Q2**: paste into a new session opened in <other repo>: ...
    ❓ **Q3** Delete the whole directory: ...
+```
+
+**A question is never amended: one whose proposal changes is a new
+question with the next free number.** Another change, another call, a
+scope made narrower or wider, an alternative swapped in - each is a new
+`Q<n>`, whose ❓ line names the one it refines right after its decision,
+`(refines **Q26**)`, and whose part above the block, when it has one, says
+the same. The one it refines is closed as superseded, and an answer I
+gave to it still means what it meant when I gave it. A reply a hook sends
+back is no exception: a correction that moves the call or changes what is
+proposed is asked whole, as a new question refining the one sent back;
+one that only rewords a point stays under its `Q<n>`. The case that
+taught it, a proposal reworked twice under one number, which I could
+answer only after asking which version was meant:
+
+```
+❌ ❓ **Q26** <a reviewer reads a run's pass from its log>
+   ❓ **Q26** <every record opens with its trust rule>
+   ❓ **Q26** <the rule split between the writer and the reviewer>
+   me: you mean q26 was updated?
+✅ ❓ **Q26** <a reviewer reads a run's pass from its log>
+   ❓ **Q27** <every record opens with its trust rule> (refines **Q26**)
+   ❓ **Q28** <the rule split between the writer and the reviewer> (refines **Q27**)
 ```
 
 **`Q<n>` in my message names a proposal or a question; `1)` does not.** An
@@ -54,12 +77,14 @@ question wins on the parts it prescribes; the ❓ marker and the end-of-reply
 position still apply wherever that shape does not contradict them.
 
 The line is `❓ **Q<n>** **<the decision>**: <what you propose or need>. <the
-question>?` Never a clause inside a paragraph, where I cannot see that the
+question>?`, with `(refines **Q<m>**)` after the decision when it refines
+an earlier one. Never a clause inside a paragraph, where I cannot see that the
 reply stopped for it. Everything that does not depend on the answer is done
 above the lines, and what does waits.
 
 **The ❓ line is the cleanest line in the reply.** The decision in a few
-plain words, then a question I answer with yes, no or a pick - nothing else.
+plain words, then a question I answer with yes, no or a pick - nothing
+else but the refines tag a question that refines another carries.
 How the change would be carried out - the branch, the order of steps, a test
 to run first, a file, a flag, a version - lives in its `Q<n>` part above,
 never on the line.

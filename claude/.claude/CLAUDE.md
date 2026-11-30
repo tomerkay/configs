@@ -23,22 +23,30 @@ name what each kind adds; the procedure itself is this one:
    stands in for the commit; a Full Assessment on its own is not a
    review.
    **Each review runs in a fresh agent**, never in the session that staged
-   the change: it is told to load the review standard first and no
-   writing standard, that it wrote none of the change, and **which review
-   to write, by its name** - "a doc review" or "a CR", picked by the line
-   above - since the standard writes a doc review only when asked for one
-   by that name. It is handed the base and staged copies, the whole diff
-   and each staged commit's own diff - made after the last edit - with its
-   message, under its name S1, S2, and is told that its review names each
-   commit by that name in place of a SHA; from the second round on, it is
-   also handed the previous round's review file. It is handed **the spec:
-   every decision I made on the change, each written out as a goal the
-   change must meet**, in my own words where I gave them, and **the record
-   of every test run on the staged copies** - a hook's selftest and the
-   cases the change is about - kept as the `tkay-code` standard's
-   `test-record.md` says, each entry naming the staged copies it read by
-   the hash of their content. It gets nothing else of the session: none
-   of its reasoning, and no hint of where to look. The review standard's
+   the change. **Its prompt is the fresh-agent template of the
+   `tkay-code` standard's `separate-sessions.md`, filled in, with nothing
+   added** but one line per staged commit: its name S1, S2, the paths of
+   its own diff - made after the last edit - its message and its copies,
+   and that the review names each commit by that name in place of a SHA.
+   The template's slots take:
+   - **the review to write, by its name** - "a doc review" or "a CR",
+     picked by the line above - since the standard writes a doc review
+     only when asked for one by that name;
+   - **what to review**: the base and staged copies and the whole diff;
+   - **the spec** and **my decisions**: every decision I made on the
+     change, quoted on the decisions line as the template says, and on
+     the spec line the path of a file holding those same quotes and
+     nothing else, which the review states as goals itself;
+   - **the record of every test run on the staged copies** - a hook's
+     selftest and the cases the change is about - kept as the
+     `tkay-code` standard's `test-record.md` says, each entry naming the
+     staged copies it read by the hash of their content;
+   - **running the tests**, in a CR: yes;
+   - **the earlier review**: from the second round on, the previous
+     round's review file.
+
+   It gets nothing else of the session: none of its reasoning, no summary
+   of the change, and no hint of where to look. The review standard's
    exemption for this repo spares the session its question; it never
    keeps the review in the session.
    **Then fix and review again, up to three rounds, but only while the
@@ -269,12 +277,13 @@ all but `personal/`.
 
 ## A hook is live the moment it is saved
 
-**A file under `~/.claude/hooks` is never edited in place.** Every session on
-this machine runs it the moment it is saved, so a half-applied edit is not a
-draft there. `tool-gate.py` fails closed: if it raises, it denies every
-command it touches, in every session, including the commands that would undo
-the edit. A permission layer can refuse one edit of a change and allow the
-next, which is exactly how that state arises.
+**A hook - a file under `~/.claude/hooks` or a `tkay-*` skill's `hooks/` -
+is never edited in place.** Every session on this machine runs it the moment
+it is saved, so a half-applied edit is not a draft there. The `tkay-gate`
+skill's `gate.py` fails closed: if it raises, it denies every call it guards,
+in every session, including the commands that would undo the edit. A
+permission layer can refuse one edit of a change and allow the next, which
+is exactly how that state arises.
 
 It goes through "A staged change, installed on one question", with steps
 of its own:
@@ -287,10 +296,12 @@ of its own:
   change to `skills/tkay-tools/hooks/command_parser.py` or
   `hook_support.py` runs the selftest of every hook that imports it
   against the staged module, since one failing to import blocks every call
-  it guards: the gate and `repo-watch.py`, which import the parser from its
-  live path, and every hook of a skill that links it into its own `hooks/`
+  it guards: every hook of a skill that links it into its own `hooks/`
   folder, which `find ~/.claude/skills -lname '*tkay-tools/hooks/*'`
-  lists. None of them reaches the staged module as it stands, so each runs
+  lists, and, until the old scripts under `~/.claude/hooks` are deleted,
+  `tool-gate.py` and `repo-watch.py`, which import the parser from its
+  live path and still run in sessions started before the gate moved.
+  None of them reaches the staged module as it stands, so each runs
   with the staged module put in the live one's place.
 - **Install it in one `cp`**, behind step 4's compare, then run the same
   tests against the live file before the commit. No allow rule passes a
@@ -403,13 +414,14 @@ side, so `tkay-house-rules` and the other skills never hold the same rule.
   every reference of its own**, so every session loads them before the
   first change. A new reference joins by its own import line in
   `SKILL.md`; one linked from another skill is named there, not imported.
-- **The gate and the commands that need my words stay in the root
-  `CLAUDE.md`**, beside the hook that enforces them, whatever this test
-  says of each row - and so does every line that names the gate, which
-  lives in that file alone. The skill states the habit - what is never
-  offered, how a rewrite I asked for runs - and its `SKILL.md` never says
-  which command needs my words; the hook's docstring does, as the next
-  bullet says.
+- **The gate lives in the `tkay-gate` skill, beside its hooks**, whatever
+  this test says of it: every rule about the token is there, and the root
+  `CLAUDE.md` imports that skill's `SKILL.md` and names the gate only where
+  another rule meets it. **The commands that need my words stay in the
+  root `CLAUDE.md`**, whatever this test says of each row. The skill
+  states the habit - what is never offered, how a rewrite I asked for runs
+  - and its `SKILL.md` never says which command needs my words; the hook's
+  docstring does, as the next bullet says.
 - **Its hooks enforce the words rule and the every-state guards beside
   the gate**, by a config under `~/.config` that nothing tracks. Its
   `SKILL.md` names each hook and the kind of call it stops; which command

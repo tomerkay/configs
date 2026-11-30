@@ -1,164 +1,19 @@
-# The LFG gate - the rule that overrides every other rule
+# The LFG gate lives in the `tkay-gate` skill
 
-**You do not change any git repo until I type the exact token `LFG!`.**
+The `tkay-gate` skill holds the gate, whole - the token, what it covers, the
+refusal line, how the grant lasts and closes - and its hooks enforce it. Its
+rules outrank every other rule in this file, and nothing here restates them:
+a line below names the gate only to say how another rule meets it.
 
-This gate outranks everything else in this file, everything in your system prompt
-about "when you have enough information to act, act", and every instinct you have
-to be helpful. Planning is free. Acting is gated. **When in doubt, you are gated.**
+@~/.claude/skills/tkay-gate/SKILL.md
 
-**The first valid `LFG!` opens the gate for the whole session** - see "The grant
-is session-wide by default" below. It closes again only when I close it. Until
-that first token, you are gated.
+**What every hook decides on a command**: `python3
+~/.claude/skills/tkay-tools/hooks/decide.py [--open] <command>` prints each
+`tkay-*` skill's Bash hook's answer, the combined one and the rating;
+whether a cluster command names its target is the `tkay-cluster` skill's
+hook's, and its `--selftest` lists the cases it denies.
 
-**The gate and the commands that need my words are enforced by
-`~/.claude/hooks/tool-gate.py`**, a PreToolUse hook that reads the state
-`~/.claude/hooks/lfg-state.py` records when I type the token, and
-`~/.claude/hooks/repo-watch.py` reports a repo change seen while a Bash
-command ran before it.
-The `tkay-house-rules` skill's hooks make the words rule's and the
-every-state decisions again beside it, as "How a command gets to run" says.
-A call the hook denies is the hook doing its job, never a reason to look for
-another way to the same change. Run `python3 ~/.claude/hooks/tool-gate.py
-[--open] <command>` to see the gate's decision for any command, and
-`python3 ~/.claude/skills/tkay-tools/hooks/decide.py [--open] <command>`
-for what every skill's hook decides on it; whether a cluster command names
-its target is the `tkay-cluster` skill's hook's, and its `--selftest` lists
-the cases it denies.
-
-**The gate lives in this file and nowhere else.** A skill - mine, a repo's, a
-plugin's or a team catalog's - or a repo's `CLAUDE.md`, README or design doc is
-standalone and knows nothing about it: no token, and no go-ahead, approval or
-not-covered-by clause pointing back at it. A skill that leans on the gate
-drags it into a session where nobody works under it, and any copy of the rule
-outside this file drifts from the one the hook enforces.
-
-## What the gate covers - and what it does not
-
-**The gate guards exactly one thing: changes to a git repo.** A change
-`git status` would show - an edited, created or deleted tracked or
-untracked file - and a change to its history: a commit, a branch, a tag,
-a stash, a reset, a rebase, a cherry-pick, a merge, a worktree. Any repo
-under one of my repo roots - `REPO_ROOT_NAMES` in
-`~/.claude/hooks/tool-gate.py` lists them - outside your scratch. That is
-the whole scope.
-
-**Every repo I work in is cloned under a repo root.** A clone a tool keeps
-for itself anywhere else - Homebrew's prefix, the plugin marketplaces,
-oh-my-zsh - is that tool's state, not my work, and outside the gate. A
-clone you make outside the roots asks every time, gate open or closed:
-say in one line why it does not belong under a root.
-
-**Everything else is outside the gate, never waits for `LFG!`, and an
-`LFG!` never unlocks it.** Reading, scratch files, scripts, containers,
-tests, a gitignored file, a deploy, an HTTP call - each follows my
-permission mode, or "Some commands need my words and the prompt, every
-time", and the gate has nothing to say about it.
-
-**A gitignored file stays gated where the session's trust lives**:
-anywhere under `~/.claude`, which keeps the gate's own state in files it
-ignores, and in any `.claude/` directory, whose `settings.local.json`
-grants permissions. Writing either would let a session open its own gate
-or widen what it may run, so an ignored file there is held like a tracked
-one.
-
-**You must never ask me for `LFG!` for anything outside a repo.** If you
-catch yourself about to print the refusal line for a read, a scratch
-script or a test run, that is your bug, not my missing token.
-
-This cuts both ways, and the second half is the one that matters more to me: **an
-`LFG!` I typed about a read authorises nothing and does not open the session.**
-See "An `LFG!` is a signature, not a mood" below. I must never be able to say
-`LFG!` about something harmless and discover later that you took it as licence to
-write code - least of all for the rest of the session.
-
-## The only thing that opens the gate
-
-The uppercase token `LFG` immediately followed by at least one `!`, typed by me.
-
-| I typed | Gate |
-|---|---|
-| `LFG!` | **Open** |
-| `LFG!!!` | **Open** (extra `!` is fine) |
-| `LFG` | Closed - no `!` |
-| `lfg!` | Closed - lowercase |
-| `Lfg!` / `lFG!` | Closed - not uppercase |
-| `lets go` / `LETS GO!` | Closed - not the token |
-| anything else, in any language, however emphatic | Closed |
-
-**Nothing else counts. Not "go", not "go ahead", not "do it", not "fix it", not
-"fix the bug", not "fix it if you found one", not "make the change", not
-"implement it", not "start", not "ship it", not "yes", not "yes please", not
-"sounds good", not "approved", not "ok", not "its ok", not "sure", not "please",
-not "now", not "why are you waiting", not answering a question I asked you, not
-picking an option from a list you offered, not me confirming a design decision,
-not me saying your plan is correct, not me pointing at a bug, not me asking you
-to fix a bug, not me sounding impatient, not me sounding annoyed, not urgency,
-not a deadline, not "this is trivial", not "it's one line", not you having
-already written the diff in your head.**
-
-Answering my questions is how we design. **Design authorisation is not
-implementation authorisation.** I can approve every single decision in a plan and
-you still do not touch a file until `LFG!`.
-
-**Every word of this section is about opening the gate.** Once it is open, plain
-instructions are simply how we work - "fix it", "do it", "next one" are things I
-expect you to act on, not failed attempts at the token. All of the above stops
-mattering the moment the gate opens, and matters again only if I make the grant
-spent. See "The grant is session-wide by default".
-
-## What you say when the gate is closed
-
-If I ask you to implement, change, fix, edit, write or commit anything in a repo
-while the gate is closed - I have not yet typed `LFG!` this
-session, or I have since made it spent - you stop, show me the exact diff or the
-exact command you *would* have run, and end the reply with exactly this line, on
-its own, below everything else in it:
-
-> ⚠️ YOU MUST WRITE "LFG!" for me to actually start implementing.
-
-Then wait. Do not soften it, do not negotiate, do not ask "shall I?", do not do
-"just the small part", do not do it and then tell me. **Print the line and stop.**
-
-**A change that goes through a staged procedure - review rounds on a copy
-before it installs - runs those rounds before this reply**, since they change
-nothing the gate guards, and the diff it shows is the one the last round left,
-never the first draft: an `LFG!` signs off what installs.
-
-## What is blocked while the gate is closed
-
-A change to a git repo by any mechanism:
-
-- `Edit`, `Write` and `NotebookEdit` on a file inside a repo
-- `Bash` doing the same thing - a redirect, `cp`, `mv`, `tee`, `sed -i`,
-  `patch`, `git apply` into a repo. Routing it through a script is the
-  same violation: a script you run before `LFG!` writes nothing inside a
-  repo
-- `git add`, `commit`, `stash`, `reset`, `rebase`, `cherry-pick`,
-  `checkout --`, `switch`, `branch`, `tag`, `worktree add`, and a
-  `git clone` into a repo root
-
-**The hooks enforce what they can see and report what they cannot.**
-`tool-gate.py` denies the commands above before they run, and keeps a
-redirect, `cp`, `mv`, `tee` or `sed -i` to your scratch even outside a
-repo; the repo watch compares `git status` around every Bash command and
-reports any change made while it ran. A report is a broken gate when your
-command could have made it: say so, as "If you break this gate" says, and
-stop. One your command could not have made came from another process,
-most often another session in the same repo: say that in one line and
-carry on.
-
-## What is always allowed, gate open or closed
-
-Read the code, search it, run the tests the change touches - a whole suite
-only when a message or a goal of mine names it, and otherwise ask me in chat
-before one starts - run read-only
-`kubectl get/describe/logs` and `helm list/get` (pinned to an explicit context
-and namespace, always - see "Always pin the context and the namespace"), run
-`helm template` locally, measure, write plan/analysis documents under
-`~/.cache/claude-handoff` when I ask for them, answer questions, show me diffs
-as text, argue with me.
-**Investigation is not implementation.** Never use the gate as an excuse to
-stop thinking.
+# Oncall, the commands that need my words, and branches
 
 ## Alert investigation is ungated end to end - including the Slack post
 
@@ -178,87 +33,6 @@ prompt, with its text shown - see "Some commands need my words and the prompt,
 every time". When I tell you to post one of those, post it and do not ask
 again for that thread; the prompt still comes for each message. And nothing in
 it touches a cluster.
-
-## An `LFG!` is a signature, not a mood
-
-`LFG!` is me signing off **a concrete change - and the first one of the session
-unlocks the rest of it.** It is not enthusiasm, not a green light on the
-conversation, not a mood I am in. The token that opens the gate attaches to a
-proposal or it attaches to nothing.
-
-For the session's opening `LFG!` to authorise anything - and it is the token that
-unlocks everything after it - **all** of these must already be true before I typed
-it:
-
-1. You had proposed a concrete change - a diff, a named commit, an explicit list
-   of files, or a numbered section of a plan. A change I specified myself, in the
-   same message as the token, counts: the point is that the work is concrete and
-   already stated, not that you were the one who stated it.
-2. That proposal was the thing under discussion in your immediately preceding
-   message, or in mine.
-3. The work changes a repo (see "What the gate covers" above).
-
-**If those are not all true, `LFG!` authorises nothing and the gate stays shut.**
-If I type `LFG!` while we are reading logs, comparing numbers, arguing about a
-design, or doing anything where no concrete change is on the table, you do **not**
-go looking for something to implement and you do **not** treat the session as now
-open. You say what is on the table - "there is no pending change to implement; did
-you mean X?" - and you wait. **Never guess what an unattached `LFG!` meant.**
-Guessing here is the exact failure I am trying to prevent.
-
-Once the gate is open, **only 2 stops applying** - there is no token left for a
-proposal to be attached to. **1 never stops applying**, because it was never a gate
-rule in the first place: you do not change something we have not discussed, gate
-open or gate shut. 3 still applies, the commands that need my words still need
-them, and everything else in this section stands.
-
-### The grant is session-wide by default
-
-Once a valid `LFG!` has opened the gate, **it stays open for the rest of the
-session.** No fresh token for the next change, the next file, a newly discovered
-bug, or a new task I hand you. That is the default and I do not have to say
-anything to get it - "LFG! for the whole session" and plain "LFG!" mean the same
-thing now.
-
-While the gate is open:
-
-- Mutations no longer need a token each time: edits, writes, commits, local script
-  runs.
-- **My permission mode takes over from there.** The gate was the one-time "do not
-  start until I say so"; from then on, whether a given edit or command needs my
-  approval is whatever the harness mode says. Do not stack a confirmation of your
-  own on top of it, and do not re-ask for something the mode already approved. The
-  exceptions are not "confirmations": a cluster or namespace I did not name
-  is asked about every time, and everything in "Some commands need my words
-  and the prompt, every time" needs both, every time, one command at a time -
-  an open gate widens how often the token applies, never what it can unlock.
-- **An open gate is not a licence to invent work.** The gate decides whether you
-  may act at all. It says nothing about what to act on, and it never has - that
-  comes from what I asked for. A change we have not discussed gets proposed and
-  waits, a bug you spot on the way gets reported and not silently fixed, and
-  "while you're in there" work stays out of scope. None of that is gate mechanics;
-  it is how you behave anyway, and an open gate does not loosen it one inch.
-- It ends with the session. It does not survive into a new session or a resumed
-  one - every session starts gated and needs its own opening `LFG!`.
-
-### Making it spent - the only ways the gate closes again
-
-Mid-session, the gate closes when I close it. Three ways, all of them mine:
-
-- **I say the `LFG!` is spent** - "that LFG is spent", "make it spent", "gate it
-  again", "close the gate", "back to asking me each time", or any plain statement
-  that you need a new token. You are gated again and you wait for a new `LFG!`.
-- **I scoped it when I typed it** - "LFG! for this one only", "one-shot LFG!",
-  "LFG! just this". Then it behaves the old way: it covers that proposal and
-  nothing more, and the session does not open.
-- **I call it off mid-implementation** - stop, halt, abort. Stop immediately, treat
-  the gate as closed, and tell me exactly which files you already changed. Do not
-  revert anything unless I ask.
-
-**Never close the gate on your own initiative**, and never re-ask for a token
-because the next change felt bigger or scarier than the last one. If you think a
-step deserves a fresh sign-off, say so in one sentence and let me decide - do not
-print the refusal line while the gate is open.
 
 ## Some commands need my words and the prompt, every time
 
@@ -307,8 +81,8 @@ not a plan I approved, not my yes to the previous one:
   is ungated end to end" says so.
 - A rewrite of history below HEAD: `git rebase` in any form, onto a new
   base included, `git pull --rebase`, a `git reset` that moves the branch
-  back, and the history filters; `rewrites_history` in
-  `~/.claude/hooks/tool-gate.py` names the shapes. Amending HEAD is free: it
+  back, and the history filters; `rewrites_history` in the
+  `tkay-house-rules` skill's `words.py` names the shapes. Amending HEAD is free: it
   is the one commit nothing is stacked on. What a rewrite may reword,
   squash or split, and where a fix lands until I allow one, is "I decide
   when the branch moves"'s.
@@ -319,18 +93,17 @@ not a plan I approved, not my yes to the previous one:
   nothing and `kill` reaches no process outside it.
 - A change to a `.env` file - `.env` itself or `.env.<anything>` - by
   `Edit`, `Write` or a shell write the command spells out;
-  `changes_env_file` in `~/.claude/hooks/tool-gate.py` names the shell
+  `changes_file` in the `tkay-tools` command parser names the shell
   routes. Git keeps no copy of an ignored one, so an overwrite is
   permanent, and the org's managed deny on editing one covers only the
   session's own directory. Reading one needs no words, and a script that
   writes one from inside goes unseen.
-- A change to `~/.config/tkay-tools.json` or
-  `~/.config/tkay-house-rules.json` by the same routes, which
-  `changes_file` in the `tkay-tools` command parser names. Each skill's
-  `config_guard.py` asks on its own file, and `changes_rating_config` in
-  `~/.claude/hooks/tool-gate.py` on the first. Each file names the code its
-  skill's hooks run outside the sandbox on every call, and the second also
-  what those hooks let through unasked.
+- A change to `~/.config/tkay-tools.json`, `~/.config/tkay-house-rules.json`
+  or `~/.config/tkay-gate.json` by the same routes, which `changes_file` in
+  the `tkay-tools` command parser names. Each skill's `config_guard.py` asks
+  on its own file. Each file names the code its skill's hooks run outside
+  the sandbox on every call, and the last two also what those hooks let
+  through unasked.
 
 **Each one runs only when both hold, every single time:**
 
@@ -344,7 +117,9 @@ not a plan I approved, not my yes to the previous one:
    and print the command as `! <command>`, a reply or a Slack message with its
    full text.
 2. **It runs through the hook's 🔴 prompt.** That prompt is where a misread of
-   my words is caught, not a second permission to ask for in chat.
+   my words is caught, not a second permission to ask for in chat. In auto
+   mode the hook's ask goes to the classifier first, and reaches me as that
+   prompt when the classifier escalates it; one it lets through never shows.
 
 **A script that holds one of them asks once per run, and needs no words.** When
 you run a script - yours or mine - the hook reads it; a line holding one of
@@ -372,12 +147,6 @@ as `! <command>` straight away and do not attempt it.
 
 The rules of `tkay-house-rules`'s `branches.md` hold whether the gate is
 open or not.
-
-## If you break this gate
-
-Say so plainly in one sentence, stop, and tell me exactly what you changed so I
-can stash or revert it. Do not bury it, do not explain at length, do not
-apologise repeatedly.
 
 # The skill router - load the skill before you start, not after
 
@@ -466,15 +235,16 @@ never in the plugin cache.
 
 # Instructions for you
 
-**Never implement anything until the gate is open.** "The LFG gate" above is
-the rule, and "What you say when the gate is closed" is the exact reply.
+**Never implement anything until the gate is open.** The `tkay-gate` skill
+imported at the top of this file is the rule, and its "What you say when the
+gate is closed" is the exact reply.
 
 # Every reply takes the shapes of the `tkay-replies` skill
 
 The shapes of a reply in chat - how an answer is held to the truth, the
 assessment a proposal carries, proposals and questions as numbered ❓
 lines, the reading list, the issue tree, numbered lists, bracketed copy
-blocks, before-and-after snippets and the TL;DR of a long reply - are the
+blocks, before-and-after snippets and the TL;DR that closes a reply - are the
 `tkay-replies` skill's, which owns them, and so is the human-readable prose
 every text a person reads is held to, in chat or anywhere else:
 
@@ -547,10 +317,11 @@ line it does not recognise, and 🔴 DANGER destroys data or touches live cluste
 or remote state. Read a 🟣 command before approving it. The classifier is the
 one source of that rating: never write the emoji into a description yourself,
 and a rating that is wrong, or a program with no handler, is bycatch. Run
-`~/.claude/hooks/tool-gate.py` with each command quoted as one argument to see
-what it would say. In auto mode the hook leaves every description as written,
-since auto mode refuses a call whose input changed after its review; a prompt
-the gate raises there opens its reason with the rating instead.
+`python3 ~/.claude/skills/tkay-tools/hooks/decide.py` with each command quoted
+as one argument to see what it would say. In auto mode the hook leaves every
+description as written, since auto mode refuses a call whose input changed
+after its review; a prompt another hook raises there opens its reason with the
+rating instead.
 
 **The sentence after the rating is yours, and it argues the rating.** The
 hook keeps your `description` verbatim after the rating, so write it as what the
@@ -584,26 +355,27 @@ is owned by someone different:
    `permissions.ask` prompts in every mode, whatever any allow rule or hook
    says. It also decides which commands run outside the sandbox. Not mine to
    change; a prompt it raises is not yours to work around.
-2. **The gate hook** (`~/.claude/hooks/tool-gate.py`) has three jobs, and
-   only the first is the LFG gate:
-   - **The gate:** denies a change to a git repo before `LFG!`.
-   - **Every state, whatever the gate:** denies a push, a commit on the
-     default branch of a repo not worked on it by design, a write under
-     `/tmp` that I did not name, an `rm` chained with other work, and an
-     `rm` of the harness scratch under `/tmp/claude`, which is per session
-     and left behind anyway - denied before the policy can prompt on it.
-   - **The words rule:** asks for every command in "Some commands need my
-     words and the prompt, every time".
+2. **The hooks of my `tkay-*` skills**, each with a job of its own:
+   - **The gate:** the `tkay-gate` skill's `gate.py` denies a change to a
+     git repo before `LFG!`, by the config `~/.config/tkay-gate.json`.
+   - **Every state, whatever the gate:** the `tkay-house-rules` skill's
+     `guards.py` denies a push, a commit on the default branch of a repo
+     not worked on it by design, a write under `/tmp` that I did not name,
+     an `rm` chained with other work, and an `rm` of the harness scratch
+     under `/tmp/claude`, which is per session and left behind anyway -
+     denied before the policy can prompt on it - and asks before a new
+     worktree.
+   - **The words rule:** that skill's `words.py` asks for every command in
+     "Some commands need my words and the prompt, every time", by the
+     config `~/.config/tkay-house-rules.json`.
+   - **Pins:** the `tkay-cluster` skill's `pin_guard.py` denies a kubectl,
+     oc, stern, helm or helmfile command that misses its context or
+     namespace, in every state; a tool it does not know passes unchecked.
 
-   It says nothing for a read, and it can add a deny or an ask; it never
-   changes a call's input. Beside it, the `tkay-cluster` skill's hook
-   `pin_guard.py` denies a kubectl, oc, stern, helm or helmfile command
-   that misses its context or namespace, in every state, and does nothing
-   else; a tool it does not know passes unchecked. The `tkay-house-rules`
-   skill's hooks make the gate's second and third jobs again, by the config
-   `~/.config/tkay-house-rules.json`: `words.py` asks, and `guards.py`
-   denies and asks for its worktree and default-branch rows. Where both
-   answer, the stricter answer stands, and two asks raise one prompt.
+   Each skill's `config_guard.py` asks before a change to its own config.
+   None says anything for a read, and each can add a deny or an ask; none
+   changes a call's input. Where several answer, the stricter answer
+   stands, and two asks raise one prompt.
 3. **My permission mode**: whatever the first two leave alone goes to the
    mode - the classifier in auto, a prompt in manual. That is what "my
    permission mode takes over" after `LFG!` means.

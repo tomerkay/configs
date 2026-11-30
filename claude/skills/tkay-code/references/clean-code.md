@@ -404,7 +404,99 @@ Nygard's [Release It!](https://pragprog.com/titles/mnee2/release-it-second-editi
 - **A retry has a cap** on its attempts and on its total time, inside the
   caller's deadline.
 - **A bound is a knob with a range check and no off**, as "Most knobs have
-  no off" under "One source of truth" says.
+  no off" under "Knobs" says.
+
+---
+
+# Knobs
+
+**A knob is a value someone will need to change without changing the
+code.** The test is who changes it and when, never whether it might
+change one day. A value is a knob when any of these holds:
+
+- **It differs between deployments that actually ship** - per model,
+  hardware, cluster or environment: a batch size, a memory fraction, a
+  replica count, an endpoint, a selector, an image tag.
+- **It is tuned against live traffic** - a timeout, a concurrency limit, a
+  threshold, an interval, a load-balancing weight: the right number is
+  found by watching the service run, not by reading the code.
+- **An operator needs it as a lever during an incident**, named by the
+  plan or the runbook for that incident - a kill switch, a drain, a weight
+  that moves traffic away.
+
+**When none holds, the value is a named constant in code and appears
+nowhere in the chart**: a protocol magic number, a wire-format field name,
+a hash salt, a parameter the algorithm's correctness rests on, a value
+derived from another knob. values.yaml holds only what is meant to be
+changed: a knob nobody should ever turn is a knob someone will turn at
+3am. "New config knobs" under "Over-engineering" is this test seen from
+the other side.
+
+**A value that passes the test and is hardcoded is the opposite hazard**:
+the change it needs becomes a code change, a build and a rollout, and for
+an incident lever that is the slowest route at the worst moment. In a
+review, a hardcoded value that passes the test, and a knob that fails it,
+are each a finding.
+
+## A startup knob, unless the change cannot wait for a rollout
+
+**A knob is read once at startup by default**, from the chart, where it is
+written exactly once as "One source of truth" says, and a change to it is
+a rollout. **A knob changed while the process runs** - through an admin
+API, a watched config file or a control-plane setting - earns its reload
+path only when the change must land without a restart: the incident lever
+above, or a weight moved under live traffic. Its reload is a boundary: the
+new value is parsed and range-checked before it is used, as "Parse at the
+boundary" says, and swapped in whole, as "One result, all or nothing"
+says, so a bad value is refused and the old one keeps running. The live
+value is kept where a restart reads it again and a rollout does not write
+over it - the control-plane setting, or a watched file the chart does not
+render - never in the process's memory alone, and the chart's value is
+only where it starts, so neither a restart nor a rollout quietly undoes a
+lever pulled during an incident, as "Self healing" asks of any copy a
+crash could leave wrong.
+
+## Off, and the range check
+
+- **A limit that is safe to lift has an explicit off, and "off" is never a
+  huge number.** When running without a limit is a choice a deployment can
+  legitimately make (a trimming cap, a size cap a consumer may decline), the
+  knob accepts a stated value that switches it off, and the code skips the
+  check or the cut on that value. Switching a limit off by setting it above
+  anything that could reach it is a smell: that number is a hidden copy of
+  some other limit, and it stops meaning "off" the day the other limit grows.
+  Off is stated, never assumed, so the binary tells "not set" from "set to
+  off" (a pointer, the `ok` of the lookup) and an absent key still fails
+  startup.
+- **Choose the off value in its context, from three candidates, and never
+  `null`.** Weigh each against the knob before deciding:
+  - `0`, when zero can never be a real limit for this knob - a cap of zero
+    replicas per step would block everything, so zero is free to mean "no
+    cap". The first choice whenever it holds: it reads as "no limit" with no
+    convention to learn.
+  - a word such as `unlimited`, when `0` is itself a legal limit and the
+    value can be a string or an enum - "keep 0 items" is a real setting, so
+    zero cannot also mean off.
+  - `-1`, when `0` is a legal limit and the value must stay a number - a
+    numeric flag or API, or an upstream tool whose own convention is `-1`.
+    It is a stated off, not a huge number, but a reader has to know it, and
+    the range check must reject every other negative value.
+  - never `null`: in Helm values it deletes the key, so the `required` guard
+    fails the render, and in Go it reads as a missing value, which merges
+    "not set" with "off" - the exact distinction the rule above keeps.
+- **Name the off value at the key when the name and the value do not say it
+  themselves.** One line in values.yaml and in the flag's help text - "0
+  turns the cap off" - is a gotcha comment, the kind "Comments in code"
+  allows: a reader cannot deduce which value switches the limit off. Leave it
+  out when it is self-evident, such as a word `unlimited` among the allowed
+  values.
+- **Most knobs have no off**, and their range check rejects the values that
+  hurt: an amount the process needs to work at all - a worker count, a
+  buffer, an interval - and a guard that keeps one input from taking the
+  process down - a body or request size limit, a memory bound, a timeout. In
+  a review, a liftable limit with no off, an off spelled as a huge number,
+  `null` used as off, an off value nobody can find without reading the code,
+  or an off added to a guard, is a finding.
 
 ---
 
@@ -439,11 +531,14 @@ sentence that you considered it and moved on. I decide, not you.
   measure first. No numbers, no cache. A reader that need not be fresh reads
   a cached copy by "A check costs what its answer is worth", with no number
   asked for
-- **New config knobs** - every knob is another number someone must keep in step
-  with the rest. Derive it from an existing value, or hardcode it and say why
+- **New config knobs that fail the test of "Knobs"** - every knob is another
+  number someone must keep in step with the rest. Derive it from an existing
+  value, or hardcode it and say why. A value that passes that test is no
+  mechanism nobody asked for: it is a knob
 - **Interfaces, factories or abstractions with one implementation**
 - **Generic "future-proof" helpers** for a second caller that doesn't exist
-- **Feature flags** for behaviour nobody asked to switch off
+- **Feature flags** for behaviour nobody asked to switch off; a lever the plan
+  or the runbook names is a knob, as "Knobs" says
 - **Metrics or logs for states that cannot occur**
 - **Defensive fallbacks and validation of what the system already guarantees** -
   see YAGNI below, and "Fail fast" under it for what a bad state gets instead
@@ -608,48 +703,7 @@ every copy.
   the chart, written down exactly once. A missing or unparseable setting fails
   startup loudly, reporting every missing key at once, not one per redeploy. An
   empty environment variable reads as unset; an empty-string default is still a
-  default.
-- **A limit that is safe to lift has an explicit off, and "off" is never a
-  huge number.** When running without a limit is a choice a deployment can
-  legitimately make (a trimming cap, a size cap a consumer may decline), the
-  knob accepts a stated value that switches it off, and the code skips the
-  check or the cut on that value. Switching a limit off by setting it above
-  anything that could reach it is a smell: that number is a hidden copy of
-  some other limit, and it stops meaning "off" the day the other limit grows.
-  Off is stated, never assumed, so the binary tells "not set" from "set to
-  off" (a pointer, the `ok` of the lookup) and an absent key still fails
-  startup.
-- **Choose the off value in its context, from three candidates, and never
-  `null`.** Weigh each against the knob before deciding:
-  - `0`, when zero can never be a real limit for this knob - a cap of zero
-    replicas per step would block everything, so zero is free to mean "no
-    cap". The first choice whenever it holds: it reads as "no limit" with no
-    convention to learn.
-  - a word such as `unlimited`, when `0` is itself a legal limit and the
-    value can be a string or an enum - "keep 0 items" is a real setting, so
-    zero cannot also mean off.
-  - `-1`, when `0` is a legal limit and the value must stay a number - a
-    numeric flag or API, or an upstream tool whose own convention is `-1`.
-    It is a stated off, not a huge number, but a reader has to know it, and
-    the range check must reject every other negative value.
-  - never `null`: in Helm values it deletes the key, so the `required` guard
-    fails the render, and in Go it reads as a missing value, which merges
-    "not set" with "off" - the exact distinction the rule above keeps.
-- **Name the off value at the key when the name and the value do not say it
-  themselves.** One line in values.yaml and in the flag's help text - "0
-  turns the cap off" - is a gotcha comment, the kind "Comments in code"
-  allows: a reader cannot deduce which value switches the limit off. Leave it
-  out when it is self-evident, such as a word `unlimited` among the allowed
-  values.
-- **Most knobs have no off**, and their range check rejects the values that
-  hurt: an amount the process needs to work at all - a worker count, a
-  buffer, an interval - and a guard that keeps one input from taking the
-  process down - a body or request size limit, a memory bound, a timeout. In
-  a review, a liftable limit with no off, an off spelled as a huge number,
-  `null` used as off, an off value nobody can find without reading the code,
-  or an off added to a guard, is a finding.
-- **values.yaml holds only what is meant to be changed.** A knob nobody should
-  ever turn is a knob someone will turn at 3am.
+  default. "Knobs" says which values are settings at all.
 - **Fixing drift means deleting the copy, not updating it.** When a change
   makes you edit the same value in a second file, stop - the second copy is the
   bug. Replace it with a pointer to the source in that same commit.
@@ -685,12 +739,6 @@ What that looks like in practice:
 - **Every value explicit in values.yaml**, so one file shows the complete
   configuration of the thing, and templates guard each key with `required` so
   a nulled key fails the render, not the pod.
-- **What earns a values.yaml key:** intervals, thresholds, endpoints,
-  selectors, replica counts, image tags - anything some deployment
-  legitimately sets differently. **What does not:** a protocol magic number,
-  a wire-format field name, a hash salt, a parameter the algorithm's
-  correctness rests on. Each of those is a named constant in code and appears
-  nowhere in the chart.
 
 Docs fall under the same rule: a README or `CLAUDE.md` names the key and the
 file that owns it, and never restates the value.

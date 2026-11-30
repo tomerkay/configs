@@ -169,7 +169,9 @@ def additions(block):
 # twice.
 CORRECTION = ("Reply with the correction alone: one line saying what was wrong, then only the "
               "lines that change, each under the Q number, row or heading it belongs to. Do not "
-              "print the block or the table again: the rest of the reply stands as it was read.")
+              "print the block or the table again: the rest of the reply stands as it was read. "
+              "A correction that moves a proposal's call or changes what it proposes is the "
+              "exception: ask it whole, as a new question refining the one sent back.")
 
 
 def run(problems, standard, shape):

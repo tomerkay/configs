@@ -1,6 +1,6 @@
 ---
 name: tkay-review
-description: The code review (CR) standard - every finding coloured by severity, MUST HAVE and NICE TO HAVE decided by the colour, the per-commit review shape, the CR's sections from the overview to the To do list, one CR per repo. Use only when asked for a code review, a CR, a review of a branch, a PR, an MR or commits, a CR asked for on an MR or PR link, a CR Digest, a CR Brief or a CR Summary, a plan review of a shape plan or a full plan - also called a design review, a DR or a plan CR - or a doc review of a change to markdown docs - never while writing code. In a session that wrote what it would review, or loaded a standard for writing it, it asks before it is opened whether to review here, in a fresh agent or in a fresh session, and once it has reviewed, it asks before that kind of work is written there.
+description: The code review (CR) standard - every finding coloured by severity, MUST HAVE and NICE TO HAVE decided by the colour, the per-commit review shape, the CR's sections from the overview to the To do list, one CR across repos with each section split by repo. Use only when asked for a code review, a CR, a review of a branch, a PR, an MR or commits, a CR asked for on an MR or PR link, a CR Digest, a CR Brief or a CR Summary, a plan review of a shape plan or a full plan - also called a design review, a DR or a plan CR - or a doc review of a change to markdown docs - never while writing code. In a session that wrote what it would review, or loaded a standard for writing it, it asks before it is opened whether to review here, in a fresh agent or in a fresh session, and once it has reviewed, it asks before that kind of work is written there.
 hooks:
   Stop:
     - hooks:
@@ -31,12 +31,13 @@ skill's own `references/` so it works installed alone:
 
 | Read | For |
 |---|---|
-| `references/separate-sessions.md` | when a review stops for a question because this session wrote the work or loaded a standard for writing it, and when work stops because it wrote a review or loaded a standard for reviewing it |
+| `references/separate-sessions.md` | when a review stops for a question because this session wrote the work or loaded a standard for writing it, when work stops because it wrote a review or loaded a standard for reviewing it, and the questions asked before a CR starts |
 | `references/clean-code.md` | every review but a doc review: what clean code is - every code finding is a departure from it |
 | `references/security.md` | every review but a doc review: the security questions every code change is asked |
-| `references/test-record.md` | every review but a doc review: the questions asked before a CR starts, which recorded runs a review reads instead of running again, and which it still runs itself |
+| `references/recorded-runs.md` | every review but a doc review: which recorded runs a review reads instead of running again, and which it still runs itself |
 | `references/assessment.md` | the frame every assessment in a CR is written in |
 | `references/commit-boundaries.md` | how a branch is cut into commits, which a CR judges each commit's boundaries by |
+| `references/commits.md` | when a commit message holds, which a CR judges each message by |
 | `references/answers.md` | how an answer, a finding included, is held to the truth |
 | `references/human-readable.md` | the plain words every line of a review is written in |
 | `references/numbered-lists.md` | how every list and table in a CR is numbered |
@@ -54,12 +55,21 @@ reviews it is for, which is read only before those, and a row read when a
 reference names it, which is read then. **Never answer from memory of a
 reference you have not read this session.**
 
-The hook in this skill's frontmatter checks the shape of every assessment
-and table the CR carries once the skill is loaded, and sends a reply back
-once when one breaks it. **A CR sent back is corrected, never repeated**:
-the next reply is one line saying what was wrong and only the lines or
-rows that change, each under the heading or the row number it belongs to,
-and the CR's file gets the same fix.
+Two hooks check the shape of every assessment and table a review carries.
+**The file hook**, in `hooks/hooks.json`, runs when this folder is loaded
+as a plugin: it checks a review's file as the Write tool writes it, and
+sends back every write that breaks the shape. It is a plugin hook, not a
+frontmatter one, because a skill's frontmatter hooks, when a subagent
+loads the skill, run in the session that started the subagent and never
+in the subagent - where a fresh agent writes its review - until Claude
+Code scopes them to the subagent. **The reply hook**, in this skill's
+frontmatter, checks each reply once the skill is loaded, and sends a
+reply back once when it breaks one.
+**A file sent back is fixed in place**: only the lines or
+rows that broke the shape change. **A reply sent back is corrected, never
+repeated**: the next reply is one line saying what was wrong and only the
+lines or rows that change, each under the heading or the row number it
+belongs to, and the review's file gets the same fix.
 
 ## The work and its review stay in separate sessions
 
@@ -79,19 +89,39 @@ edits no plan, and a doc review no doc, on the same terms.
 
 ## Every CR is also a file
 
-**Every CR is written to a new markdown file as well as to the chat**, in
-a scratch directory that outlives the session, never in the repo under
+**Every CR is written whole, in one write, to a new markdown file**, in a
+scratch directory that outlives the session, never in the repo under
 review. The file is `cr-<n>.md`, the next free number in that directory,
 so no CR overwrites another: the review after a round of fixes is a new
-CR and a new file, and so is a CR Digest, a CR Brief or a CR Summary. A
-CR over several repos is one file per repo and one for the shared part,
-which is numbered first, so each repo's CR can name it. Each CR in chat ends, under its To
-do, with the ending `references/code-review.md` gives, whose last line
-names its file by its full path:
+CR and a new file, and so is a CR Digest, a CR Brief or a CR Summary. A CR over
+several repos is one file too. The file ends with the ending
+`references/code-review.md` gives, whose last line names it by its full
+path:
 
 ```
 **CR file:** <full path>
 ```
+
+**Chat shows only what I decide on, quoted from the file unchanged**,
+whatever view was asked for and whoever wrote the review:
+
+- **1.** The ⚠️ line a review written here anyway opens with, as
+  `references/separate-sessions.md` gives it.
+- **2.** The `# Summary` section but its file line: its table and call,
+  or in a CR over several repos every part's, and the overall call.
+- **3.** What holds the merge - or, in a plan review, the build - in To
+  do, every part of it, and every 🙋 Your call row of `## Optional`,
+  each whole, under its table's heading and header row. In a view whose
+  file has no `# To do`, the bracket of the Summary's call stands in for
+  it.
+- **4.** The file line.
+
+Nothing in them is reworded or cut, and any other part of the review is
+printed from the file, unchanged, when I ask for it. Under each row of
+item 3 may follow at most a few lines of the finding it points to,
+quoted unchanged, and the session's own notes come after the file line,
+marked as its own - as `references/separate-sessions.md` lets a relayed
+review show.
 
 A plan review is a file the same way, named `plan-review-<n>.md`, and its
 line reads `**Plan review file:**`; a doc review is `doc-review-<n>.md`, and

@@ -89,9 +89,10 @@ rabbit holes - never a list where every idea stands unchallenged.
   order, and no other:
   1. **Problem and motivation** - one heading; two only when the motivation is not
      the problem.
-  2. **The design it follows** - the known architecture picked, with its link, then
-     one bullet per new responsibility: its owner, the state it keeps and any
-     departure, as "Responsibilities" in `references/clean-code.md` gives them.
+  2. **The design it follows** - the known architecture or the software picked,
+     with its link, then one bullet per new responsibility: its owner, the state
+     it keeps and any departure, as "Responsibilities" in
+     `references/clean-code.md` gives them.
   3. **What we are going to do, and what we are not** - the goals, each with the
      check that proves it, as "Goals and non-goals" in `references/plan-shape.md`
      asks, and the non-goals.

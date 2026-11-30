@@ -405,10 +405,12 @@ it is.
 - **Beside Equivalents written out, one sentence above the question says
   why the proposal comes first**, where the lean of a ⚖️ Close call goes:
   when two carry the same call, the order is the real choice.
-- **"Make Better 2 the proposal" swaps them**: it gets its own Why Yes and
-  Why Not, and every other way - the old proposal included - is judged
-  again against it and lands in the field it now belongs to. With no
-  Better left, the Equivalents are written out again.
+- **"Make Better 2 the proposal" swaps them, as a new question**: Better 2
+  becomes a proposal with the next free `Q<n>`, refining the old one as
+  `questions.md` says, with its own Why Yes and Why Not, and every other
+  way - the old proposal included - is judged again against it and lands
+  in the field it now belongs to. With no Better left, the Equivalents
+  are written out again.
 
 The shape, with every field present:
 

@@ -1,0 +1,4 @@
+{
+  "name": "tkay-gate",
+  "description": "Denies a change to a git repo until the user types LFG!, records when they do, reports a repo change a command made before it, and asks before a change to its own config"
+}

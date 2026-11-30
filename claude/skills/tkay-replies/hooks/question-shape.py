@@ -3,7 +3,8 @@
 
 Checks, on the reply's text outside code fences:
 - no ❓ line carries a ⚠️: a risk is named in the judgement under it;
-- no ❓ line carries a tag in brackets after its decision: a judgement nests under the line.
+- no ❓ line carries a tag in square brackets after its decision: a judgement nests under
+  the line. The `(refines **Q<n>**)` a refining question carries there is no such tag.
 
 A blocked reply is returned once: on the retry `stop_hook_active` is set and the hook stays
 quiet, so it can never hold the session in a loop. A failure exits 1, which Claude Code
@@ -52,7 +53,7 @@ def main():
     reason = ("The reply breaks the tkay-replies question shape, references/questions.md: "
               + "; ".join(found)
               + ". " + frame.CORRECTION + " A corrected ❓ line holds nothing but the "
-                "decision and the question.")
+                "decision, its refines tag when it refines another, and the question.")
     print(json.dumps({"decision": "block", "reason": reason}))
 
 
@@ -70,6 +71,8 @@ def selftest():
          True),
         ("tag on the line, bold number",
          good.replace("❓ Q1 **Split fixes**:", "❓ **Q1** **Split fixes** [✅ DO IT]:"), True),
+        ("a refining question's tag on the line",
+         good.replace("**Split fixes**:", "**Split fixes** (refines **Q26**):"), False),
         ("half-bold number is not a ❓ line", "❓ **Q1 ⚠️ **X**: ok?\n", False),
         ("indented ❓ line", "   ❓ Q2 ⚠️ **X**: ok?\n", True),
         ("broken shape inside a code fence is an example",
