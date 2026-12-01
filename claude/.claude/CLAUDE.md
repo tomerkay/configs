@@ -11,13 +11,24 @@ edits one.
 **A file that is live the moment it is saved is never edited in place** - the
 root `CLAUDE.md`, a file under `personal/`, a `tkay-*` skill, a hook, a
 home file the sync publishes, a file of the `~/repos/configs` repo the sync
-runs from. The sections below
-name what each kind adds; the procedure itself is this one:
+runs from. The sections below name what each kind adds; the procedure
+itself is this one:
 
 1. **Stage it.** Copy the file into this session's handoff directory and make
    every edit to the copy. Keep a second, untouched copy beside it: the base
    the edits were made on.
-2. **Review the staged diff with the `tkay-review` standard**: a doc
+2. **Ask whether to review it, once per change.** Before the first
+   review round, propose the review as a ❓ of its own with its Full
+   Assessment, whose Why Yes and Why Not say what a second reader could
+   catch in this change and what the rounds would cost me on this
+   change - a doc review or a CR, and the tests a CR runs again. On a
+   no, go to step 3, which then shows no review. On a yes, the rounds
+   below run as they say, the follow-up rounds included, with no second
+   question. The answer holds for the change until it installs: staged
+   again on a new base, by step 4 or by the check of "My Claude config
+   is a git repo", it is reviewed again on a yes and not on a no, with
+   no new question.
+   **Review the staged diff with the `tkay-review` standard**: a doc
    review when the diff touches only what that standard's doc review
    covers, a full CR with every section it gives otherwise. The diff
    stands in for the commit; a Full Assessment on its own is not a
@@ -94,16 +105,15 @@ name what each kind adds; the procedure itself is this one:
    different fix as a ❓ of its own, and stop. The fix I pick is staged and
    reviewed in this same shape before the install question comes. Anything
    else the final review finds stays as it is.
-3. **Ask once**: show the diff, the last review and the message of each
-   commit that installs,
-   written by the `tkay-code` commit standard, then end the reply with
-   "❓ Q<n> Install it into `<file>` and commit?", with the change's Full
-   Assessment nested under it, as every proposal carries one: the call on
-   installing it, the change's Profile, and its Why Yes and Why Not, which
-   may repeat the commit's from the review. The last review judges
-   the copy that installs; when rounds of fixes ran, a line per round
-   above it says what that round's review found and what its fixes
-   changed.
+3. **Ask once**: show the diff, the last review when one ran, and the
+   message of each commit that installs, written by the `tkay-code`
+   commit standard, then end the reply with "❓ Q<n> Install it into
+   `<file>` and commit?", with the change's Full Assessment nested under
+   it, as every proposal carries one: the call on installing it, the
+   change's Profile, and its Why Yes and Why Not, which may repeat the
+   commit's from the review. When a review ran, the last one judges the
+   copy that installs; when rounds of fixes ran, a line per round above
+   it says what that round's review found and what its fixes changed.
 4. **On my yes, install and commit it yourself**, as plain commands with the
    sandbox off - it denies these paths, and gpg cannot sign inside it. Never
    hand me the `cp` to paste while that route is open: the question is the
@@ -111,16 +121,16 @@ name what each kind adds; the procedure itself is this one:
    **Compare the live file with the base first, in the same command as its
    `cp`** - every file's `cmp -s <base> <live file>` chained with `&&`,
    then every `cp <staged copy> <live file>`, each path written out
-   absolute, never with `~`, so one
-   difference stops every copy and another session's change can land only
-   in the moment between a file's compare and its copy. For a file the
-   change adds, `test ! -e <live file>` stands in for its `cmp`, and
-   `/dev/null` for its old base in the merge below. `-s` prints nothing,
-   so on a non-zero exit compare each file again on its own to find the
-   one that moved. When they differ - another session changed it since -
-   the `cp` would overwrite that change, and the commit's diff would no
-   longer be the reviewed one: install nothing, copy the live file in as
-   the new base, beside the old one, and stage the edits again on it.
+   absolute, never with `~`, so one difference stops every copy and
+   another session's change can land only in the moment between a file's
+   compare and its copy. For a file the change adds, `test ! -e <live
+   file>` stands in for its `cmp`, and `/dev/null` for its old base in
+   the merge below. `-s` prints nothing, so on a non-zero exit compare
+   each file again on its own to find the one that moved. When they
+   differ - another session changed it since - the `cp` would overwrite
+   that change, and the commit's diff would no longer be the staged one:
+   install nothing, copy the live file in as the new base, beside the old
+   one, and stage the edits again on it.
    **The edits move onto the new base with `git -C <this session's
    handoff directory> merge-file <staged copy> <old base> <new
    base>`**, which writes the merge into the staged copy. A non-zero exit up
@@ -128,13 +138,14 @@ name what each kind adds; the procedure itself is this one:
    base's text in place of each marked block. An exit above 127 is an error,
    and the staged copy is untouched: fix the command and run it again. Then
    check the result with a plain `diff` against the new base: it must show
-   the edits of the last reviewed diff and nothing else, every line read.
-   Then run steps 2 and 3 again, with the staged commits started over on
-   the new base as the commits that install - each fix commit folded into
-   the one it fixes - named on from the last S<n>, so the next review finds
-   none of them in the previous one and reads them in full. The macOS
-   `diff3 -m` is never used for the merge: it can drop a line at the edge
-   of a change and still report a clean merge.
+   the edits of the diff last staged and nothing else, every line read.
+   Then run steps 2 and 3 again, step 2 on the answer it already has,
+   with the staged commits started over on the new base as the commits
+   that install - each fix commit folded into the one it fixes - named on
+   from the last S<n>, so the next review finds none of them in the
+   previous one and reads them in full. The macOS `diff3 -m` is never
+   used for the merge: it can drop a line at the edge of a change and
+   still report a clean merge.
 5. **If the install or the commit is refused**, confirm the staged copy still
    exists, print the exact command for me as a `! <command>` and stop. Never
    reach the same change by another route.
@@ -183,7 +194,7 @@ The sync has Claude read every added line and refuses the commit on a finding,
 so a slip stalls the sync rather than leaking - but it is the last line, not
 the rule. When you put a value in the block, say so in one line.
 
-**A change to a home file the sync publishes is reviewed and committed with
+**A change to a home file the sync publishes is staged and committed with
 its reason, in the turn it is made.** These are the `HOME_FILES` of
 `~/repos/configs/bin/sync-configs.sh`, and only a sync run given `-m` and the
 files it covers commits them; a run without `-m` only logs them as waiting.
@@ -213,7 +224,7 @@ next tick, and the sync pushes whatever that repo has committed.
 change goes to the source - the file in `~/.claude` or under the home
 directory - never to the copy, which the next run overwrites.
 
-## My Claude config is a git repo - every change is reviewed and committed
+## My Claude config is a git repo - every change is committed
 
 **`~/.claude` is a local git repo.** Its `.gitignore` ignores everything and
 then allows back only the files I hand-write; `git -C ~/.claude ls-files`
@@ -240,7 +251,8 @@ and judge each new commit or uncommitted change against the proposal:
 - **It touches a file the proposal changes, or a rule the proposal rests
   on or restates**: read it, stage the proposal again on top of it, as
   the install step of "A staged change, installed on one question" moves
-  the edits onto a new base, and review it again before the step goes on.
+  the edits onto a new base, and review it again, when step 2's answer
+  was yes, before the step goes on.
 - **It does not**: name it as unrelated in that same line, and go on.
 
 The install's comparison of the live file with the base, in "A staged
@@ -248,21 +260,22 @@ change, installed on one question", still runs: it catches a change to
 the file itself, and this check catches the rest, and earlier.
 
 **No change to a tracked file is ever left uncommitted.** Every edit,
-deletion, rename and move is reviewed and committed in the same turn as the
-change, whatever task it came up in. A deletion is the dangerous one: git
-lists a file until a commit records that it is gone, and the sync stops on a
+deletion, rename and move is committed in the same turn as the change,
+whatever task it came up in. A deletion is the dangerous one: git lists a
+file until a commit records that it is gone, and the sync stops on a
 tracked file that is missing at home and publishes nothing, dotfiles
 included.
 
 - **A change to the root `CLAUDE.md`, a file under `personal/` or a
   `tkay-*` skill goes through "A staged change, installed on one
-  question"**, and its commit follows the
-  `tkay-code` commit standard, signed, deciding squash or new commit like
-  anywhere else. A hook adds its own steps below.
+  question"**, and its commit follows the `tkay-code` commit standard,
+  signed, deciding squash or new commit like anywhere else. A hook adds
+  its own steps below.
 - **A turn that changed anything in `~/.claude` ends with
-  `git -C ~/.claude status --short` printing nothing.** Run it before the last message. Anything it
-  lists is reviewed and committed before you reply, including a change you
-  did not make - with the one exception below.
+  `git -C ~/.claude status --short` printing nothing.** Run it before
+  the last message. Anything it lists is read and committed before you
+  reply, including a change you did not make - with the one exception
+  below.
 - **The `model` line of `settings.json` is never committed.** The harness
   rewrites it on every model switch, and the tracked copy keeps the value
   it has. Stage that file hunk by hunk (`git add -p`) and skip the model
@@ -288,10 +301,12 @@ is exactly how that state arises.
 It goes through "A staged change, installed on one question", with steps
 of its own:
 
-- **Test the staged copy before the question.** Run its `--selftest` where it
-  has one, and put every case the change is about through the copy before
-  the live file is touched. Time it there too, as "A hook is small and
-  fast" says.
+- **Test each staged copy, once, before anything judges it** - step 2's
+  question, a review round or step 3's question - so the copy that
+  installs is the copy last tested, whatever changed it. Run its
+  `--selftest` where it has one, and put every case the change is about
+  through the copy before the live file is touched. Time it there too,
+  as "A hook is small and fast" says.
 - **A change to a file another hook imports tests that hook too**: a
   change to `skills/tkay-tools/hooks/command_parser.py` or
   `hook_support.py` runs the selftest of every hook that imports it

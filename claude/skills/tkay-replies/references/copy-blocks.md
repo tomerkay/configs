@@ -53,6 +53,26 @@ the `! cp` that had to run before it came a turn later, once I asked.
    2. /goal <...>
 ```
 
+**A step that must run is marked, never moved**: it carries a ⚠️, and a
+list holding one opens with `⚠️ Run these, in order:`, however urgent
+the step is - one that must run before anything else is the list's
+first step, still at the end of the reply. A list of optional steps
+carries no ⚠️. The mark is what keeps the step from being missed; a
+step at the top of the reply sits above reasoning I have not read yet,
+and is the one I skip.
+
+The case that taught it: a reply that opened with a ⚠️ to reload the
+plugins before anything else, above everything it explained.
+
+```
+❌ ⚠️ Run /reload-plugins before anything else. <why>
+   <what the spike settled> ... <the questions>
+✅ <what the spike settled> ... <why the reload is needed>
+   ⚠️ Run these, in order:
+   1. ⚠️ /reload-plugins
+   <the questions>
+```
+
 **A file I asked you to write is named at the end of the reply too**,
 so I see where it landed without hunting for it: its full path, in
 backticks and not bracketed - it is there to open, not to paste - on a

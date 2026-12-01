@@ -512,8 +512,8 @@ The usual level, the kind, and when the level moves:
 | What holds the merge | Usual | Kind | Moves when |
 |---|---|---|---|
 | a 🔴, or a 🟠 other than one the `no test` row holds, in product code | ⛔ | code | never |
-| a 🔴, or a 🟠 other than one the `no test` row holds, in anything else | ⛔ | what it is in: test code, doc or commit message | never |
-| a spec row not delivered | ⛔ | what delivers it: code, test code or doc | never |
+| a 🔴, or a 🟠 other than one the `no test` row holds, in anything else | ⛔ | what it is in: bad test, doc or commit message | never |
+| a spec row not delivered | ⛔ | what is missing: code, doc, or no test when it is a test | never |
 | 🗑 Drop, ❌ Drop it | ⛔ | drop | never |
 | a 🔴, or a 🟠 other than one the `no test` row holds, in a plan's design, in a plan review | ⛔ | design | never |
 | a 🙋 decision | ⛔ | decision | 🚧 when either answer can still be taken after the merge, and neither leaves what merged wrong |
@@ -521,6 +521,22 @@ The usual level, the kind, and when the level moves:
 | a 🧪 UNTESTED claim | 🚧 | untested | ⛔ when the claim is what the branch exists for, and its failing would do harm |
 | ✂️ Carve out | 🚧 | carve out | never |
 
+- **Each kind, in one line:**
+  - **`code`** - product code that is wrong or missing.
+  - **`bad test`** - a test that is wrong or a hazard: it passes on the
+    bug it guards, fails on correct code, or breaks on a change it does
+    not test.
+  - **`doc`** - wording that is wrong or missing: a doc that makes its
+    reader do harm, a plan's wording, or a doc the spec asks for.
+  - **`commit message`** - a message that claims what its commit does not
+    do.
+  - **`drop`** - a commit or a change that should not be on the branch.
+  - **`design`** - a plan's design that is wrong, in a plan review.
+  - **`decision`** - a choice only I can make, still open.
+  - **`no test`** - a test still owed: a promise, a goal or a spec row
+    that no test pins.
+  - **`untested`** - a claim only a run can prove, with the run not made.
+  - **`carve out`** - sound work that belongs in another branch.
 - **Product code is whatever ships and runs**: the code, a chart, a
   dashboard, config, and a name or a label inside any of them. Test code, a
   doc and a commit message are not. The kind `code` is product code alone,
@@ -1141,7 +1157,7 @@ included.
     as "➖ (no spec given)".
   - **Blocker** - the worst level a row of the section carries, with
     every kind at that level, as "Hard and soft merge blockers" gives it:
-    `⛔ Hard: code, test code`, and `-` when it has none. Which row it is,
+    `⛔ Hard: code, bad test`, and `-` when it has none. Which row it is,
     and what clears it, is To do's to say.
 - **The branch call** is one of the branch calls of "The calls and
   Profiles of a CR", answering whether the branch merges, and follows
@@ -1150,7 +1166,7 @@ included.
 - **Its bracket names what holds the merge, by level and kind**, so the
   branch call says whether the code is wrong or lighter work is owed: the
   hard blockers first, then the soft, each kind with its To do rows, the
-  kind as their Blocker cell gives it - `hard - code: **TD1**, test code:
+  kind as their Blocker cell gives it - `hard - code: **TD1**, bad test:
   **TD2** · soft - untested: **TD3**` - and what To do never lists by its
   own row: `drop: **C4**`, `carve out: **CH2**`. The call carries the
   badge of its worst blocker, with every kind at that level, and a ✅ Merge

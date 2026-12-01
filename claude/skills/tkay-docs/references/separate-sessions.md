@@ -59,7 +59,7 @@ alone.
   the review can run:
 
   ```
-  ⚠️ This session <wrote the branch | loaded a standard for writing code | wrote the branch and loaded a standard for writing code>, so a CR here would be coupled to the code it judges: it would judge the code against the reasoning that produced it, not objectively. Where do you want it: here anyway, in a fresh agent I start with none of this session's history, or in a fresh session you open?
+  ⚠️ This session <wrote the branch | loaded a standard for writing code | wrote the branch and loaded a standard for writing code>, so a CR here would be coupled to the code it judges: it would judge the code against the reasoning that produced it, not objectively. Where do you want it: here anyway, in a fresh agent I start on <model> with none of this session's history, or in a fresh session you open?
   ```
 
   A plan review asks it with "wrote the plan" and "a standard for writing
@@ -87,7 +87,15 @@ never puts the review rules into this session.
 
 - **Here** lets the review go on in this session.
 - **A fresh agent** is a subagent the session starts for that review alone,
-  never one that inherits the session's context. **Its prompt is the
+  never one that inherits the session's context. **It runs on a model
+  other than this session's own** when the session can pick a
+  subagent's model: the one my setup names for a review, unless that is
+  this session's own, else one the session recommends that my setup
+  does not rule out. It is set when the agent is started, never written
+  into its prompt. The question names it in place of `<model>`, and my
+  answer can name another; a session that cannot pick the model leaves
+  "on <model>" out. A different model reviews without the blind spots
+  the writer's own model shares with it. **Its prompt is the
   template below, filled in, with nothing added**: the session that wrote
   the work also writes this prompt, so a sentence of its own about the
   work would carry its reasoning to the reviewer. Every slot takes a
@@ -111,7 +119,7 @@ never puts the review rules into this session.
     earlier review a fresh agent wrote.
 
   ```
-  Load a standard for reviewing <code | plans | docs> before anything else, and no standard for writing them. You wrote none of what you review.
+  Load no standard for writing <code | plans | docs>, and before anything else a standard for reviewing them if one is installed; with none, review by your own judgement, say so at the top of the review, and write its file outside the repo you review. You wrote none of what you review.
   Write a <CR | plan review | doc review> of: <what to review>
   Repo: <path>
   Spec: <path | none>
@@ -126,15 +134,17 @@ never puts the review rules into this session.
   It gets nothing else of the session: none of its reasoning, and no
   review the session wrote. The agent writes the whole review and its
   file, and the session shows me, in this order:
-  1. The review's call on the whole work, and its summary table, each
+  1. The line at the top of a review written with no review standard,
      verbatim.
-  2. Everything the review says holds the merge, or for a plan the
+  2. The review's call on the whole work, and its summary table, each
+     verbatim.
+  3. Everything the review says holds the merge, or for a plan the
      build - each finding, each piece of work not built yet, each
      untested claim, each commit or change it drops or carves out - and
      every decision it asks of me. Each opens with its own heading or
      row from the review, verbatim, and at most a few more of its lines
      follow, quoted unchanged.
-  3. The full path of the review's file, on a line of its own.
+  4. The full path of the review's file, on a line of its own.
 
   **What it shows is set by those kinds, never by the session's
   judgement of what matters**: otherwise the session that wrote the
@@ -173,6 +183,8 @@ work, never after each commit or at an inner step of a plan.
 
 - **A yes is the "a fresh agent" pick** of the review's question, which
   is then not asked, and "Asked once" holds for it as for the pick.
+- **The offer names the model the agent runs on**, as that pick says,
+  and my answer can name another.
 - **The offer says the agent runs the tests**, which reads what the test
   record covers and runs only what it misses; my answer can make it
   read only. It is the answer to whether the CR runs tests.
@@ -244,8 +256,8 @@ what is at hand:
 - **"Here", or a yes to the work, covers the rest of the session** for
   that kind of work: once a session holds both, a second question protects
   nothing. **"A fresh agent" covers it too**: each later review of that kind
-  goes to a new one, with no question. After "a fresh session", or a no,
-  the next such request asks again.
+  goes to a new one, on the model picked for the first, with no question.
+  After "a fresh session", or a no, the next such request asks again.
 - **One crossing is one question, whichever rule spots it.** Another
   installed skill may carry this same rule; when this session already asked
   about this crossing, it is not asked again.
@@ -264,8 +276,8 @@ the branch:
    code, so a CR here would be coupled to the code it judges: it would
    judge the code against the reasoning that produced it, not
    objectively. Where do you want it: here anyway, in a fresh agent I
-   start with none of this session's history, or in a fresh session you
-   open?
+   start on <model> with none of this session's history, or in a fresh
+   session you open?
    (on "here")
    ⚠️ **Not an objective CR: this session wrote the branch and loaded a
    standard for writing code, so this review is coupled to the code.**
@@ -279,8 +291,9 @@ session I had to open myself:
 ```
 ❌ ...Are you sure you want it here and not in a fresh session?
    me: can you do the CR in a fresh agent so it will start fresh?
-✅ ...Where do you want it: here anyway, in a fresh agent I start with
-   none of this session's history, or in a fresh session you open?
+✅ ...Where do you want it: here anyway, in a fresh agent I start on
+   <model> with none of this session's history, or in a fresh session
+   you open?
 ```
 
 ## The one exemption

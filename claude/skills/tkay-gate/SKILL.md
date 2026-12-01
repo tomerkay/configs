@@ -116,7 +116,10 @@ Then wait. Do not soften it, do not negotiate, do not ask "shall I?", do not do
 **A change that goes through a staged procedure - review rounds on a copy
 before it installs - runs those rounds before this reply**, since they change
 nothing the gate guards, and the diff it shows is the one the last round left,
-never the first draft: an `LFG!` signs off what installs.
+never the first draft: an `LFG!` signs off what installs. A question that
+procedure asks before its rounds - whether to run them at all - goes in a
+reply of its own, with no refusal line, and the refusal reply comes once
+the rounds are done or declined.
 
 ## What is blocked while the gate is closed
 
