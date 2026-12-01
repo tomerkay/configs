@@ -1,6 +1,6 @@
 ---
 name: tkay-house-rules
-description: My house rules for a session - which branch work goes on, worktrees, backups, where a fix lands and how a rewrite below HEAD runs, pushes and MRs left to me, two Claude Code features kept off, and one scratch directory per session with its cleanup. Import this file from an instructions file so every session loads its references; invoke it only to find which file holds one of these rules before editing one.
+description: My house rules for a session - which branch work goes on, worktrees, backups, where a fix lands and how a rewrite below HEAD runs, pushes and MRs left to me, two Claude Code features kept off, one scratch directory per session with its cleanup, and markdown as the format of a doc file I ask for. Import this file from an instructions file so every session loads its references; invoke it only to find which file holds one of these rules before editing one.
 ---
 
 # House rules
@@ -19,6 +19,7 @@ it, so a session that imports this file loads every reference with it.
 - **Pushes and MRs**: @references/push-and-mr.md
 - **`SendFeedback` and auto memory**: @references/off-switches.md
 - **The handoff directory and its cleanup**: @references/handoff.md
+- **The format of a doc file I ask for**: @references/doc-files.md
 
 ## Hooks
 

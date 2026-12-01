@@ -1,8 +1,9 @@
 # Doc review
 
-A doc review judges a change to markdown that instructs or documents - a
-`CLAUDE.md`, a README, a design doc, a `SKILL.md`, a skill's reference - on
-a branch or staged for one.
+A doc review judges a change to docs, files that instruct or document and
+run nothing, markdown or plain text alike - a `CLAUDE.md`, a README, a
+design doc, a `SKILL.md`, a skill's reference - on a branch or staged for
+one.
 
 **It is the CR with one cut, and nothing added**: everything
 `code-review.md` gives, but for every section "The CR's sections" tags
@@ -12,15 +13,16 @@ other section, the doc checks of "Docs in the change" and the Summary with
 its section calls included, is written as `code-review.md` gives it, so a
 section the CR gains or loses is gained or lost here too.
 
-## Markdown only, or it is a CR
+## Docs only, or it is a CR
 
-**A doc review is for a change that touches markdown alone.** A change that
-touches anything that runs - code, a script, a hook, a config or settings
-file, a `SKILL.md` frontmatter line that registers a hook or a tool - gets a
-CR, whole: one change gets one review, the heavier one, so code never passes
-under a doc review. A doc review is written when I ask for one by that name,
-or when a repo's own procedure names it; a CR I ask for is a CR, whatever
-the branch holds.
+**A doc review is for a change that touches docs alone** - markdown,
+plain text, any file that instructs or documents and runs nothing. A
+change that touches anything that runs - code, a script, a hook, a config
+or settings file, a `SKILL.md` frontmatter line that registers a hook or a
+tool - gets a CR, whole: one change gets one review, the heavier one, so
+code never passes under a doc review. A doc review is written when I ask
+for one by that name, or when a repo's own procedure names it; a CR I ask
+for is a CR, whatever the branch holds.
 
 ## Its title and its findings
 

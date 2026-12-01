@@ -61,10 +61,11 @@ itself is this one:
    exemption for this repo spares the session its question; it never
    keeps the review in the session.
    **Then fix and review again, up to three rounds, but only while the
-   review holds a MUST HAVE still open**: a 🔴 or 🟠 finding on a staged
-   commit, or a goal or promise the review calls ⏳ Not reached, ❌ Missed
-   or ❌ Breaks callers - never a bycatch row, and not one a later staged
-   commit already fixed: a fixed finding is not open, whatever its colour.
+   review holds a MUST HAVE still open, or a super easy fix as below**: a
+   MUST HAVE is a 🔴 or 🟠 finding on a staged commit, or a goal or
+   promise the review calls ⏳ Not reached, ❌ Missed or ❌ Breaks
+   callers - never a bycatch row, and not one a later staged commit
+   already fixed: a fixed finding is not open, whatever its colour.
    A MUST HAVE, a bycatch fix or a bycatch run the review leaves as 🙋 Your
    call is put to me as a ❓ of its own, and the round waits: it stages the
    option I pick, never one it picks itself. Such a round fixes every MUST
@@ -75,8 +76,19 @@ itself is this one:
    CONFIDENT - on the commit's Fix 🟡⚪ line or the row's own Fix Profile -
    then reviews the fixed copy in the same shape, since a fix lands in code
    the rest of the change depends on and can bring a problem of its own.
-   **After a review with no MUST HAVE open, nothing is fixed**: what else
-   it found stays as it is, and the install question lists it.
+   **After a review with no MUST HAVE open, only its super easy fixes are
+   made**: of the fixes the sentence above lists - a bycatch row whose call
+   is 🔧 Add fix, and a NICE TO HAVE finding or ⏸ Leave for now row in a
+   file this procedure covers - each whose Fix Profile on that review's To
+   do reads super easy, with Evidence at least CONFIDENT, is staged and
+   reviewed in one more round, while the three rounds allow it, so a
+   drawback that cheap to remove is fixed rather than listed under the
+   install question. **Its cheap checks are run too**: the check of each
+   bycatch row whose call is 🧪 Run it and whose `Test 🧪` Profile reads
+   super easy, when it needs nothing only I have, and the install
+   question lists what each one showed; a check changes no staged copy,
+   so it needs no round of its own. What else it found stays as it is,
+   and the install question lists it.
    **Each round's fixes are staged as new commits on top of the ones it
    reviewed, one for each commit they fix, never folded into them**, so
    every commit a round has judged keeps its diff and every fix commit
@@ -98,8 +110,8 @@ itself is this one:
    bycatch fix is staged as a commit of its own, installed on the same yes.
    The standard's question before code after a CR is not asked here: a
    session in this repo or in `~/repos/configs` is one it exempts. **The
-   rounds end at the first review with no MUST HAVE open, or with the
-   review after the third round**, which is the final one.
+   rounds end at the first review with no MUST HAVE open and no super easy
+   fix, or with the review after the third round**, which is the final one.
    When the final review's To do still holds a MUST HAVE, fix nothing more
    and do not ask the install question: explain the problem, propose a
    different fix as a ❓ of its own, and stop. The fix I pick is staged and

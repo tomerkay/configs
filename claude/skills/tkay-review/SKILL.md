@@ -1,6 +1,6 @@
 ---
 name: tkay-review
-description: The code review (CR) standard - every finding coloured by severity, MUST HAVE and NICE TO HAVE decided by the colour, the per-commit review shape, the CR's sections from the overview to the To do list, one CR across repos with each section split by repo. Use only when asked for a code review, a CR, a review of a branch, a PR, an MR or commits, a CR asked for on an MR or PR link, a CR Digest, a CR Brief or a CR Summary, a plan review of a shape plan or a full plan - also called a design review, a DR or a plan CR - or a doc review of a change to markdown docs - never while writing code. In a session that wrote what it would review, or loaded a standard for writing it, it asks before it is opened whether to review here, in a fresh agent or in a fresh session, and once it has reviewed, it asks before that kind of work is written there.
+description: The code review (CR) standard - every finding coloured by severity, MUST HAVE and NICE TO HAVE decided by the colour, the per-commit review shape, the CR's sections from the overview to the To do list, one CR across repos with each section split by repo. Use only when asked for a code review, a CR, a review of a branch, a PR, an MR or commits, a CR asked for on an MR or PR link, a CR Digest, a CR Brief or a CR Summary, a plan review of a shape plan or a full plan - also called a design review, a DR or a plan CR - or a doc review of a change to docs alone, markdown or plain text - never while writing code. In a session that wrote what it would review, or loaded a standard for writing it, it asks before it is opened whether to review here, in a fresh agent or in a fresh session, and once it has reviewed, it asks before that kind of work is written there.
 hooks:
   Stop:
     - hooks:
@@ -62,9 +62,13 @@ sends back every write that breaks the shape. It is a plugin hook, not a
 frontmatter one, because a skill's frontmatter hooks, when a subagent
 loads the skill, run in the session that started the subagent and never
 in the subagent - where a fresh agent writes its review - until Claude
-Code scopes them to the subagent. **The reply hook**, in this skill's
-frontmatter, checks each reply once the skill is loaded, and sends a
-reply back once when it breaks one.
+Code scopes them to the subagent. A headless run with `--debug` in which
+a subagent loads this skill shows whether it still does: its log reads
+"Added session hook ... in session" with the parent session's id.
+**The reply hook**, in this skill's
+frontmatter, checks each reply of the session its hooks land in once the
+skill is loaded - the session that started the subagent, when a fresh
+agent loaded it - and sends a reply back once when it breaks one.
 **A file sent back is fixed in place**: only the lines or
 rows that broke the shape change. **A reply sent back is corrected, never
 repeated**: the next reply is one line saying what was wrong and only the
@@ -114,7 +118,9 @@ whatever view was asked for and whoever wrote the review:
   each whole, under its table's heading and header row. In a view whose
   file has no `# To do`, the bracket of the Summary's call stands in for
   it.
-- **4.** The file line.
+- **4.** In a repeat CR after a round of fixes, its `# Was it fixed`
+  table, which answers whether each earlier row was done.
+- **5.** The file line.
 
 Nothing in them is reworded or cut, and any other part of the review is
 printed from the file, unchanged, when I ask for it. Under each row of

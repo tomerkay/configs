@@ -15,7 +15,7 @@ It holds for three kinds of work, each a pair:
 |---|---|---|
 | **1** | code | a code review, or CR |
 | **2** | a plan - a shape plan or a full plan | a plan review, also called a design review, a DR or a plan CR |
-| **3** | a change to markdown docs | a doc review |
+| **3** | a change to docs alone | a doc review |
 
 ## What the session did, never which skill it used
 
@@ -95,10 +95,17 @@ never puts the review rules into this session.
   into its prompt. The question names it in place of `<model>`, and my
   answer can name another; a session that cannot pick the model leaves
   "on <model>" out. A different model reviews without the blind spots
-  the writer's own model shares with it. **Its prompt is the
-  template below, filled in, with nothing added**: the session that wrote
-  the work also writes this prompt, so a sentence of its own about the
-  work would carry its reasoning to the reviewer. Every slot takes a
+  the writer's own model shares with it. **A doc review with an earlier
+  review runs at low effort**, and every other review at the default
+  one, when the session can set a subagent's effort; it is set as the
+  model is, never written into the prompt. A first doc review reads the
+  whole change, and its depth is what finds the gaps; one with an
+  earlier review checks what changed since, and in a test such a round
+  at low effort found every blocking problem the default did, in far
+  less time. **Its prompt is the template below, filled in, with
+  nothing added**: the session that wrote the work also writes this
+  prompt, so a sentence of its own about the work would carry its
+  reasoning to the reviewer. Every slot takes a
   path, a range of commits, a fixed word or my own words quoted:
   - **What to review** is the commits, as a range; for a change not yet
     committed, the path of a file holding its diff; or the plan's path.
@@ -119,7 +126,7 @@ never puts the review rules into this session.
     earlier review a fresh agent wrote.
 
   ```
-  Load no standard for writing <code | plans | docs>, and before anything else a standard for reviewing them if one is installed; with none, review by your own judgement, say so at the top of the review, and write its file outside the repo you review. You wrote none of what you review.
+  Load no standard for writing <code | plans | docs>, and before anything else a standard for reviewing them if one is installed; with none, review by your own judgement, say so in one line at the top of the review, and write its file outside the repo you review. You wrote none of what you review.
   Write a <CR | plan review | doc review> of: <what to review>
   Repo: <path>
   Spec: <path | none>
@@ -173,25 +180,37 @@ never puts the review rules into this session.
 **The work's question is a yes or no**: a yes lets the work go on, and a no
 leaves every file as it is.
 
-## When the code is finished, a fresh-agent CR is offered
+## When the work is finished, a fresh-agent review is offered
 
-**The reply that reports the code I asked for as committed, with its
-tests passing, ends by offering a CR of it in a fresh agent**, so the
-review comes before the session closes, and before the plan and the test
-record the agent needs are cleaned up. It comes once for the piece of
-work, never after each commit or at an inner step of a plan.
+**The reply that reports the work I asked for as finished ends by
+offering its review in a fresh agent**, so the review comes before the
+session closes, and before the plan and the test record the agent needs
+are cleaned up. Each kind of work is finished at its own point:
+
+| # | The work | Finished when | The review offered |
+|---|---|---|---|
+| **1** | code | it is committed, with its tests passing | a CR |
+| **2** | a full plan | its file is written | a plan review |
+| **3** | a change to docs alone | it is committed | a doc review |
+
+A change that touches anything else as well is code, and its offer is a
+CR. The offer comes once for the piece of work, never after each commit or
+at an inner step of carrying out a plan, and never for a brainstorm or a
+shape plan, which live in chat and leave no file to hand over.
 
 - **A yes is the "a fresh agent" pick** of the review's question, which
   is then not asked, and "Asked once" holds for it as for the pick.
 - **The offer names the model the agent runs on**, as that pick says,
   and my answer can name another.
-- **The offer says the agent runs the tests**, which reads what the test
-  record covers and runs only what it misses; my answer can make it
-  read only. It is the answer to whether the CR runs tests.
-- **The offer also says what the review judges against**: the plan or
-  the spec the work was written from, or, with neither, the branch and
-  my decisions alone, so a yes answers whether there is one as well.
-- **It is not offered** when a fresh agent already reviewed the code as
+- **A CR's offer says the agent runs the tests**, which reads what the
+  test record covers and runs only what it misses; my answer can make it
+  read only. It is the answer to whether the CR runs tests. A plan
+  review or a doc review runs none, so its offer says nothing of tests.
+- **The offer also says what the review judges against**: the spec the
+  work was written from, and the plan it carried out when there is one,
+  or, with neither, the work and my decisions alone, so a yes answers
+  whether there is one as well.
+- **It is not offered** when a fresh agent already reviewed the work as
   it now stands, when I picked "a fresh session" for this work, while a
   goal runs, which starts its own reviews, when this session cannot
   start a subagent, or in a session the exemption below covers.

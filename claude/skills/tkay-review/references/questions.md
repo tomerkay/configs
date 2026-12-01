@@ -46,7 +46,8 @@ the same. The one it refines is closed as superseded, and an answer I
 gave to it still means what it meant when I gave it. A reply a hook sends
 back is no exception: a correction that moves the call or changes what is
 proposed is asked whole, as a new question refining the one sent back;
-one that only rewords a point stays under its `Q<n>`. The case that
+one that rewords or replaces a point, and leaves the call and what is
+proposed as they were, stays under its `Q<n>`. The case that
 taught it, a proposal reworked twice under one number, which I could
 answer only after asking which version was meant:
 

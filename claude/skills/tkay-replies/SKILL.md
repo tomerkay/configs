@@ -63,7 +63,7 @@ point a hook sent back:
      - **1.** a cheap fix made at night can bring a bug of its own
 ```
 
-**A broken fence is the one exception**: every line after it rendered as
+**A broken fence is the other exception**: every line after it rendered as
 raw text, so I never read them. The correction says in one line that a
 fence broke, then prints everything from the broken block to the end of
 the reply again, each block fenced longer than any fence line it holds.

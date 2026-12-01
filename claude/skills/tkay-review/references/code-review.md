@@ -199,7 +199,7 @@ judges exists only in software that runs - an API, a running system, the
 code's structure - and an untagged one is in the doc review too.
 
 **Every CR also checks the docs in its change**, as "Docs in the change"
-says: a change with no markdown has nothing for those checks to find.
+says: a change with no doc has nothing for those checks to find.
 
 **The sections above `# Commits` judge the branch as a whole, never one
 commit.** Each of their rows is about the branch at HEAD, and its **Work**
@@ -841,6 +841,7 @@ two commit standards - its usual colour and when a break of it blocks:
 | **IM9** | enums over strings | Enums over strings | 🟡 | a string value already misspelled somewhere |
 | **IM10** | on a hot path, a measurement decides the cost, both ways | Performance: the measurement decides, both ways | 🟠 | the code is on a hot path and builds costly state per call, or its cost grows faster than its input |
 | **IM11** | the commits tell the change | `commit-boundaries.md`, and "Verifying a commit message" in `commits.md` | 🟡 / ⚪ | never |
+| **IM12** | a chosen value says where it came from | A number says where it came from | 🟡 | the value bounds a failure under real traffic - a timeout, a limit, or a threshold an alert or a retry acts on - and nothing backs it |
 
 - **A section that holds at both levels gives a row in each**, worded for
   that level: Over-engineering (**DS10**, **IM1**), One source of truth
@@ -869,6 +870,20 @@ two commit standards - its usual colour and when a break of it blocks:
   split, a reword, a description or a squash - whether that is its call
   or its call's reason names it, as a 🔧 Needs change or a 🧪 Needs test
   does - and each break stays a finding on its own commit.
+- **IM12 judges each value the branch picks or changes whose right
+  number depends on how the system runs**, a knob's default included; a
+  protocol number, a wire-format field or a value the algorithm's
+  correctness rests on is not judged. "How we know" names each value's
+  source as the code, the comment or the commit body gives it. A value
+  with no source and no first-guess line is a break. A measurement, a
+  shipped default read as it ships, an outside limit and a derivation
+  from another value hold the row on their source, and so does a first
+  guess named as one, whose commit already says how to measure it. A
+  source that rests on a premise nobody observed - a latency assumed, a
+  peak guessed - is measured by the review when the run is cheap, as for
+  **IM10**; when only a run the review cannot make would measure it, it
+  is a 🧪 UNTESTED finding on its commit, with that run as its `Test 🧪`
+  Profile.
 - **Call** - ✅ Holds, a colour and Broken with what is broken, or
   ➖ Irrelevant when the branch's code never touches the rule; "How we
   know" then says why, such as "the branch takes no lock".
@@ -1214,11 +1229,11 @@ included.
 
 ### Docs in the change — every CR
 
-**Every markdown file the change touches that instructs or documents - a
-`CLAUDE.md`, a README, a design doc, a `SKILL.md`, a skill's reference - is
-held to `docs.md` and `copied-stale-and-personal.md`, beside this
-file.** Its findings go on the commit that carries the line, as any other
-finding does.
+**Every file the change touches that instructs or documents, markdown or
+plain text alike - a `CLAUDE.md`, a README, a design doc, a `SKILL.md`, a
+skill's reference - is held to `docs.md` and
+`copied-stale-and-personal.md`, beside this file.** Its findings go on the
+commit that carries the line, as any other finding does.
 
 **The reviewer reads a doc's diff against the whole file it lands in, and
 against every file that speaks of the same thing, never the conversation

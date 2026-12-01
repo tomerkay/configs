@@ -454,7 +454,13 @@ over it - the control-plane setting, or a watched file the chart does not
 render - never in the process's memory alone, and the chart's value is
 only where it starts, so neither a restart nor a rollout quietly undoes a
 lever pulled during an incident, as "Self healing" asks of any copy a
-crash could leave wrong.
+crash could leave wrong. **Once the incident is over, the live value is
+cleared or the chart takes it in as its own**: one left in place
+shadows every later change to the chart's value, and a rollout that
+changes it then changes nothing, with no sign why. So the process also
+shows which value it runs on and where that value came from - a startup
+log line, a label on a metric, the admin API's read - so a shadowing
+value is seen, not guessed.
 
 ## Off, and the range check
 
@@ -987,6 +993,37 @@ behaviour and was found by a bot:
 ✅ zw := writers.Get().(*gzip.Writer); zw.Reset(&buf); ...; writers.Put(zw)
    0.85 KB per message; the fix's commit body gives both numbers, from one run
 ```
+
+---
+
+# A number says where it came from
+
+**Every value a change picks whose right number depends on how the
+system runs - a timeout, a retry cap, a threshold, a batch, pool or cache
+size, an interval, a weight - comes from something a reader can check,
+never from a feel for it.** A protocol number, a wire-format field or a
+value the algorithm's correctness rests on is fixed by what it names, as
+"Knobs" says, and needs no other source. Four sources count:
+
+- **A measurement**: a run, a load test, a query over live metrics or
+  logs - the latency the timeout sits above, the peak the cap sits above.
+- **A limit outside the code**: a spec, an upstream's documented limit,
+  an SLO, a contract with a caller.
+- **A derivation from another value**: an interval half the lifetime it
+  refreshes, a timeout inside the caller's deadline.
+- **The default its library or upstream ships**, kept as it ships and
+  read, as "Every wait has a bound" says of a client's default.
+
+**The source is written where the value is chosen.** The commit body
+names it, with the query or the run and the number it gave: a commit is
+frozen, so the number may stand there. A WHY comment names the source and
+how to derive the number again, never the number it measured, which goes
+stale.
+
+**A value nothing can back yet says so**: with no traffic to measure and
+no run cheap enough, the commit calls it a first guess, and says what
+would show it is wrong and how to measure it. A guess named as one is
+fine; a guess passed off as a decision is the failure.
 
 ---
 
