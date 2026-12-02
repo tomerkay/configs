@@ -63,7 +63,8 @@
     "plumber-claude@crusoe-plumber": true,
     "wrenchmark@wrenchmark": true,
     "atero-skills@atero-skills": true,
-    "atero-charts@atero-charts": true
+    "atero-charts@atero-charts": true,
+    "desktop-3p-migration@crusoe": true
   },
   "extraKnownMarketplaces": {
     "crusoe-plumber": {
