@@ -77,15 +77,17 @@ about shape gets this shape. One that prescribes its own shape for a
 question wins on the parts it prescribes; the ❓ marker and the end-of-reply
 position still apply wherever that shape does not contradict them.
 
-The line is `❓ **Q<n>** **<the decision>**: <what you propose or need>. <the
-question>?`, with `(refines **Q<m>**)` after the decision when it refines
-an earlier one. Never a clause inside a paragraph, where I cannot see that the
+The line is `❓ **Q<n>** **<the decision>**: <the question>?`, with
+`(refines **Q<m>**)` after the decision when it refines an earlier one.
+Never a clause inside a paragraph, where I cannot see that the
 reply stopped for it. Everything that does not depend on the answer is done
 above the lines, and what does waits.
 
 **The ❓ line is the cleanest line in the reply.** The decision in a few
-plain words, then a question I answer with yes, no or a pick - nothing
-else but the refines tag a question that refines another carries.
+plain words, then the question itself, which I answer with yes, no or a
+pick - nothing else but the refines tag a question that refines another
+carries. What a yes changes is said on the proposal's Change line, as
+`assessment.md` gives it, never on the ❓ line.
 How the change would be carried out - the branch, the order of steps, a test
 to run first, a file, a flag, a version - lives in its `Q<n>` part above,
 never on the line.
@@ -101,9 +103,10 @@ A proposal's Full Assessment nests under its line, and none of it goes on
 the line itself:
 
 ```
-❓ **Q1** **<the decision>**: <what you propose>. <the question>?
+❓ **Q1** **<the decision>**: <the question>?
   - **Call:** ✅ Do it
-  - **Change:** **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** easy
+  - **Change:** <what a yes changes, in one clause>
+  - **Profile:** **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** easy
   - **Why Yes?**
     - **1.** <an advantage of making the change>
   - **Why Not?**

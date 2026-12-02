@@ -64,3 +64,7 @@ named and visible, the new bug is neither.
   that exposed the problem.
 
 Which commit each fix belongs in is `commit-boundaries.md`'s.
+
+## The ping-pong, when the fixing is done
+
+**Once the fixes are in, write the ping-pong, as `ping-pong.md` says.**

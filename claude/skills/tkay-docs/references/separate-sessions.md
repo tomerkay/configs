@@ -124,6 +124,8 @@ never puts the review rules into this session.
     leaves the tests line out.
   - **The earlier review** is, for a repeat review, the file of an
     earlier review a fresh agent wrote.
+  - **The ping-pong** is, for a repeat review, the path of the coder's
+    answer to the earlier review, which the review checks as claims.
 
   ```
   Load no standard for writing <code | plans | docs>, and before anything else a standard for reviewing them if one is installed; with none, review by your own judgement, say so in one line at the top of the review, and write its file outside the repo you review. You wrote none of what you review.
@@ -135,16 +137,18 @@ never puts the review rules into this session.
   Test record: <path | none>
   Run the tests: <yes | read only>
   Earlier review: <path | none>
+  Ping-pong: <path | none>
   Write the review and its file, and return the review. If you cannot go on without an answer, return the question in place of the review.
   ```
 
-  It gets nothing else of the session: none of its reasoning, and no
-  review the session wrote. The agent writes the whole review and its
+  It gets nothing else of the session: none of its reasoning beyond the
+  ping-pong, which it checks against the code, and no review the session
+  wrote. The agent writes the whole review and its
   file, and the session shows me, in this order:
   1. The line at the top of a review written with no review standard,
      verbatim.
-  2. The review's call on the whole work, and its summary table, each
-     verbatim.
+  2. The review's call on the whole work, its summary table and its 🏓
+     line when it has one, each verbatim.
   3. Everything the review says holds the merge, or for a plan the
      build - each finding, each piece of work not built yet, each
      untested claim, each commit or change it drops or carves out - and

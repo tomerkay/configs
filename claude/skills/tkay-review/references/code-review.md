@@ -184,7 +184,8 @@ branch and whatever it was given:**
    table".
 8. `# To do` - every piece of work the CR asks for, in `## Before it merges`
    and `## Optional`; see "To do".
-9. `# Summary` - the section calls, the branch call and the CR's file;
+9. `# Summary` - the section calls, the branch call, the 🏓 line when
+   To do holds a row, and the CR's file;
    see "The ending".
 
 A CR that checks the fixes of an earlier one adds `# Was it fixed` right
@@ -1145,10 +1146,10 @@ line: "Nothing to do."
 ### The ending — after To do, every CR
 
 **The CR closes on its verdict, stated once, under `# Summary`**: the
-section calls, then the branch call, then the line naming its file that
-`SKILL.md` gives, so the path is the last line of every view and the
-verdict sits right above it. Every view of a CR ends with it, a CR Brief
-included.
+section calls, then the branch call, then the 🏓 line when To do holds a
+row, then the line naming its file that `SKILL.md` gives, so the path is
+the last line of every view and the verdict sits just above it. Every
+view of a CR ends with it, a CR Brief included.
 
 ```
 # Summary
@@ -1159,8 +1160,17 @@ included.
 
 **Branch call:** <the branch's call (what holds the merge, by level and kind) (its badge)>
 
+🏓 For the repeat review, hand me the coder's ping-pong on this review: for each To do row, what was done, where, how it was checked, or why it was left.
+
 <the line naming the CR's file, as SKILL.md gives it>
 ```
+
+- **The 🏓 line asks for the coder's answer**, which `ping-pong.md` gives
+  the shape of, and is word for word as above, so a coder with no
+  standard can answer it. A CR whose To do holds no row leaves it out,
+  whichever view the file is; the Summary view keeps it when the full
+  CR's To do held one. A CR over several repos prints it once, after the
+  Overall call.
 
 - **The section calls show where the branch call came from**: one row for
   each section whose rows or entries carry a call of "The calls and
@@ -1369,6 +1379,9 @@ reviews do not already answer, so the more they share with the branch,
 the less it reads. Compare `git rev-parse '<sha>^{tree}' '<sha>~1^{tree}'`
 for each commit with the same for the commit in its place in the earlier
 CR's In short table.
+
+**A ping-pong handed with the earlier review is read as `ping-pong.md`
+says.**
 
 **What is carried is the findings; the call is decided again.** A commit
 judged on its own does not change, but the branch around it does: a later

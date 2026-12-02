@@ -54,7 +54,9 @@ itself is this one:
      staged copies it read by the hash of their content;
    - **running the tests**, in a CR: yes;
    - **the earlier review**: from the second round on, the previous
-     round's review file.
+     round's review file;
+   - **the ping-pong**: none, since each round's fix commits carry their
+     own messages.
 
    It gets nothing else of the session: none of its reasoning, no summary
    of the change, and no hint of where to look. The review standard's

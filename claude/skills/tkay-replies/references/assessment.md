@@ -15,7 +15,7 @@ or under the line that asks me whether to make it. When I ask for an
 assessment by name, give the Full Assessment of anything, proposed or
 not, or the One-line Assessment when I ask for that.
 
-**Three proposals are bare ❓ lines with no assessment under them:**
+**Four proposals are bare ❓ lines with no assessment under them:**
 
 - **The offer to delete what a session left to clean up**, as
   `issue-tree.md` says: it has nothing to weigh.
@@ -25,6 +25,9 @@ not, or the One-line Assessment when I ask for that.
 - **The offer to stop what the session started and left running, in the
   reply that answers whether we are done**, as `issue-tree.md` says: I
   know better than any assessment whether my next step needs it.
+- **The offer to start token-heavy work I asked for**, as
+  `token-warnings.md` says: the ⚠️ line above it names the cost, and the
+  work is mine to want.
 
 The case that taught the second, a draft reply to a colleague's thread:
 
@@ -43,7 +46,7 @@ wording:
 - **A proposal** - my yes makes a change: a file, a commit, a command, a
   message. "Is that the line you want?" and "keep it this way?" are
   proposals. It carries its Full Assessment, unless it is one of the
-  three bare lines above.
+  four bare lines above.
 - **A question** - my yes changes nothing: a fact you need, or which of two
   readings of my words I meant. It carries no assessment, even when you
   lean one way.
@@ -58,7 +61,8 @@ taught it, a commit rule drafted for my sign-off:
    - asked as a preference, with no assessment under it
 ✅ Split bug fixes into shipped and in-branch: is that the line you want?
    - **Call:** ✅ Do it
-   - **Change:** **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** easy
+   - **Change:** a bug fix is split into its own commit when it fixes shipped code
+   - **Profile:** **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** easy
    - **Why Yes?**
      - **1.** a shipped fix reverts and backports alone
    - **Why Not?**
@@ -94,7 +98,8 @@ cheap and the change is not, the call says so and no design is polished.
 
 ```
 - **Call:** ✅ Do it
-- **Change:** **Evidence:** CONFIDENT · **Size:** medium · **Difficulty:** hard
+- **Change:** <what a yes changes, in one clause>
+- **Profile:** **Evidence:** CONFIDENT · **Size:** medium · **Difficulty:** hard
 - **Why Yes?**
   - **1.** <an advantage of making the change>
 - **Why Not?**
@@ -105,22 +110,34 @@ Every line is a list item, so a terminal keeps each on its own line wherever
 the assessment stands - under a ❓ line, above a proposal, in a review.
 Every point under Why Yes or Why Not is numbered, a single one included,
 as `numbered-lists.md` says, so one is answered as "Why Not 2"; only
-"none" keeps its dash. A proposal's Full Assessment ends with its
-alternatives when it has any, also siblings of the Call line;
+"none" and the no-token-cost line keep their dash. A proposal's Full
+Assessment ends with its alternatives when it has any, also siblings of
+the Call line;
 "Alternatives" below gives their shape.
 
 
-**The Call and the Profile are two lines, because they answer two
+**The Call and the Profile are separate lines, because they answer two
 questions**: what to do, and what the thing is. A staged change can be
 verified by its tests while doing it is a close call, and a commit whose
 code is verified can still need splitting. The Call line carries the call
-alone; the Profile under it carries the thing's Evidence, Size and
-Difficulty, labelled with the name of what it profiles:
+alone; the **Profile** line carries the thing's Evidence, Size and
+Difficulty - for a proposal, of the change as drafted, or of the design
+when nothing is drafted yet.
 
-- **Change**, for a proposal: the change as drafted, or the design when
-  nothing is drafted yet.
+**A Change line, between the two, says what doing it changes**, in one
+short clause, in plain words: on a proposal, what a yes changes - the
+behaviour or the files it touches - so I see what I agree to without
+reading the part above the question; on an option, a tool or an idea I
+asked you to assess, what taking it up would change; on an alternative
+written out, what doing it instead would change, since its name only
+names it. It is never the question again, which the ❓ line asks. A
+skill whose Profiles rate changes may label one **Change:**; there it
+carries Evidence, Size and Difficulty, and never this clause.
 
-The Profile is a sibling of the Call line, never nested under it.
+The Change and Profile lines are siblings of the Call line, never nested
+under it. A skill that
+judges another kind of thing labels its Profile with the name of what it
+profiles - a commit's, a fix's - since one review holds several.
 
 ## The One-line Assessment
 
@@ -190,7 +207,7 @@ made the Profile LIKELY - two lines, each saying one thing:
 
 ```
 - **Call:** ⚖️ Close call
-- **Change:** **Evidence:** LIKELY · **Size:** small · **Difficulty:** easy
+- **Profile:** **Evidence:** LIKELY · **Size:** small · **Difficulty:** easy
 ```
 
 **(🍰 No brainer)** follows a call when the call is easy as well as right:
@@ -252,8 +269,8 @@ three its row already held:
   unchecked:
 
   ```
-  ❌ - **Change:** **Evidence:** LIKELY · **Size:** medium · **Difficulty:** hard
-  ✅ - **Change:** **Evidence:** LIKELY · **Size:** medium · **Difficulty:** easy
+  ❌ - **Profile:** **Evidence:** LIKELY · **Size:** medium · **Difficulty:** hard
+  ✅ - **Profile:** **Evidence:** LIKELY · **Size:** medium · **Difficulty:** easy
   ```
 
   Both describe the thing the Profile names. A risk the change carries is
@@ -291,7 +308,35 @@ or the Profile: under a ❌ call, Why Yes holds the case you argue against.
   ✅ - none (checked: every existing selftest case keeps its decision)
   ```
 
-- **Every Why Not point passes four tests before it is written**, and a point
+- **A change that can cost tokens is checked for them, and a cost is a
+  Why Not point.** It costs them in two ways:
+  - **Again and again**: text added to a file loaded whole into every
+    session, output a hook prints on every call it fires on, a check that
+    sends a reply back and costs a turn. Each is paid in every session or
+    on every turn, never once, so it passes the tests below.
+  - **Once, in bulk**: work that spends tokens beyond the turn itself -
+    fresh agents, review rounds, a workflow, a long log read into the
+    context. The point gives the scale: "ten fresh-agent reviews, each
+    reading the whole diff". Its cost is a point even though the run is
+    the change's own effect.
+
+  The point names the tokens and who pays them - "about two hundred tokens
+  more in every session", "a line of output on every shell call" - never
+  the size of the file, which the Profile already gives. A change that
+  could cost tokens and costs none says so in an unnumbered line of its
+  own, last under Why Not and below a "none" when there is one, so the
+  check shows either way:
+
+  ```
+  - **Why Not?**
+    - **1.** a cheap fix made at night can bring a bug of its own
+    - no token cost: loads only with its skill's task
+  ```
+
+  Any other change - a commit, a rebase, a code fix, a command that starts
+  no such work - carries no such line: it has no token cost to check.
+
+- **Every Why Not point passes these tests before it is written**, and a point
   that fails one is cut, not softened:
   1. **Is it the change working?** Its effect, the way it goes live, and
      what was written before it under the old shape are the change taking
@@ -334,7 +379,6 @@ or the Profile: under a ❌ call, Why Yes holds the case you argue against.
   ```
   ❌ - the overview section and the branch calls are rewritten, not extended
   ❌ - CRs written before the change use the old entry calls
-  ❌ - one more section in a file every session loads
   ❌ - the example is illustrative, not from a session
   ✅ - none (checked: every place that names the old calls is in the two
        files the change rewrites)
@@ -359,7 +403,7 @@ or the Profile: under a ❌ call, Why Yes holds the case you argue against.
 ## Alternatives
 
 **A proposal shows every other way it was weighed against**, so a real
-choice never hides behind the one you picked. Only a Change has
+choice never hides behind the one you picked. Only a proposal has
 alternatives: an assessment of something that already exists judges it as
 it is.
 
@@ -377,7 +421,7 @@ it is.
      ask to see them.
 - **Each one written out opens with its number, even alone**, so "Better
   2" names one, and is judged against the proposal, never on its own: its
-  own Call and Profile, then **Gains** and **Losses** - what it has over
+  own Call, Change and Profile, then **Gains** and **Losses** - what it has over
   the proposal and what it gives up against it - each held to the rules of
   Why Yes and Why Not. An Equivalent has both; one with no Losses is
   Better, one with no Gains is Lesser.
@@ -420,13 +464,14 @@ The shape, with every field present:
 - **2 Better proposals:**
   - **1. <another way>**
     - **Call:** ✅ Do it
-    - **Change:** **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** easy
+    - **Change:** <what doing it instead would change, in one clause>
+    - **Profile:** **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** easy
     - **Gains:**
       - **1.** <what it has over the proposal>
     - **Losses:**
       - **1.** <what it gives up against the proposal>
   - **2. <another way>**
-    - <its own Call, Profile, Gains and Losses>
+    - <its own Call, Change, Profile, Gains and Losses>
 - **1 Equivalent proposal is possible**
 - **2 Lesser proposals**
 ```
@@ -446,7 +491,7 @@ left the comparison with the proposal to the reader:
 ✅ <one sentence: why the client timeout comes before `asyncio.wait_for`>
    - **1 Equivalent proposal:**
      - **1. `asyncio.wait_for` around the call**
-       - <its own Call and Profile>
+       - <its own Call, Change and Profile>
        - **Gains:**
          - **1.** covers the connect step too, not only the read
        - **Losses:**

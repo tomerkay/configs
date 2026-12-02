@@ -244,7 +244,8 @@ gate is closed" is the exact reply.
 The shapes of a reply in chat - how an answer is held to the truth, the
 assessment a proposal carries, proposals and questions as numbered ❓
 lines, the reading list, the issue tree, numbered lists, bracketed copy
-blocks, before-and-after snippets and the TL;DR that closes a reply - are the
+blocks, before-and-after snippets, the TL;DR that closes a reply and the
+warning before token-heavy work - are the
 `tkay-replies` skill's, which owns them, and so is the human-readable prose
 every text a person reads is held to, in chat or anywhere else:
 
@@ -260,6 +261,7 @@ every text a person reads is held to, in chat or anywhere else:
 @~/.claude/skills/tkay-replies/references/copy-blocks.md
 @~/.claude/skills/tkay-replies/references/before-and-after.md
 @~/.claude/skills/tkay-replies/references/tldr.md
+@~/.claude/skills/tkay-replies/references/token-warnings.md
 
 What the gate adds to them:
 

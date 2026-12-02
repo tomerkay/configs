@@ -169,7 +169,8 @@ def selftest():
                      "| | **Evidence:** VERIFIED · **Size:** small · **Difficulty:** easy | "
                      "**Fix 🟡:** reword it | |\n")
     change = ("- **Call:** ✅ Do it · **Evidence:** LIKELY\n"
-              "- **Change:** **Evidence:** VERIFIED · **Size:** small · **Difficulty:** easy\n")
+              "- **Change:** adds a retry to the upload\n"
+              "- **Profile:** **Evidence:** VERIFIED · **Size:** small · **Difficulty:** easy\n")
     cases = [
         ("a commit's call alone", commit, False),
         ("an Evidence on a commit's call",

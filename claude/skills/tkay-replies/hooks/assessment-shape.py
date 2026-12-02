@@ -8,9 +8,10 @@ frame `frame_checks.py` holds, and on top:
 - the (🍰 No brainer) badge never follows ✅ Do it, ❌ Don't or ⚖️ Close call;
 - a harm badge never follows a call on the other side: (🙌 Stops harm) no Don't call, and
   (😱 Does harm) no Do it call;
-- a change call is followed, before the next Call line, by a Change line with Evidence, Size
-  and Difficulty, and by Why Yes and Why Not - or, for an alternative, Gains and Losses - so
-  one complete assessment cannot cover for another;
+- a change call is followed, before the next Call line, by a Change line saying what doing it
+  changes, a Profile line with Evidence, Size and Difficulty, and Why Yes and Why Not - or,
+  for an alternative, Gains and Losses - so one complete assessment cannot cover for another;
+- a Change line carries no Evidence: that is the Profile's old label;
 - a count of Equivalent proposals stands only beside a Better proposal;
 - a Better proposal's call outranks its proposal's, and an Equivalent's matches it, both
   compared on the bare call, so a reason or a badge beside either changes nothing.
@@ -47,18 +48,20 @@ CALL_WORDS_RE = re.compile(rf"\*\*Call:\*\* {frame.CHANGE_CALL}")
 # is dropped before the lookup.
 RANK = {"💪✅ Strongly do it": 4, "✅ Do it": 3, "⚖ Close call": 2, "❌ Don't": 1,
         "❌❌ Strongly don't": 0}
-PROFILE = ("**Change:**", "**Evidence:**", "**Size:**", "**Difficulty:**")
+PROFILE = ("**Profile:**", "**Evidence:**", "**Size:**", "**Difficulty:**")
+CHANGE = "**Change:**"
+OLD_PROFILE_RE = re.compile(r"\*\*Change:\*\* \*\*Evidence:\*\*")
 WHYS = ("**Why Yes?**", "**Why Not?**")
 GAINS = ("**Gains:**", "**Losses:**")
 STANDARD = "the assessment standard, references/assessment.md"
 SHAPE = ("the Full Assessment as list items: **Call:** with the call alone, **Change:** with "
-         "Evidence, Size and Difficulty, then **Why Yes?** and **Why Not?** with no emoji "
-         "before them")
+         "what the proposal does in one clause, **Profile:** with Evidence, Size and "
+         "Difficulty, then **Why Yes?** and **Why Not?** with no emoji before them")
 
 
 def missing(lines):
     joined = "\n".join(lines)
-    gaps = [item for item in PROFILE if item not in joined]
+    gaps = [item for item in (CHANGE,) + PROFILE if item not in joined]
     if not all(item in joined for item in GAINS):
         gaps += [item for item in WHYS if item not in joined]
     return gaps
@@ -137,6 +140,9 @@ def problems(text):
         for badge, wrong_side_re in HARM_BADGES.items():
             if badge in call and wrong_side_re.match(call):
                 found.append(f"{head}... carries{badge} on a call on the other side")
+        if any(OLD_PROFILE_RE.search(line) for line in block):
+            found.append(f"{head}... labels its Profile **Change:**; **Change:** says what the "
+                         "proposal does, and **Profile:** carries Evidence, Size and Difficulty")
         gaps = missing(block[1:])
         if gaps:
             found.append(f"{head}... has nothing under it for {', '.join(gaps)}")
@@ -145,16 +151,19 @@ def problems(text):
 
 def selftest():
     full = ("- **Call:** ✅ Do it\n"
-            "- **Change:** **Evidence:** VERIFIED · **Size:** small · **Difficulty:** easy\n"
+            "- **Change:** adds a retry to the upload\n"
+            "- **Profile:** **Evidence:** VERIFIED · **Size:** small · **Difficulty:** easy\n"
             "- **Why Yes?**\n  - a\n- **Why Not?**\n  - b\n")
     better = ("- **1 Better proposal:**\n  - **1. other**\n"
               "    - **Call:** 💪✅ Strongly do it\n"
-              "    - **Change:** **Evidence:** LIKELY · **Size:** small · **Difficulty:** easy\n")
+              "    - **Change:** another way\n"
+                "    - **Profile:** **Evidence:** LIKELY · **Size:** small · **Difficulty:** easy\n")
     judged = "    - **Gains:**\n      - a\n    - **Losses:**\n      - b\n"
 
     def alternative(field, call):
         return (f"- **1 {field} proposal:**\n  - **1. other**\n    - **Call:** {call}\n"
-                "    - **Change:** **Evidence:** LIKELY · **Size:** small · **Difficulty:** easy\n"
+                "    - **Change:** another way\n"
+                "    - **Profile:** **Evidence:** LIKELY · **Size:** small · **Difficulty:** easy\n"
                 + judged)
 
     commit = ("- **Call:** ✅ Ship it\n"
@@ -216,13 +225,24 @@ def selftest():
         ("broken shape inside a code fence is an example",
          "```\n- **Call:** ✅ Do it · **Evidence:** LIKELY\n```\n", False),
         ("plain text", "no assessment here\n", False),
+        ("a proposal with no Change line",
+         full.replace("- **Change:** adds a retry to the upload\n", ""), True),
+        ("a Profile line beside a Change line in the old form",
+         full.replace("- **Change:** adds a retry to the upload\n",
+                      "- **Change:** **Evidence:** LIKELY\n"), True),
+        ("the old Change label on the Profile",
+         full.replace("- **Change:** adds a retry to the upload\n", "")
+         .replace("**Profile:**", "**Change:**"), True),
         ("second of two assessments incomplete",
-         full + "- **Call:** ❌ Don't\n- **Change:** **Evidence:** LIKELY\n", True),
+         full + "- **Call:** ❌ Don't\n- **Profile:** **Evidence:** LIKELY\n", True),
         ("first of two assessments incomplete, second complete",
          "- **Call:** ❌ Don't\n" + full, True),
         ("a Better alternative judged by Gains and Losses",
          full + better + "    - **Gains:**\n      - a\n    - **Losses:**\n      - b\n", False),
         ("an alternative with no Gains or Losses", full + better, True),
+        ("an alternative with no Change line",
+         full + better.replace("    - **Change:** another way\n", "")
+         + "    - **Gains:**\n      - a\n    - **Losses:**\n      - b\n", True),
         ("Equivalent counted with no Better beside it",
          full + "- **1 Equivalent proposal is possible**\n", True),
         ("Equivalent counted beside a Better",
@@ -234,7 +254,8 @@ def selftest():
          full + "- **1 Better proposal:**\n"
          "  - **1. Scale through the scale subresource with a version precondition**\n"
          "    - **Call:** ❌ Don't\n"
-         "    - **Change:** **Evidence:** 50-50 · **Size:** large · **Difficulty:** hard\n"
+         "    - **Change:** another way\n"
+                "    - **Profile:** **Evidence:** 50-50 · **Size:** large · **Difficulty:** hard\n"
          "    - **Gains:**\n      - atomic by construction, the way the autoscaler works\n"
          "    - **Losses:**\n      - a rewrite of the step for a gap it cannot hit\n", True),
         ("a Better proposal with the same call", full + alternative("Better", "✅ Do it"), True),
@@ -249,14 +270,16 @@ def selftest():
          full + "- **1 Better proposal:**\n"
          "  - **1. Also make the split never give a cell one side alone**\n"
          "    - **Call:** 💪✅ Strongly do it\n"
-         "    - **Change:** **Evidence:** LIKELY · **Size:** medium · **Difficulty:** hard\n"
+         "    - **Change:** another way\n"
+                "    - **Profile:** **Evidence:** LIKELY · **Size:** medium · **Difficulty:** hard\n"
          "    - **Gains:**\n      - removes the permanent wait\n"
          "    - **Losses:**\n      - changes how replicas are placed\n", True),
         ("leaving it as is, the Better proposal under a Don't",
          full.replace("✅ Do it", "❌ Don't")
          + "- **1 Better proposal:**\n  - **1. Leave everything as is**\n"
          "    - **Call:** ✅ Do it\n"
-         "    - **Change:** **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** super easy\n"
+         "    - **Change:** another way\n"
+                "    - **Profile:** **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** super easy\n"
          + judged, False),
         ("an Equivalent proposal with the same call",
          full + alternative("Equivalent", "✅ Do it"), False),

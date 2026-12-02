@@ -38,6 +38,7 @@ skill's own `references/` so it works installed alone:
 | `references/assessment.md` | the frame every assessment in a CR is written in |
 | `references/commit-boundaries.md` | how a branch is cut into commits, which a CR judges each commit's boundaries by |
 | `references/commits.md` | when a commit message holds, which a CR judges each message by |
+| `references/ping-pong.md` | a repeat review handed the coder's answer to the earlier one: how it reads and checks it |
 | `references/answers.md` | how an answer, a finding included, is held to the truth |
 | `references/human-readable.md` | the plain words every line of a review is written in |
 | `references/numbered-lists.md` | how every list and table in a CR is numbered |
@@ -111,8 +112,9 @@ whatever view was asked for and whoever wrote the review:
 
 - **1.** The ⚠️ line a review written here anyway opens with, as
   `references/separate-sessions.md` gives it.
-- **2.** The `# Summary` section but its file line: its table and call,
-  or in a CR over several repos every part's, and the overall call.
+- **2.** The `# Summary` section but its file line: its table, its call
+  and its 🏓 line when it has one, or in a CR over several repos every
+  part's, and the overall call.
 - **3.** What holds the merge - or, in a plan review, the build - in To
   do, every part of it, and every 🙋 Your call row of `## Optional`,
   each whole, under its table's heading and header row. In a view whose

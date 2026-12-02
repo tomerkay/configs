@@ -1,6 +1,6 @@
 ---
 name: tkay-replies
-description: The shape of a reply in chat - how an answer is held to the truth, the assessment a proposal or a judgement carries, proposals and questions that stop the reply as numbered ❓ lines, the reading list that opens a reply to a message about several things, the issue tree, the bycatch list, numbered lists and tables, bracketed copy-paste blocks, before-and-after snippets, the TL;DR that closes a reply, and the human-readable prose every text a person reads is held to. Use before the first reply of a session, and whenever a reply proposes a change or gives an assessment of a change, an option or an idea, stops for an answer, answers a message about several things, shows where we stand, reports something found on the way, hands over something to copy, shows how a change will look, or is more than a single short answer - and whenever writing prose a person reads anywhere else: a commit message, a plan, a doc, an MR, a chat post.
+description: The shape of a reply in chat - how an answer is held to the truth, the assessment a proposal or a judgement carries, proposals and questions that stop the reply as numbered ❓ lines, the reading list that opens a reply to a message about several things, the issue tree, the bycatch list, numbered lists and tables, bracketed copy-paste blocks, before-and-after snippets, the TL;DR that closes a reply, the warning before token-heavy work, and the human-readable prose every text a person reads is held to. Use before the first reply of a session, and whenever a reply proposes a change or gives an assessment of a change, an option or an idea, stops for an answer, answers a message about several things, shows where we stand, reports something found on the way, hands over something to copy, shows how a change or a thing will look, answers a request for work that would spend tokens in bulk, or is more than a single short answer - and whenever writing prose a person reads anywhere else: a commit message, a plan, a doc, an MR, a chat post.
 hooks:
   Stop:
     - hooks:
@@ -35,8 +35,9 @@ drawn from code illustrates a rule and never narrows it.
 | colours a finding or a bycatch row | `references/severity.md` |
 | holds a list or a table | `references/numbered-lists.md` |
 | hands me something to copy, paste or run, or names a file I asked it to write | `references/copy-blocks.md` |
-| shows how a change will look | `references/before-and-after.md` |
+| shows how a change or a thing will look | `references/before-and-after.md` |
 | is anything but a fact, a yes or a no, or a single short paragraph | `references/tldr.md` |
+| answers a request for work that would spend tokens in bulk | `references/token-warnings.md` |
 
 **Read the reference before the reply that needs it.** Never answer from
 memory of a reference you have not read this session.
@@ -49,18 +50,23 @@ back once when one breaks its shape.
 reply ends, so the reply it objects to is already on my screen. The next
 reply is the correction alone: one line saying what was wrong, then only
 the lines that change, each under the `Q<n>`, the row or the heading it
-belongs to. The block or the table is not printed again, and the rest of
-the first reply stands as I read it. A correction that moves a proposal's
+belongs to. **A ❓ block the correction changes is printed again whole**,
+corrected, so the reply still ends on a whole question I can answer; no
+other block or table is printed again, and the rest of the first reply
+stands as I read it. A correction that moves a proposal's
 call or changes what it proposes is the exception: it is a new question,
 as `references/questions.md` says. The case that taught it, a Why Not
-point a hook sent back:
+point a hook sent back, and a ❓ block cut to its changed lines:
 
 ```
-❌ ❓ **Q53** <the whole proposal again, with its Call, Change, Why Yes
-   and the one corrected Why Not>
+❌ <the whole reply again, its reasoning and its ❓ block>
+❌ Correction to **Q53**: its Profile line used a label not yet installed.
+   ❓ **Q53**
+     - **Call:** ✅ Do it
+     - <the one corrected line, and the question no longer on screen>
 ✅ Correction to **Q53**: its Why Not point was the change taking effect.
-   - **Why Not?**
-     - **1.** a cheap fix made at night can bring a bug of its own
+   ❓ **Q53** <the whole ❓ line and its assessment, with the one
+   corrected Why Not>
 ```
 
 **A broken fence is the other exception**: every line after it rendered as

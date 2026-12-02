@@ -109,8 +109,8 @@ def frame_problems(block):
             + additions(block))
 
 
-# A Why Not point that is the change taking effect, or its size - the first two of the four
-# tests in references/assessment.md. It matches wordings, not meaning: "grows" counts only
+# A Why Not point that is the change taking effect, or its size - the first two of the Why
+# Not tests in references/assessment.md. It matches wordings, not meaning: "grows" counts only
 # after a file or a section, so a queue that grows - a real hazard - passes.
 PADDED_WHY_NOT_RE = re.compile(
     r"\b(goes live|go live|(is|are) live\b|live the moment|picks? up the (new|change)"
@@ -164,12 +164,15 @@ def additions(block):
             for line in block if ADDITION_RE.match(line)]
 
 
-# What a session sends after a reply is sent back: the changed lines alone. The reply it
-# corrects is already on my screen, so printing its block again shows me the same paragraph
-# twice.
+# What a session sends after a reply is sent back: the changed lines alone, but a ❓ block
+# whole. The reply it corrects is already on my screen, so printing the rest again shows me
+# the same paragraph twice; a ❓ block cut to its changed lines leaves the reply ending on a
+# fragment of the question I am to answer.
 CORRECTION = ("Reply with the correction alone: one line saying what was wrong, then only the "
-              "lines that change, each under the Q number, row or heading it belongs to. Do not "
-              "print the block or the table again: the rest of the reply stands as it was read. "
+              "lines that change, each under the Q number, row or heading it belongs to. A ❓ "
+              "block the correction changes is the exception: print it again whole, corrected, "
+              "so the reply ends on a whole question. Do not print any other block or the table "
+              "again: the rest of the reply stands as it was read. "
               "A correction that moves a proposal's call or changes what it proposes is the "
               "exception: ask it whole, as a new question refining the one sent back.")
 

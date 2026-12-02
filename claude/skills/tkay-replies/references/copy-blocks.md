@@ -8,10 +8,18 @@ run, a `! <command>` suggestion, a config or YAML snippet, a query, a commit
 message, a chat message, a value to paste into a UI. If I am going to select it
 with the mouse and paste it somewhere else, it is bracketed.
 
+**A copy block opens with a line that says it is to copy**: `Copy this:`
+on its own line above the top marker, or, for a step of the list "What I
+act on comes last" gives, the step's own line, which says to run or paste
+it. A snippet I only read is bracketed too, as `before-and-after.md` says,
+and this line is what tells the two apart.
+
 The exact shape, fence included - a block that quotes a markdown file, or
 a diff, takes the four-backtick fence `before-and-after.md` gives:
 
 ````
+Copy this:
+
 ================================
 ```
 the thing I copy
@@ -28,10 +36,13 @@ become part of what I copy and the command breaks.
 `=` sitting directly under a line of prose is a markdown heading underline: the
 prose swells into a title and the marker itself disappears from my screen.
 
-**Output I only read gets no markers** - explanations, findings, a diff you are
-showing me, a summary you are about to post yourself, an illustrative snippet of
-my own code. Bracketing those buries the real ones. Two blocks I am meant to copy
-get two bracketed blocks, never one bracket around both.
+**Output I only read gets no markers** - explanations, findings, a diff you
+show me unasked, a summary you are about to post yourself, an illustrative
+snippet of my own code - except a snippet of how a thing would look that I
+asked to see, a diff included, which `before-and-after.md` brackets with no
+"Copy this:" line.
+Bracketing the rest buries the real ones. Two blocks I am meant to copy get
+two bracketed blocks, never one bracket around both.
 
 ## What I act on comes last
 
