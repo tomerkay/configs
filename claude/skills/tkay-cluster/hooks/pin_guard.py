@@ -201,6 +201,7 @@ def selftest():
         ("bash -c 'kubectl get pods'", KUBECTL_CONTEXT),
         ("kubectl get pods -o name --context X -n Y | xargs kubectl delete", KUBECTL_CONTEXT),
         ("find . -name x -exec kubectl delete pod p \\;", KUBECTL_CONTEXT),
+        ("find . -name x -exec ls {} \\; -exec kubectl delete pod p \\;", KUBECTL_CONTEXT),
         ("uv --color never run kubectl delete pod p -n Y", KUBECTL_CONTEXT),
         ("kubectl get pods --context X -n Y && kubectl get pods -n Y", KUBECTL_CONTEXT),
         ("helm list --kube-context X -n Y", None),

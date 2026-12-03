@@ -14,7 +14,7 @@ It holds for three kinds of work, each a pair:
 | # | The work | Its review |
 |---|---|---|
 | **1** | code | a code review, or CR |
-| **2** | a plan - a shape plan or a full plan | a plan review, also called a design review, a DR or a plan CR |
+| **2** | a plan, in any shape | a plan review, also called a design review, a DR or a plan CR |
 | **3** | a change to docs alone | a doc review |
 
 ## What the session did, never which skill it used

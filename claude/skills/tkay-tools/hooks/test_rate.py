@@ -197,6 +197,91 @@ GENERIC_CASES = [
     ("fuser -k 8080/tcp", DANGER),
     ("fuser -ki -TERM /x", DANGER),
     ("fuser --kill /x", DANGER),
+    # awk writes through a redirect or a pipe in its program; the same character inside
+    # a string literal is text.
+    ("awk '{print $1, \"|\" $2}' f", READ),
+    ("awk '{print \"a > b\"}' f", READ),
+    ("awk '{print $1 > \"out.txt\"}' f", WRITE),
+    ("awk '{print $1 | \"sort\"}' f", WRITE),
+    ("awk '{print \"x\" | \"sort\"}' f", WRITE),
+    # A quote in a regex literal or a comment must not hide a real redirect.
+    ("awk '/\"/ {print > \"out.txt\"; x = \"a\"}' f", WRITE),
+    ("awk '{x = 1 # \"\n print > \"out.txt\"; y = \"a\"}' f", WRITE),
+    # A pipe into getline runs a command, and a pipe or a redirect may name its target
+    # in a variable.
+    ("awk '{\"date\" | getline d; print d}' f", WRITE),
+    ("awk '{c = \"sort\"; print | c}' f", WRITE),
+    ("awk '{f = \"out.txt\"; print $1 > f}' f", WRITE),
+    ("awk '{printf(\"%s\\n\", $1) >> f}' f", WRITE),
+    ("awk '{print $1 |& c}' f", WRITE),
+    # A print statement goes on past a newline after a comma, and `/` after `n++` divides.
+    ("awk '{print $1,\n $2 > f}' f", WRITE),
+    ("awk '{x = n++ / 2; print > f; y = 4 / 2}' f", WRITE),
+    # A `>` that compares, and a `|` in a regex or in `||`, write nothing.
+    ("awk '$1 > $2 {print $1}' f", READ),
+    ("awk '{if (n > 2 || m) print (a > b), $1}' f", READ),
+    ("awk '/a|b/ {print}' f", READ),
+    ("awk '$0 ~ /a|b/ && !/c|d/ {n++} END {print n / 2}' f", READ),
+    ("awk '{getline line < \"in.txt\"; print line}' f", READ),
+    # Punctuation the shell takes as text - escaped, or quoted - splits nothing and
+    # redirects nothing.
+    ("find /x \\( -type f -o -type d \\) -print", READ),
+    ("find /x -exec ls {} \\; -print", READ),
+    ("find /x -exec ls {} ';' -print", READ),
+    ("echo \\( rm -rf /etc \\)", READ),
+    ("echo '|' rm -rf /etc", READ),
+    ('echo "(" hello', READ),
+    ('echo ">" /etc/x', READ),
+    ("echo a \\> /etc/x", READ),
+    # A `#` starts a comment only where it opens a word; inside one it is text, and the
+    # commands after it still count.
+    ("echo a#b ; rm -rf /etc", DANGER),
+    ("echo $(ls a#b) ; rm -rf /etc", DANGER),
+    ("echo a # ; rm -rf /etc", READ),
+    ("# rm -rf /etc", READ),
+    ("git -C /x log #b", READ),
+    # The same punctuation unquoted still splits and redirects.
+    ('echo "(" ; rm -rf /etc', DANGER),
+    ("echo \\( && rm -rf /etc", DANGER),
+    ("echo 'a' > /etc/x", WRITE),
+    ("echo \\\\; rm -rf /etc", DANGER),
+    ("echo 'it'\\''s' ; rm -rf /etc", DANGER),
+    ('echo "a\\"b" ; rm -rf /etc', DANGER),
+    # A substitution inside double quotes runs its commands like one outside them.
+    ('echo "$(rm -rf /etc)"', DANGER),
+    ('echo "a $(rm -rf /etc) b"', DANGER),
+    ('echo "${x:-$(rm -rf /etc)}"', DANGER),
+    ('echo "$(echo "$(rm -rf /etc)")"', DANGER),
+    ('echo "$(echo "a b" ; rm -rf /etc)"', DANGER),
+    ('echo "$(ls\nrm -rf /etc)"', DANGER),
+    ('X="$(git status)" ls', READ),
+    ('echo "$(date)" x', READ),
+    ('echo "$(ls) ; rm -rf /etc"', READ),
+    ("echo '$(rm -rf /etc)'", READ),
+    ('echo "\\$(rm -rf /etc)"', READ),
+    ('echo "$(ls # a note)\nrm -rf /etc)"', DANGER),
+    ('echo "$(echo a#b\nrm -rf /etc)"', DANGER),
+    ('echo "$(echo a#b)" ; rm -rf /etc', DANGER),
+    # Quotes pair afresh inside it, so a newline between its own quotes ends no line.
+    ('git commit -m "$(echo "a\nb")"', WRITE),
+    ('echo "$(echo "a\nb")"\nrm -rf /etc', DANGER),
+    ('git commit -m "$(cat <<\'EOF\'\nit\'s a) fix\nEOF\n)"\nrm -rf /etc', DANGER),
+    ("rm -rf /etc $((", DANGER),
+    ('rm -rf /etc "$(("', DANGER),
+    ('echo "$(ls" ; rm -rf /etc', UNCLASSIFIED),
+    ('echo "$(ls ; rm -rf /etc', UNCLASSIFIED),
+    # A heredoc body inside one is data, as it is outside quotes.
+    ('git commit -m "$(cat <<\'EOF\'\nfix: drop; rm -rf /etc (it\'s gone)\nEOF\n)"', WRITE),
+    ('echo "$(cat <<EOF\nrm -rf /etc\nEOF\nrm -rf /etc)"', DANGER),
+    # Arithmetic runs nothing; `$((` that closes as a subshell is a substitution.
+    ("echo $((1+2)) \"$(( (1+2)*3 ))\"", READ),
+    ("echo $((1+$(rm -rf /etc)))", DANGER),
+    ('echo "$((rm -rf /etc); ls)"', DANGER),
+    ("echo $((rm -rf /etc) && (ls))", DANGER),
+    # A find is rated by every command it runs, not only the first.
+    ("find /x -exec ls {} \\; -exec rm -rf {} \\;", DANGER),
+    ("find /x -exec ls {} + -exec rm -rf {} +", DANGER),
+    ("find /x \\( -name a -exec rm -rf {} \\; \\)", DANGER),
     # A program the classifier has never met is UNCLASSIFIED: above a known write, below a
     # known danger, and never READ.
     ("frobnicate --all", UNCLASSIFIED),
@@ -309,6 +394,10 @@ with tempfile.TemporaryDirectory() as tmp:
     command_parser.configure(os.path.join(tmp, "no-config.json"))
     check("no config: no error", command_parser.extension_error, None)
     rate_cases("generic", GENERIC_CASES)
+    # A quoted `>` is a word wherever it stands: a `$` beside it is no reason to let the
+    # lexer take the word for a redirect and drop it.
+    check("a quoted > beside a $ stays a word",
+          command_parser.parse_line('echo ">$x" f')[0], [["echo", ">$x", "f"]])
     rate_cases("generic", PERSONAL_TOOLS)
     configure_with(tmp, config_text="{}")
     check("config without the key: no error", command_parser.extension_error, None)

@@ -40,7 +40,7 @@
       "/Users/tkay/.cache/claude-handoff"
     ]
   },
-  "model": "opus",
+  "model": "claude-opus-5",
   "hooks": {
     "PermissionRequest": [
       {
@@ -116,5 +116,6 @@
   },
   "tui": "default",
   "autoMemoryEnabled": false,
-  "skipWorkflowUsageWarning": true
+  "skipWorkflowUsageWarning": true,
+  "idleCompaction": false
 }

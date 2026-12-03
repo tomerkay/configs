@@ -1,9 +1,9 @@
 # Plan review
 
 A plan review - also called a design review, a DR or a plan CR - judges a
-plan - a shape plan or a full plan - before anything is built on it:
-whether to
-start, fix the plan first, run an experiment first, or go back to design. It
+plan - a shape plan, a full plan, or a plan in another shape - before
+anything is built on it: whether to start, fix the plan first, run an
+experiment first, or go back to design. It
 is the plan's version of a code review, modelled on the design reviews of
 mature projects - a reviewer who did not write the design, a fixed list of
 what to check, and a call that ends it, as Kubernetes runs its
@@ -16,6 +16,40 @@ sections, the blockers, the Design, bycatch and To do tables and "Rules
 that keep the tags honest" are `code-review.md`'s, and hold here as written
 there; this file says what changes when the thing judged is a plan instead
 of a branch.
+
+## A plan in another shape
+
+**A plan review judges any plan, whoever wrote it and in whatever shape** -
+a teammate's design doc, an RFC, a plan another tool wrote. A plan is
+laid out to `plan-shape.md` when the plan itself shows it: a full plan
+whose sections follow that file's list, in its order and under the names
+it gives, the divider included, or a shape plan under the headings it was
+sent under. Who wrote it, or what tool, never decides it, and such a plan
+that lacks one of those sections is still laid out to it, the missing
+section a finding as that file makes it. It is held to that file as the
+rest of this review gives it. Every other plan is in another shape, and is
+held to `plan-shape.md` in three parts:
+
+- **What a plan must say is checked wherever the plan says it**: every rule
+  of `plan-shape.md` that asks the plan to state, decide or check something,
+  such as the problem, the goals and their checks, the contract, ready-made
+  software and the architecture, security, availability and operability,
+  the incidents it fixes, a number's query, an inference flagged. A rule it
+  breaks is a finding at the colour the same break has in a plan laid out
+  to `plan-shape.md`.
+- **What costs any reader is checked too**: each rule of "Every line is for
+  a human reader" in `plan-shape.md` it breaks is a 🟡.
+- **Every section `plan-shape.md` lists that the plan does not have is a
+  finding**, so its author sees each one. A section with a check behind it,
+  whose content the plan says nowhere, is that check's finding; a section
+  with no check behind it, such as the glossary or the divider, is a 🟡,
+  and so is one whose content the plan carries under another heading, named
+  where it sits.
+
+No other rule of how `plan-shape.md` lays a plan out - the order of its
+sections, the format of its commit sections, its notation - is checked in a
+plan in another shape: those are that file's own choices, not a reader's
+need.
 
 ## A cold read
 
@@ -58,8 +92,14 @@ plan's call:
   a responsibility with no owner or a missing field is **DS1**, an owner
   with two reasons to change **DS2**, a piece of state with two writers
   **DS11**, and a departure nobody named the row of the rule it breaks.
-- **Every link to a known architecture or to software the plan weighs**:
+- **Every link to a known architecture or to ready-made software**:
   opened, and read for whether it says what the plan says it does.
+- **Every product that does the job**: the reviewer searches for ready-made
+  software too, as `plan-shape.md` asks the writer to. Each is a 🟠:
+  - a plan that says nothing of what it searched;
+  - a product that does the job, or its core, that the plan does not name;
+  - one it names with no decision recorded on it - adopt it whole, build on
+    top of it, borrow only its design, or build our own - and its reason.
 
 **What a shape plan leaves out by design** - numbers, incidents, commits
 and tests - is no finding; its headings are checked for what they do say.
@@ -74,8 +114,8 @@ three lines `code-review.md` gives every 🧪. A doubt it can name is a 🟠 RIS
 | Tag | In a plan |
 |-----|-----------|
 | 🔴 **BUG** | The design as written fails a concrete scenario: the state, the sequence, the wrong outcome. |
-| 🟠 **RISK** | A check of `plan-shape.md` missing or answered with no reason, a promise or a goal the "Every promise and every goal" check makes 🟠, a status with no mechanism, a decision with no architecture behind it, a number that does not reproduce. |
-| 🟡 **QUALITY** | The design holds, but the plan breaks its shape: a section out of place, a line for nobody, a value that goes stale, a TBD entry the plan depends on. |
+| 🟠 **RISK** | A check of `plan-shape.md` missing or answered with no reason, a promise or a goal the "Every promise and every goal" check makes 🟠, a product that does the job the "Every product that does the job" check makes 🟠, a status with no mechanism, a decision with no architecture behind it, a number that does not reproduce. |
+| 🟡 **QUALITY** | The design holds, but the plan breaks its shape: a section out of place, a line for nobody, a value that goes stale, a TBD entry the plan depends on - or, in a plan in another shape, a rule of "Every line is for a human reader" it breaks, or a section it lacks with no check behind it or whose content it carries elsewhere. |
 | ⚪ **NIT** | Wording, ordering, formatting. |
 
 ## A finding goes on the section its fix edits
@@ -83,7 +123,9 @@ three lines `code-review.md` gives every 🧪. A doubt it can name is a 🟠 RIS
 **Each finding sits under the plan section whose edit closes it**, as a CR
 puts a finding on the commit that should carry the fix. A problem that spans
 sections - an invariant the contract states and no test pins - goes on the
-section the fix edits, never on every section it touches.
+section the fix edits, never on every section it touches. **A finding whose
+fix adds what no section of the plan holds** - a section it lacks, a check
+it never makes - goes on **S0 · The plan as a whole**.
 
 ## The shape of a plan review
 
@@ -101,7 +143,8 @@ title names it:
    fix, as **S6**. There is no Implementation table: a plan has no lines.
 3. `# Sections` - `## In short`, one row per heading of the plan, in its
    own order, and `## In detail`, each section with a finding under
-   `### S<n> · Section <n> of <total>: <its heading>`, with its FINDINGS
+   `### S<n> · Section <n> of <total>: <its heading>`, or
+   `### S0 · The plan as a whole`, with its FINDINGS
    line and then the MUST HAVE, UNTESTED and NICE TO HAVE sections as
    `code-review.md` gives a commit. One line after the last names the
    sections with no finding and what was checked in them.
@@ -132,9 +175,11 @@ The In short table:
 ```
 
 - **Its rows are the plan's own headings**, numbered **S1**, **S2** in
-  plan order: a full plan's sections, as `plan-shape.md` lists them, or the
-  headings a shape plan was sent under. The second row of each holds the
-  section's Profile and its Fix and Test Profiles, as a commit's does.
+  plan order: a full plan's sections, as `plan-shape.md` lists them, the
+  headings a shape plan was sent under, or the headings of a plan in another
+  shape. **S0 · The plan as a whole** comes first when a finding sits on
+  it. The second row of each holds the section's Profile and its Fix and
+  Test Profiles, as a commit's does.
 - **The section calls**, each with its reason in a few words:
   - **✅ Holds** - nothing in the section holds the build.
   - **🔧 Needs fix (<what>)** - a 🔴 or 🟠 an edit to the section fixes.

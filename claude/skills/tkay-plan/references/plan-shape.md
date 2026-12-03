@@ -16,17 +16,20 @@ Structure:
    code would mix up go here first: two layers with similar names, a count that has
    two sources, a word the codebase uses loosely.
 4. One section per problem, with the evidence for it
-5. **The contract: the API, the constraints and invariants, the black-box tests** -
+5. **Ready-made software** - each product that does the job, and what I decided
+   on it, or what was searched when none does - see below
+6. **The contract: the API, the constraints and invariants, the black-box tests** -
    the most important section of the plan, see below
-6. The fix, opening with the known architecture it follows, giving its
+7. The fix, opening with the software it adopts or builds on, or the known
+   architecture it follows, giving its
    responsibilities, and saying what an auditor would find in it, how it
    survives a failure, and how it is watched, rolled out and turned off - see
    below
-7. **Known incidents** - see below
-8. The commits
-9. **Questions and answers** - see below
-10. **TBD** - see below
-11. **A divider, then reference material** - how to reproduce the numbers, decisions
+8. **Known incidents** - see below
+9. The commits
+10. **Questions and answers** - see below
+11. **TBD** - see below
+12. **A divider, then reference material** - how to reproduce the numbers, decisions
     already settled, branch state, things found but not chased
 
 Anything I would read once goes below the divider. Say at the top which sections are the
@@ -51,6 +54,39 @@ it works?" under "Check operability".
 
 A non-goal is not deferred work: work I agreed to do later is TBD's, and a non-goal
 is not planned at all.
+
+## Look for ready-made software first
+
+**Before any design is drawn, look for a product that already does the job.**
+Ready-made software is something we could run as it is: an open source project, a
+library, a managed service, or a feature of a system the stack already runs. A known
+architecture, in "Start from a known architecture" below, is a design we would build
+ourselves; a product is that design already built, documented and kept up by someone
+else. The two are searched apart, because a search that brings back only designs
+leads straight to building what could have been installed.
+
+**Search outward, then bring me what you found**, each with a link:
+
+- **The products that do the job, or its core**: how each matches and does not
+  match our needs, and what adopting it costs - a dependency to keep up, its
+  licence, how well it fits, and the work of running it.
+- **The ones that only touch it** - a part of the job, or the job in a stack we do
+  not run - one line each, with why it is not a candidate.
+- **When nothing does the job, say so** and say what you searched, so I can point
+  you at one you missed.
+
+**A product that really does the job stops the plan until I answer.** It really does
+when it covers the problem the plan names, or its core, and could run in our stack;
+one that only touches it is listed and stops nothing. For each one that does, ask me
+whether we should consider working with it instead of building our own, before any
+design rests on building: adopt it whole, build on top of it, borrow only its
+design, or build our own.
+
+**My answer goes into the plan's "Ready-made software" section**: each product that
+stopped the plan, what I chose and why. Building our own is a choice like the others,
+and the section says what the product lacked or would have cost. A product adopted or
+built on is what the fix opens with, in place of an architecture; one whose design
+alone is borrowed is weighed as a known architecture is, below.
 
 ## The contract is the most important section
 
@@ -110,12 +146,6 @@ not only this codebase - and bring me what you found:
 
 - **The candidates**: each known architecture that is relevant, with a link, and how
   it matches and does not match our needs.
-- **The software that already does the job**: an open source project, a library, or
-  a feature of a system the stack already runs, each with a link. Each is weighed
-  three ways - adopt it whole, build on top of it, or borrow only its design - with
-  what adopting costs: a dependency to keep up, its licence, how well it fits, and
-  the work of running it. A plan that builds what such a project already ships says
-  why it does not adopt it.
 - **Which one you recommend**, and why it suits us better than the others.
 - **When none is relevant, say so** and say what you searched, so I can point you
   at one you missed. Never present an invented design as if no search were needed.

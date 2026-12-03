@@ -684,13 +684,82 @@ def classify_sed(args):
     return WRITE if any(SED_WRITE_RE.search(a) for a in args if not a.startswith("-")) else READ
 
 
+# What stands before a `/` that opens a regex literal; after anything else it divides.
+AWK_BEFORE_REGEX = "(,{};!~&|=:?+-*%^<>\n"
+
+
+def awk_literal_end(program, i):
+    """The index past the string or regex literal opening at index i, or None when it
+    does not close on its line."""
+    j = i + 1
+    while j < len(program) and program[j] != "\n":
+        if program[j] == program[i]:
+            return j + 1
+        j += 2 if program[j] == "\\" else 1
+    return None
+
+
+def awk_code(program):
+    """An awk program with its text taken out, so only its code is searched for a write:
+    each string literal emptied to `""`, each regex literal to `//`, each comment dropped.
+
+    A literal that does not close on its line is left as code, so nothing after it is
+    taken for text.
+    """
+    out = []
+    # The last character of code so far, spaces aside; a newline counts, since a line
+    # may open with a regex.
+    before = "\n"
+    after_step = False
+    i = 0
+    while i < len(program):
+        c = program[i]
+        if c == "#":
+            end = program.find("\n", i)
+            i = len(program) if end < 0 else end
+            continue
+        opens_literal = c == '"' or (c == "/" and before in AWK_BEFORE_REGEX and not after_step)
+        end = awk_literal_end(program, i) if opens_literal else None
+        if end is None:
+            out.append(c)
+            i += 1
+        else:
+            out.append(c + c)
+            i = end
+        if c == "\n" or not c.isspace():
+            # GOTCHA: after `n++` or `n--` a `/` divides, though it follows an operator.
+            after_step = c in "+-" and program[i - 2:i - 1] == c and end is None
+            before = c
+    return "".join(out)
+
+
+AWK_PRINT_RE = re.compile(r"\bprintf?\b([^;}\n]*)")
+AWK_PARENTHESISED_RE = re.compile(r"\([^()]*\)")
+# Where a newline goes on with the statement instead of ending it.
+AWK_CONTINUED_LINE_RE = re.compile(r"(,|&&|\|\|)\s*\n|\\\n")
+
+
+def awk_writes(code):
+    """Whether an awk program's code, as awk_code gives it, writes a file or runs a
+    command."""
+    # A single `|` is always a pipe: from print into a command, or from one into getline.
+    if re.search(r"system\s*\(|close\s*\(|(?<!\|)\|(?!\|)", code):
+        return True
+    # GOTCHA: in a print statement a `>` outside parentheses is a redirect, whatever
+    # stands after it; anywhere else it compares.
+    for statement in AWK_PRINT_RE.findall(AWK_CONTINUED_LINE_RE.sub(r"\1 ", code)):
+        while AWK_PARENTHESISED_RE.search(statement):
+            statement = AWK_PARENTHESISED_RE.sub("", statement)
+        if ">" in statement:
+            return True
+    return False
+
+
 def classify_awk(args):
     if has_flag(args, "-i", "--in-place") or any(a.startswith("-i") for a in args):
         return WRITE
     program = next((a for a in args if not a.startswith("-") and (" " in a or "{" in a)), "")
-    if re.search(r'>\s*["$]|\|\s*"|system\s*\(|close\s*\(', program):
-        return WRITE
-    return READ
+    return WRITE if awk_writes(awk_code(program)) else READ
 
 
 def classify_python(args):
@@ -1089,13 +1158,19 @@ def classify_sort(args):
     return WRITE if has_flag(args, "-o", "--output") or any(a.startswith("--output=") for a in args) else READ
 
 
-def find_exec_words(args):
-    for i, a in enumerate(args):
-        if a in ("-exec", "-execdir", "-ok", "-okdir"):
-            sub = args[i + 1:]
-            end = next((j for j, w in enumerate(sub) if w in (";", "+")), len(sub))
-            return sub[:end]
-    return None
+def find_exec_commands(args):
+    """The words of every command a find runs, one list for each -exec and its kin."""
+    commands = []
+    i = 0
+    while i < len(args):
+        if args[i] not in ("-exec", "-execdir", "-ok", "-okdir"):
+            i += 1
+            continue
+        sub = args[i + 1:]
+        end = next((j for j, w in enumerate(sub) if w in (";", "+")), len(sub))
+        commands.append(sub[:end])
+        i += end + 2
+    return commands
 
 
 def classify_find(args):
@@ -1103,8 +1178,7 @@ def classify_find(args):
         return DANGER
     if has_flag(args, "-fprint", "-fprint0", "-fprintf", "-fls"):
         return WRITE
-    sub = find_exec_words(args)
-    return classify_words(sub) if sub is not None else READ
+    return worst(READ, *(classify_words(sub) for sub in find_exec_commands(args)))
 
 
 # The letters of xargs's short options that take a value, BSD's and GNU's, and GNU's long ones.
@@ -1510,12 +1584,169 @@ def split_closing_paren(tok):
     return [tok]
 
 
+# One private-use character for each punctuation character, standing in for one the shell
+# takes as text while the lexer runs.
+LITERAL_STAND_INS = {c: chr(0xE000 + n) for n, c in enumerate(sorted(SHLEX_PUNCTUATION))}
+HASH_STAND_IN = chr(0xE000 + len(LITERAL_STAND_INS))
+RESTORE_LITERALS = str.maketrans(
+    {**{stand_in: c for c, stand_in in LITERAL_STAND_INS.items()}, HASH_STAND_IN: "#"})
+
+
+def hide_literal_punctuation(line):
+    """line with each punctuation character the shell takes as text swapped for its
+    stand-in: one escaped by a backslash, or one inside quotes.
+
+    GOTCHA: the lexer drops the quotes and the backslash, so `\\(`, `';'` and `">"` reach
+    its caller as the operators they are not, and a find's grouped tests or the `\\;` of
+    its -exec split the command.
+
+    A `$(...)` inside double quotes runs its commands like one outside them, so the
+    quotes are closed before it and opened again after it: `"a $(cmd) b"` reaches the
+    lexer as `"a "$(cmd)" b"`, and parse_line reads the substitution as it reads any.
+    """
+    return hidden_until_close(line, 0, in_substitution=False)[0]
+
+
+def hidden_until_close(line, i, in_substitution):
+    """hide_literal_punctuation's text from index i on, and the index it stopped at: the
+    end of the line, or inside a substitution the `)` that closes it."""
+    out, heredocs = [], []
+    depth = 0
+    while i < len(line):
+        c = line[i]
+        if c == "\\" and i + 1 < len(line):
+            out.append(c + LITERAL_STAND_INS.get(line[i + 1], line[i + 1]))
+            i += 2
+        elif c == "'":
+            end = line.find("'", i + 1)
+            end = len(line) if end < 0 else end + 1
+            out.append("".join(LITERAL_STAND_INS.get(q, q) for q in line[i:end]))
+            i = end
+        elif c == '"':
+            quoted, i = hidden_double_quoted(line, i)
+            out.append(quoted)
+        elif line.startswith("$((", i) and opens_substitution(line, i):
+            # The lexer reads `((` as one operator, so the subshell this substitution
+            # opens with gets a `(` of its own.
+            out.append("$( ")
+            if in_substitution:
+                depth += 1
+            i += 2
+        elif line.startswith("$((", i) and (end := arithmetic_end(line, i)) is not None \
+                and '"' not in line[i:end]:
+            # Arithmetic runs no command: it is hidden as the quoted text it acts as.
+            out.append(hidden_double_quoted('"' + line[i:end] + '"', 0)[0])
+            i = end
+        elif in_substitution and c == ")" and depth == 0:
+            break
+        elif c == "#" and (i == 0 or line[i - 1] in " \t\n;|&("):
+            # A comment runs to its newline whatever it holds, a `)` included.
+            end = line.find("\n", i)
+            i = len(line) if end < 0 else end
+        elif c == "#":
+            # GOTCHA: the shell starts a comment only at a `#` that opens a word, and the
+            # lexer takes one inside a word for a comment too: it would drop the rest of
+            # the line, a substitution's `)` and every command after it.
+            out.append(HASH_STAND_IN)
+            i += 1
+        elif in_substitution and line.startswith("<<<", i):
+            out.append("<<<")
+            i += 3
+        elif in_substitution and line.startswith("<<", i):
+            delimiter, end = heredoc_delimiter(line, i + 2)
+            heredocs.append(delimiter)
+            out.append(line[i:end])
+            i = end
+        elif c == "\n":
+            # GOTCHA: a quoted substitution keeps its newlines in the one line the lexer
+            # gets, where a newline is only a space: each is written as the `;` it acts
+            # as, and a heredoc body, which is data, is cut as it is at the top level.
+            if heredocs:
+                i = heredoc_bodies_end(line, i + 1, heredocs)
+                heredocs = []
+            out.append(";")
+            i += 1
+        else:
+            if in_substitution and c in "()":
+                depth += 1 if c == "(" else -1
+            out.append(c)
+            i += 1
+    return "".join(out), min(i, len(line))
+
+
+def hidden_double_quoted(line, i):
+    """hide_literal_punctuation's text for the double-quoted stretch opening at index i,
+    and the index past its closing quote. The text around a substitution is quoted in
+    pieces, and an empty piece is left out, so the word gains no empty word beside it."""
+    pieces, text = [], []
+    i += 1
+    while i < len(line) and line[i] != '"':
+        c = line[i]
+        if c == "\\" and i + 1 < len(line):
+            text.append(c + LITERAL_STAND_INS.get(line[i + 1], line[i + 1]))
+            i += 2
+        elif line.startswith("$(", i) and opens_substitution(line, i):
+            inner, close = hidden_until_close(line, i + 2, in_substitution=True)
+            if text:
+                pieces.append('"' + "".join(text) + '"')
+                text = []
+            # The space keeps a subshell the substitution opens with from reaching the
+            # lexer as `((`, which it reads as one operator.
+            pieces.append("$( " + inner + (")" if close < len(line) else ""))
+            i = close + 1
+        else:
+            text.append(LITERAL_STAND_INS.get(c, c))
+            i += 1
+    if i >= len(line):
+        # No closing quote: the stretch stays open, so the lexer refuses the line.
+        pieces.append('"' + "".join(text))
+    elif text or not pieces:
+        pieces.append('"' + "".join(text) + '"')
+    return "".join(pieces), i + 1
+
+
+def second_paren_close(line, i):
+    """The index of the `)` closing the second parenthesis of the `$((` at index i, or
+    None when it never closes."""
+    depth = 0
+    for j in range(i + 2, len(line)):
+        if line[j] == "(":
+            depth += 1
+        elif line[j] == ")":
+            depth -= 1
+            if depth == 0:
+                return j
+    return None
+
+
+def arithmetic_end(line, i):
+    """The index past the `))` of the arithmetic expansion opening with `$((` at index i,
+    or None when what opens there is not one.
+
+    GOTCHA: `$((` opens arithmetic only when the `)` closing its second parenthesis is
+    followed at once by another; otherwise it is a substitution that opens with a
+    subshell, as in `$((cd /x; make) | tail)`, and runs commands.
+    """
+    close = second_paren_close(line, i)
+    return close + 2 if close is not None and line.startswith(")", close + 1) else None
+
+
+def opens_substitution(line, i):
+    """Whether the `$(` at index i opens a command substitution: any `$(` but an
+    arithmetic `$((`, and but a `$((` that never closes, which stays the text it was."""
+    if not line.startswith("$((", i):
+        return True
+    close = second_paren_close(line, i)
+    return close is not None and not line.startswith(")", close + 1)
+
+
 def parse_line(line):
     """split_line's segments and targets, for each segment whether it runs apart from
     the line's shell: inside parentheses or a substitution, in a pipeline or in the
     background, where the shell may give it a process of its own; and for each target
     the index of the segment it belongs to, len(segments) for one past the last."""
-    lexer = shlex.shlex(DESCRIPTOR_RE.sub("", line), posix=True, punctuation_chars=True)
+    lexer = shlex.shlex(hide_literal_punctuation(DESCRIPTOR_RE.sub("", line)), posix=True,
+                        punctuation_chars=True)
     lexer.whitespace_split = True
     tokens = [part for tok in lexer for part in split_closing_paren(tok)]
     segments, targets, apart, segment, target_at = [], [], [], [], []
@@ -1572,6 +1803,8 @@ def parse_line(line):
         if held:
             segments.append(held)
             apart.append(True)
+    segments = [[word.translate(RESTORE_LITERALS) for word in words] for words in segments]
+    targets = [target.translate(RESTORE_LITERALS) for target in targets]
     return segments, targets, apart, target_at
 
 
@@ -1601,34 +1834,66 @@ def command_lines(command):
 def logical_lines(text):
     """text split at the newlines the shell takes as line ends.
 
-    A newline inside quotes is part of its line. A backslash before a newline outside
+    A newline inside quotes is part of its line, and so is one inside a substitution
+    opened inside double quotes, whatever quotes that substitution holds: the shell
+    pairs its quotes afresh. A backslash before a newline outside
     single quotes joins the two lines, and both characters are dropped as the shell drops
     them, so the word after the join parses as the word it is. A comment runs to its
     newline whatever quotes it holds, as in the shell.
     """
-    lines, pieces, quote = [], [], None
+    lines, pieces, heredocs = [], [], []
     start = i = 0
+    # What is open around index i, innermost last: None for a double-quoted stretch, or
+    # for a substitution opened inside one, where quoting starts afresh, the depth of
+    # the parentheses open in it.
+    open_around = []
     while i < len(text):
         c = text[i]
-        if c == "#" and not quote and (i == 0 or text[i - 1] in " \t;&|()\n"):
+        in_double = bool(open_around) and open_around[-1] is None
+        if c == "#" and not in_double and (i == 0 or text[i - 1] in " \t;&|()\n"):
             end = text.find("\n", i)
             i = len(text) if end < 0 else end
             continue
-        if c == "\\" and quote != "'" and i + 1 < len(text):
+        if c == "\\" and i + 1 < len(text):
             if text[i + 1] == "\n":
                 pieces.append(text[start:i])
                 start = i + 2
             i += 2
             continue
-        if quote:
-            if c == quote:
-                quote = None
-        elif c in "'\"":
-            quote = c
-        elif c == "\n":
-            pieces.append(text[start:i])
-            lines.append("".join(pieces))
-            pieces, start = [], i + 1
+        if in_double:
+            if c == '"':
+                open_around.pop()
+            elif text.startswith("$(", i) and opens_substitution(text, i):
+                open_around.append(0)
+                i += 1
+        elif c == "'":
+            end = text.find("'", i + 1)
+            i = len(text) if end < 0 else end + 1
+            continue
+        elif c == '"':
+            open_around.append(None)
+        elif not open_around:
+            if c == "\n":
+                pieces.append(text[start:i])
+                lines.append("".join(pieces))
+                pieces, start = [], i + 1
+        elif c == "(":
+            open_around[-1] += 1
+        elif c == ")" and open_around[-1] == 0:
+            open_around.pop()
+        elif c == ")":
+            open_around[-1] -= 1
+        elif text.startswith("<<<", i):
+            i += 2
+        elif text.startswith("<<", i):
+            delimiter, i = heredoc_delimiter(text, i + 2)
+            heredocs.append(delimiter)
+            continue
+        elif c == "\n" and heredocs:
+            # A heredoc body is data: its quotes and parentheses open and close nothing.
+            i = heredoc_bodies_end(text, i + 1, heredocs)
+            heredocs = []
+            continue
         i += 1
     pieces.append(text[start:])
     lines.append("".join(pieces))
@@ -1681,8 +1946,7 @@ def invocations_in(words):
         if rest:
             yield from invocations_in(rest)
     elif prog == "find":
-        sub = find_exec_words(args)
-        if sub:
+        for sub in find_exec_commands(args):
             yield from invocations_in(sub)
 
 

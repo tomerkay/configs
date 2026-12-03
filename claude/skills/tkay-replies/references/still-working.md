@@ -8,17 +8,30 @@ workflow, a watcher. Without the line, a reply that hands the turn back
 reads as finished, and I either sit waiting for nothing or type into a
 session that is about to speak.
 
-The line, on its own, in this shape:
+The line, on its own. With nothing for me to do meanwhile:
 
 ```
 ⏳ **STILL WORKING - WAIT FOR ME.** <what is running, in plain words>; when it ends I <what comes next>. Nothing needed from you until then.
 ```
 
+With something I can do while I wait:
+
+```
+⏳ **STILL WORKING - WAIT FOR ME OR <WHAT I CAN DO>.** <what is running, in plain words>; when it ends I <what comes next>. <what I can do, in a sentence>
+```
+
 - **It names what runs and what comes after it**, in plain words, so I
   know what I am waiting for and what will arrive.
-- **When the reply also stops for me, the line says what I can do
-  meanwhile** in place of "Nothing needed from you until then": "Answer
-  **Q4** while you wait." The ❓ block stays above it, whole.
+- **The headline carries what I can do instead of waiting**, in a few
+  words and in capitals like the rest of it, so the first thing I read
+  says whether the session is mine to use: "WAIT FOR ME OR ANSWER MY
+  OTHER QUESTIONS" when the reply also stops for me, "WAIT FOR ME OR RUN
+  THE STEPS ABOVE" when it hands me something to run. When more than one
+  thing waits for me, one phrase names them together. With nothing for
+  me to do, the headline is "WAIT FOR ME." and nothing more.
+- **The end of the line says the same thing in full**, in place of
+  "Nothing needed from you until then": "Answer **Q4** while you wait."
+  The ❓ block stays above it, whole.
 - **It is the reply's last line**, below the TL;DR, the steps to run and
   the ❓ block: the last thing I read says whether the session is mine to
   use.
@@ -27,3 +40,11 @@ The line, on its own, in this shape:
   work you are doing, and gets no such line.
 - **A run already finished gets none**: the reply that reports it is the
   one I was waiting for.
+
+The case that taught it, a reply that left a question open while a
+review ran in a fresh agent:
+
+```
+❌ ⏳ **STILL WORKING - WAIT FOR ME.** The review is running; when it ends I show you what it found. Answer **Q4** while you wait.
+✅ ⏳ **STILL WORKING - WAIT FOR ME OR ANSWER MY OTHER QUESTIONS.** The review is running; when it ends I show you what it found. Answer **Q4** while you wait.
+```

@@ -1,6 +1,6 @@
 ---
 name: tkay-plan
-description: The shape for a plan document - problem first, a design grounded in a known architecture, one section per commit, reference material below a divider - and what to stop for while implementing one. Use when asked for a plan, a shape plan, a design doc or an implementation write-up, to update, re-check or keep alive one, when implementing an agreed plan, and when asked for a goal on a plan file. A plan is brainstormed first - talked through, nothing built - becomes a shape plan in chat when one is asked for in those words, and a document only when a full plan is asked for in those words - picking either from the offer made once a stage is finished counts as asking. It asks before writing a plan in a session that reviewed one or loaded a standard for reviewing plans, and before a plan review in a session that wrote the plan or loaded a standard for writing plans.
+description: The shape for a plan document - problem first, a design grounded in ready-made software or a known architecture, one section per commit, reference material below a divider - and what to stop for while implementing one. Use when asked for a plan, a shape plan, a design doc or an implementation write-up, to update, re-check or keep alive one, when implementing an agreed plan, and when asked for a goal on a plan file. A plan is brainstormed first - talked through, nothing built - becomes a shape plan in chat when one is asked for in those words, and a document only when a full plan is asked for in those words - picking either from the offer made once a stage is finished counts as asking. It asks before writing a plan in a session that reviewed one or loaded a standard for reviewing plans, and before a plan review in a session that wrote the plan or loaded a standard for writing plans.
 ---
 
 # Writing Plans
@@ -58,19 +58,23 @@ rabbit holes - never a list where every idea stands unchallenged.
   full plan's checks run while brainstorming, and what they find reaches me as items and
   decisions in chat, never as a drafted section:
   1. The problem first, in plain words.
-  2. The known architecture: "Start from a known architecture" of
+  2. Ready-made software: "Look for ready-made software first" of
+     `references/plan-shape.md` in full - search outward, and ask me about each
+     product that really does the job before any item rests on building our own.
+     My answer on each is an item of the brainstorm.
+  3. The known architecture: "Start from a known architecture" of
      `references/plan-shape.md` in full - search outward, bring the candidates with
      links and your recommendation - before any item rests on a design. The chosen
      one is an item of the brainstorm.
-  3. "Responsibilities" in `references/clean-code.md`, for each new
+  4. "Responsibilities" in `references/clean-code.md`, for each new
      responsibility on the architecture chosen: its owner, state, interface and
      departures are items of the brainstorm.
-  4. What must always be true.
-  5. The questions of "Check security", "Check high availability" and "Check
+  5. What must always be true.
+  6. The questions of "Check security", "Check high availability" and "Check
      operability" in `references/plan-shape.md`, asked of what we are
      brainstorming.
-  6. What has failed here before, and which of those the brainstorm must answer.
-  7. What is not a problem, what rests on an inference, and when planning turns into
+  7. What has failed here before, and which of those the brainstorm must answer.
+  8. What is not a problem, what rests on an inference, and when planning turns into
      a rabbit hole.
 
   What waits for the full plan is the writing: the document, the contract and its
@@ -90,24 +94,26 @@ rabbit holes - never a list where every idea stands unchallenged.
   order, and no other:
   1. **Problem and motivation** - one heading; two only when the motivation is not
      the problem.
-  2. **The design it follows** - the known architecture or the software picked,
-     with its link, then one bullet per new responsibility: its owner, the state
-     it keeps and any departure, as "Responsibilities" in
+  2. **Ready-made software** - each product that does the job, with its link, and
+     what I decided on it, or what was searched when none does.
+  3. **The design it follows** - the software adopted or built on, or the known
+     architecture picked, with its link, then one bullet per new responsibility:
+     its owner, the state it keeps and any departure, as "Responsibilities" in
      `references/clean-code.md` gives them.
-  3. **What we are going to do, and what we are not** - the goals, each with the
+  4. **What we are going to do, and what we are not** - the goals, each with the
      check that proves it, as "Goals and non-goals" in `references/plan-shape.md`
      asks, and the non-goals.
-  4. **The contract** - only what the plan adds, changes or removes, plus the
+  5. **The contract** - only what the plan adds, changes or removes, plus the
      invariants the change rests on, and the test that pins each, by a name that
      states the behaviour. The existing API that stays as it is goes unmentioned,
      and the tests are named, never written.
-  5. **High availability**, 6. **Security** and 7. **Operability** - the answers
+  6. **High availability**, 7. **Security** and 8. **Operability** - the answers
      to the questions those sections of `references/plan-shape.md` ask, "not
      needed, because" included.
-  8. **Risks** - what has failed here before, and what the new design could break.
-  9. **Questions and answers** - only the few whose other answer would change the
+  9. **Risks** - what has failed here before, and what the new design could break.
+  10. **Questions and answers** - only the few whose other answer would change the
      design.
-  10. **TBD** - only what I agreed to defer.
+  11. **TBD** - only what I agreed to defer.
 
   Tests, commits, the glossary, the incidents table and the reference material stay
   out: they are the full plan's work. **A shape plan is the design I sign off before
@@ -197,8 +203,9 @@ from a known architecture" in `references/plan-shape.md` says.
 edits the plan (below):
 
 - **Stop and ask** when the edit would change the contract - an API, an invariant or a
-  test that pins one - reverse a decision the plan settled, or replace the architecture
-  it follows because that architecture fails a concrete scenario.
+  test that pins one - reverse a decision the plan settled, or replace the software it
+  adopts or builds on, or the architecture it follows, because it fails a concrete
+  scenario.
 - **Decide and record** every other gap the plan left - a field, a read, a helper, how
   two pieces it names talk - picked the way its architecture would pick it. Each goes
   under a "Decided while executing" heading in the plan, one line with the commit that

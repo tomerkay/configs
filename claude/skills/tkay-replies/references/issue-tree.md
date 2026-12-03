@@ -104,6 +104,9 @@ no. The case that taught it:
   summary of the session:" and a few plain-language bullets on what we did,
   what changed and where it landed - a recap for a person, not a report: no
   file dumps, no command output, no findings given again, one line each.
+  The reply's last line, below the summary, is "👋 **SEE YOU NEXT TIME
+  BON VOYAGE!**", on its own, so the session's end cannot be missed at a
+  glance.
 
 **Something the session started and left up - a VM, a container, a
 port-forward - makes the answer no**, until it is stopped or I say to
