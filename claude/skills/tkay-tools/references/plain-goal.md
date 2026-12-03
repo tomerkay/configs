@@ -20,10 +20,10 @@ answer goes into the goal as a "settled: <decision>" clause.
 - **The work is the request and its settled clauses**, cut into commits as
   the code skill's rules for cutting commits say.
 - **A gap that changes what a user or a caller observes, and that neither
-  the request nor a settled clause decides, is a 🙋 Your call**: write it
-  in the report with its scenario, options and recommendation. A live
-  goal asks me and waits; a nightly goal takes it as `goal-run.md`
-  says a nightly goal takes a 🙋.
+  the request nor a settled clause decides, is a choice left to me**:
+  write it in the report with its scenario, options and recommendation.
+  A live goal asks me and waits; a nightly goal takes it as `goal-run.md`
+  says a nightly goal takes a choice left to me.
 - **Every other gap is decided as the code around it would decide it.** The
   list of decisions made without asking is a "Decided while running"
   section of the report.

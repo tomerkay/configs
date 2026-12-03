@@ -167,8 +167,8 @@ action of that kind.**
 | name a git branch | `tkay-code` |
 | take screenshots of UI work - the first one of them | `tkay-mr` |
 | create or edit any `CLAUDE.md` - this global one included - a README, a design doc or a `SKILL.md`, including one you touch on the way through a code change | `tkay-docs` |
-| a plan - brainstormed by default, a shape plan or a full plan only when I say SHAPE PLAN or FULL PLAN in those words - a design doc or an implementation write-up | `tkay-plan` |
-| a goal on a plan file - "give me a goal on <path>.md", nightly only when I say "nightly goal" | `tkay-plan` |
+| a plan - brainstormed by default, a shape plan or a full plan only when I say SHAPE PLAN or FULL PLAN in those words or pick one from the plan's offer - a design doc or an implementation write-up | `tkay-plan` |
+| a goal on a plan file - "give me a goal on <path>.md" or one picked from the plan's offer, nightly only when I say "nightly goal" or pick it | `tkay-plan` |
 | a goal that builds something and names no plan file - "give me a goal for <what to build>", nightly only when I say "nightly goal" | `tkay-tools` |
 | `helm install`/`upgrade` on an existing release, or a field-manager conflict | `tkay-cluster`, plus `atero-skills:cluster-ops` |
 | take down / drain / remove everything I own in a namespace | `tkay-cluster`, plus `atero-skills:cluster-ops` |
@@ -244,8 +244,9 @@ gate is closed" is the exact reply.
 The shapes of a reply in chat - how an answer is held to the truth, the
 assessment a proposal carries, proposals and questions as numbered ❓
 lines, the reading list, the issue tree, numbered lists, bracketed copy
-blocks, before-and-after snippets, the TL;DR that closes a reply and the
-warning before token-heavy work - are the
+blocks, before-and-after snippets, the TL;DR that closes a reply, the line
+that closes it while your work still runs and the warning before
+token-heavy work - are the
 `tkay-replies` skill's, which owns them, and so is the human-readable prose
 every text a person reads is held to, in chat or anywhere else:
 
@@ -262,12 +263,13 @@ every text a person reads is held to, in chat or anywhere else:
 @~/.claude/skills/tkay-replies/references/before-and-after.md
 @~/.claude/skills/tkay-replies/references/tldr.md
 @~/.claude/skills/tkay-replies/references/token-warnings.md
+@~/.claude/skills/tkay-replies/references/still-working.md
 
 What the gate adds to them:
 
 - **Not covered by the ❓ shape**: the `LFG!` refusal line, which has its
   own verbatim shape. Its ⚠️ is the one that stops the reply, and it is the
-  reply's last line, below the ❓ block.
+  reply's last line, below the ❓ block and below the still-working line.
 - **A thing that hits the closed gate** gets its diff and the refusal line,
   verbatim, as its part of the reply; the diff carries its Full Assessment
   above it, and is the one place a proposal comes with a diff before I ask

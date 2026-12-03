@@ -61,7 +61,7 @@ taught it, a commit rule drafted for my sign-off:
    - asked as a preference, with no assessment under it
 ✅ Split bug fixes into shipped and in-branch: is that the line you want?
    - **Call:** ✅ Do it
-   - **Change:** a bug fix is split into its own commit when it fixes shipped code
+   - **Effect:** a bug fix is split into its own commit when it fixes shipped code
    - **Profile:** **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** easy
    - **Why Yes?**
      - **1.** a shipped fix reverts and backports alone
@@ -98,7 +98,7 @@ cheap and the change is not, the call says so and no design is polished.
 
 ```
 - **Call:** ✅ Do it
-- **Change:** <what a yes changes, in one clause>
+- **Effect:** <what a yes changes, in one clause>
 - **Profile:** **Evidence:** CONFIDENT · **Size:** medium · **Difficulty:** hard
 - **Why Yes?**
   - **1.** <an advantage of making the change>
@@ -110,7 +110,7 @@ Every line is a list item, so a terminal keeps each on its own line wherever
 the assessment stands - under a ❓ line, above a proposal, in a review.
 Every point under Why Yes or Why Not is numbered, a single one included,
 as `numbered-lists.md` says, so one is answered as "Why Not 2"; only
-"none" and the no-token-cost line keep their dash. A proposal's Full
+"none" keeps its dash. A proposal's Full
 Assessment ends with its alternatives when it has any, also siblings of
 the Call line;
 "Alternatives" below gives their shape.
@@ -124,17 +124,20 @@ alone; the **Profile** line carries the thing's Evidence, Size and
 Difficulty - for a proposal, of the change as drafted, or of the design
 when nothing is drafted yet.
 
-**A Change line, between the two, says what doing it changes**, in one
+**An Effect line, between the two, says what doing it changes**, in one
 short clause, in plain words: on a proposal, what a yes changes - the
 behaviour or the files it touches - so I see what I agree to without
 reading the part above the question; on an option, a tool or an idea I
 asked you to assess, what taking it up would change; on an alternative
 written out, what doing it instead would change, since its name only
-names it. It is never the question again, which the ❓ line asks. A
-skill whose Profiles rate changes may label one **Change:**; there it
-carries Evidence, Size and Difficulty, and never this clause.
+names it. It is never the question again, which the ❓ line asks.
 
-The Change and Profile lines are siblings of the Call line, never nested
+**The Effect line describes the change, and every line below it judges
+that change**: the Profile rates it, and Why Yes and Why Not argue for
+and against making it. The Call above it is the answer you recommend.
+None of them rates the question.
+
+The Effect and Profile lines are siblings of the Call line, never nested
 under it. A skill that
 judges another kind of thing labels its Profile with the name of what it
 profiles - a commit's, a fix's - since one review holds several.
@@ -322,19 +325,18 @@ or the Profile: under a ❌ call, Why Yes holds the case you argue against.
 
   The point names the tokens and who pays them - "about two hundred tokens
   more in every session", "a line of output on every shell call" - never
-  the size of the file, which the Profile already gives. A change that
-  could cost tokens and costs none says so in an unnumbered line of its
-  own, last under Why Not and below a "none" when there is one, so the
-  check shows either way:
+  the size of the file, which the Profile already gives. **A change that
+  spends no tokens says nothing about them**: Why Not holds drawbacks,
+  and a cost that is not there is none. The case that taught it, a label
+  renamed in a file every session loads:
 
   ```
-  - **Why Not?**
-    - **1.** a cheap fix made at night can bring a bug of its own
-    - no token cost: loads only with its skill's task
+  ❌ - **Why Not?**
+       - **1.** the hook changes too, so its selftest runs again
+       - no token cost: the label is renamed in place
+  ✅ - **Why Not?**
+       - **1.** the hook changes too, so its selftest runs again
   ```
-
-  Any other change - a commit, a rebase, a code fix, a command that starts
-  no such work - carries no such line: it has no token cost to check.
 
 - **Every Why Not point passes these tests before it is written**, and a point
   that fails one is cut, not softened:
@@ -421,7 +423,7 @@ it is.
      ask to see them.
 - **Each one written out opens with its number, even alone**, so "Better
   2" names one, and is judged against the proposal, never on its own: its
-  own Call, Change and Profile, then **Gains** and **Losses** - what it has over
+  own Call, Effect and Profile, then **Gains** and **Losses** - what it has over
   the proposal and what it gives up against it - each held to the rules of
   Why Yes and Why Not. An Equivalent has both; one with no Losses is
   Better, one with no Gains is Lesser.
@@ -464,14 +466,14 @@ The shape, with every field present:
 - **2 Better proposals:**
   - **1. <another way>**
     - **Call:** ✅ Do it
-    - **Change:** <what doing it instead would change, in one clause>
+    - **Effect:** <what doing it instead would change, in one clause>
     - **Profile:** **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** easy
     - **Gains:**
       - **1.** <what it has over the proposal>
     - **Losses:**
       - **1.** <what it gives up against the proposal>
   - **2. <another way>**
-    - <its own Call, Change, Profile, Gains and Losses>
+    - <its own Call, Effect, Profile, Gains and Losses>
 - **1 Equivalent proposal is possible**
 - **2 Lesser proposals**
 ```
@@ -491,7 +493,7 @@ left the comparison with the proposal to the reader:
 ✅ <one sentence: why the client timeout comes before `asyncio.wait_for`>
    - **1 Equivalent proposal:**
      - **1. `asyncio.wait_for` around the call**
-       - <its own Call, Change and Profile>
+       - <its own Call, Effect and Profile>
        - **Gains:**
          - **1.** covers the connect step too, not only the read
        - **Losses:**

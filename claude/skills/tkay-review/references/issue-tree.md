@@ -30,18 +30,19 @@ ask for it; a single-topic exchange has none.
 
 **It appears only when the item in hand changes**: a new issue opens, which
 grows the tree, or one is settled and we move to the next - and whenever I ask
-to see it, or ask whether we are done while anything is still open. While we
+to see it, or ask whether we are done. While we
 are still talking about the same item - a follow-up, a
 clarification, another round on it - the reply has no tree.
 
-**The reply that leaves nothing open - every item of the tree closed, and
-no hard-blocking row we never talked about, as the check below defines
-it - ends with one plain line,
-"Are we done? Say yes and I'll check for anything still open, running or
-left to clean up."**, the question I would otherwise ask myself: a yes
-runs the check exactly as if I had asked it, so it saves a round, and the
-line names what the check looks for to someone who does not know it
-exists. A plain line, never a ❓: the reply stops for nothing. It is the
+**The reply that leaves nothing open - every item of the tree closed, no
+work of yours still running, and no hard-blocking row we never talked
+about, as the check below defines it - ends with one plain line,
+"All issues were settled. Are we done? Say yes and I'll check for
+anything still open, running or left to clean up."**, the question I
+would otherwise ask myself: a yes runs the check exactly as if I had
+asked it, so it saves a round, its first sentence says why the question
+comes now, and the line names what the check looks for to someone who
+does not know it exists. A plain line, never a ❓: the reply stops for nothing. It is the
 reply's last line, below its TL;DR and any steps to run. A reply that
 asks a ❓ leaves it to the next reply that asks none, since that question
 is still open. It comes once each time nothing is left open, and a session
@@ -50,7 +51,7 @@ with no tree gets none. The case that taught it:
 ```
 ❌ Are we done?
    read as a sign-off, so the cleanup a yes led to came as a surprise
-✅ Are we done? Say yes and I'll check for anything still open, running or left to clean up.
+✅ All issues were settled. Are we done? Say yes and I'll check for anything still open, running or left to clean up.
 ```
 
 **When I ask whether we are done, the answer is checked, never given from
@@ -98,7 +99,8 @@ no. The case that taught it:
   deleting what the session left behind has nothing to weigh.
   The cleanup is not open work, so the answer to "are we done?" is yes.
 - **Nothing to clean up**, or I have answered the cleanup either way: the
-  reply opens with "Yes, you can exit now." Under it comes "Here's a short
+  reply opens with "Yes, you can exit now." Under the tree and the
+  bycatch file comes "Here's a short
   summary of the session:" and a few plain-language bullets on what we did,
   what changed and where it landed - a recap for a person, not a report: no
   file dumps, no command output, no findings given again, one line each.
@@ -131,8 +133,10 @@ started a local VM:
    - 5. ⚠️ Colima is still running from the tests, left up by you.
 ```
 
-**The reply that answers yes to whether we are done always shows the
-bycatch file**, whichever step it takes, right under its opening line: the
+**The reply that answers yes to whether we are done shows the tree
+right under its opening line**, whichever step it takes, every item in it
+closed, so the session ends on its whole table of contents; a session
+with no tree shows none. Then it **always shows the bycatch file**: the
 `# 🎣 Bycatch` heading and both subheadings, each with its table or
 "None." when it is empty. A session with no bycatch file shows the same
 heading and subheadings, with "None." under both. The case that taught
@@ -142,6 +146,8 @@ it:
 ❌ Yes - nothing open left, only the handoff directory to delete.
    <what it holds>
 ✅ Yes - nothing open left, only the handoff directory to delete.
+   - **1.** <a topic> ✅
+   - **2.** <a topic> 🙅 left as it is
    # 🎣 Bycatch
    ## ⏳ Still open
    None.
@@ -199,7 +205,7 @@ The case that taught the cleanup step:
 - **A branch whose items are all done, declined or superseded collapses**
   into one line - 🙅 when every item was declined, 🔁 when every item was
   superseded, ✅ otherwise - and the tree stops appearing once nothing in
-  it is open.
+  it is open, until the reply that answers yes to whether we are done.
 - **Closed items come first, above a divider; open ones below it.** A
   top-level item that is done, declined or superseded goes above a `---`
   line, and the rest below it, 🤝 decided but not carried out included,

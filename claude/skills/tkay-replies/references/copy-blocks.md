@@ -47,7 +47,8 @@ two bracketed blocks, never one bracket around both.
 ## What I act on comes last
 
 **Everything I am to run or paste goes at the end of the reply**, after
-every explanation and right above the ❓ block, which stays last: a
+every explanation and right above the ❓ block, which stays last but for
+the line `still-working.md` gives: a
 command, a `! <command>`, a `/goal` line, a value for a UI. It is one
 numbered list in the order to run, and every step another depends on is
 listed before it, in the same reply - never a turn later. I read the

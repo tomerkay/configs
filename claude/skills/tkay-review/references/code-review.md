@@ -1076,6 +1076,13 @@ as a contradiction.
 - **Optional** holds the rest. With none, it is one line: "Nothing
   optional."
 
+**When a prompt asks for each To do row marked blocking, optional or
+needing a decision, these tables are those marks, and the review says
+so in one line above its To do**: a row under Before
+it merges is blocking, a row under Optional is optional, and a row whose
+Who is 🙋 Your call needs a decision, in either table. Nothing is added
+to a row.
+
 **What it holds** is exactly what a session handed the CR to fix does:
 
 - **1.** every 🔴 and 🟠 finding;

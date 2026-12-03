@@ -7,8 +7,8 @@ first column numbers its rows under a `#` header**, so I answer "3" or
 tree's outline numbers are this rule with a letter in front; every other
 list and table takes plain numbers. A list of one is numbered too, so every
 list reads the same and a point is named the same way whether or not a
-second one joins it. The dashes left under a label are "none" and Why
-Not's no-token-cost line, which are no items, so they take no number.
+second one joins it. The one dash left under a label is "none", which
+is no item, so it takes no number.
 
 - **Every list starts with numbers, wherever it sits.** Its first level is
   `1`, `2`, and only an item's own sub-items go `a`, `b`, then `i`, `ii`,
@@ -35,8 +35,8 @@ Not's no-token-cost line, which are no items, so they take no number.
   ```
 - **Label lines keep their dash**, since nobody answers a label by number -
   "Call", "Why Yes?"; every point under a label is numbered, a single one
-  included, so "Why Not 1" names one, and only the two dashes the opening
-  names stay bare. The case that taught it, a Why Yes of one point beside
+  included, so "Why Not 1" names one, and only the dash the opening
+  names stays bare. The case that taught it, a Why Yes of one point beside
   a Gains of one:
 
   ```

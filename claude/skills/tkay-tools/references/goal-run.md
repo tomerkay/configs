@@ -21,8 +21,8 @@ live one, and I never have to say so.
   cycles, the suites and the report are the same, but I am there: every
   point where a nightly goal would decide for me is a question to me,
   asked as any live work asks it, and the run waits for the answer - a
-  🙋 Your call, a hole in the plan, a gap a request leaves, a large test
-  run, a command that needs a prompt.
+  review's To do row marked as needing me, a hole in the plan, a gap a
+  request leaves, a large test run, a command that needs a prompt.
 
 **The goal says which it is, in its first line, loud and plain**, at the
 top of its file above everything else, and as the first line of the reply
@@ -66,9 +66,10 @@ and the goal's checker both read it first.
 3. **The skills the goal names come from this session's skill list**: the
    one for writing code and fixing a review, and the one for a code review.
    When either is not in the list, say so before the goal is written, and
-   the goal leaves out what needs it: with no review skill, the run has no
-   CR cycles and its report says the branch was not reviewed; with no code
-   skill, commits and fixes follow the repo's own conventions.
+   the goal does without it: with no review skill, its CRs are written
+   by the reviewer's own judgement, as `fresh-agent-review.md` says, and
+   its report says the branch was reviewed with no review standard; with
+   no code skill, commits and fixes follow the repo's own conventions.
 4. **The branch**: the run works on the branch the repo's checkout is
    on. On the default branch, unless I have said the repo is worked on
    it, the goal creates a new one. When the work does not belong on the
@@ -243,32 +244,42 @@ harness's cap on a `/goal` condition.
   - **Only when an answer, or the word to leave a step undone, cannot
     reach the subagent** - it is gone, or the send fails - is a new one
     started, with that answer or that word written into its prompt.
-- **Every CR is a fresh subagent spawned for that CR alone.** Where a CR
-  runs is never asked, in a live goal either: the goal has picked the
-  fresh subagent. It invokes the review skill first, gets the repo path,
-  the whole branch - from where
-  it forks off the default branch to HEAD, so its call judges what would
-  merge - the list of decisions made without asking, to check each
-  against the code around it, the path of the run's test record, and
-  nothing of the session's reasoning, and is told it wrote none of that
-  code and has not loaded the code skill, and whether it runs tests: it
-  does, unless I asked for a goal whose CRs only read the code, which
-  the goal's "What it does" list then says. It returns the path of its
-  CR file. **The first CR of each cycle is fresh**: it is handed no earlier CR file, so every cycle gets an
-  independent read. **The rounds within a cycle build on it**: each later
-  CR in the cycle is also handed the cycle's previous CR file and told to
-  start from it as the review skill's repeat CR says, and when HEAD is
-  still the tip that file judged and nothing handed to it changed, no
-  subagent is spawned. The session works the CR's To do as the code
-  skill's rules for fixing a review say, each fix in a dedicated commit,
-  but for a 🙋 Your call row, which it takes as the next rule says. After
+- **Every CR is the fresh agent `fresh-agent-review.md` gives**, started
+  for that CR alone, on its model and effort, with its prompt; the goal
+  writes out in full the model rule, the effort rule and the prompt.
+  Where a CR runs is never asked, in a live goal either: the goal has
+  picked the fresh agent. The run fills the
+  prompt's slots: what to review is the whole branch, from where it
+  forks off the default branch to HEAD, so its call judges what would
+  merge; my decisions are the ones the goal holds; decisions taken
+  without me are the run's list of them; the spec and the plan are the
+  ones the goal names; the test record is the run's; it runs the tests,
+  unless I asked for a goal whose CRs only read the code, which the
+  goal's "What it does" list then says; its ping-pong is none, since
+  each fix commit carries its own message; and its last line is the rule
+  above for every subagent the run starts. It returns the path of its
+  CR file. **The run reads a CR's To do by its marks**: a row marked as
+  blocking, optional or needing me, or in the section the CR's own line
+  above its To do names for that mark, and a row that is both counts as
+  needing me. When a CR's rows carry no mark and no line names one, the
+  run asks that subagent once to mark them; a row still unmarked counts
+  as needing me, and the report says that CR's marks could not be read.
+  **The first CR of each cycle is fresh**: its earlier review is none,
+  so every cycle gets an independent read. **The rounds
+  within a cycle build on it**: each later CR in the cycle is handed the
+  cycle's previous CR file as its earlier review, and when HEAD is still
+  the tip that file judged and nothing handed to it changed, no subagent
+  is spawned. The session works the CR's To do as the code skill's rules
+  for fixing a review say, each fix in a dedicated commit, but for a row
+  marked as needing me, which it takes as the next rule says. After
   each batch of fixes, a new subagent
-  reviews the branch at HEAD, until a CR leaves nothing to fix: each
-  blocking finding fixed or waiting on me.
+  reviews the branch at HEAD, until a CR leaves nothing to fix: each row
+  marked as blocking fixed or waiting on me.
 - **A nightly goal never stops; it gets as close to the goal as it can.**
   A live goal asks me each of these and waits. In a nightly one, a
-  🙋 Your call - from a CR, a hole in the plan, a gap the request leaves,
-  a fix the code skill's rules say to show and wait on - that one revert
+  choice left to me - a CR's To do row marked as needing me, a hole in
+  the plan, a gap the request leaves, a fix the code skill's rules say to
+  show and wait on - that one revert
   can undo is taken: the run first builds every piece of work that does
   not depend on it, then the recommended option, in commits of its own,
   and the work that rests on it, so the choice and everything resting on
@@ -355,17 +366,16 @@ harness's cap on a `/goal` condition.
 - **A report in that scratch directory stays current, written for the
   morning.** Its top is what only the run knows, in plain words a teammate
   follows - no SHA or log line, two or three sentences an item at most;
-  then the paths of every file it made; then the final CR, in full, which
-  opens with the branch's overview and ends with its To do:
+  then the paths of every file it made; then the final CR, in full:
 
   ```
   # Goal run: <the plan file, or the request in a few words>
 
-  <the final CR's branch call, or "Not reviewed"> - <how far the work got, in one sentence>
+  <the final CR's call on the branch, or "Not reviewed"> - <how far the work got, in one sentence>
   <the branch> · <N> commits · ran <how long> · <how the run stopped>
 
   ## Needs you
-  N1. <what happened and why it needs me, in two sentences> (TD3)
+  N1. <what happened and why it needs me, in two sentences> (To do 3)
       a) <an option> - <what it costs>
       b) <another option> - <what it costs>
       I'd pick <a or b>: <why>. Reply "N1 a" or "N1 b".
@@ -389,7 +399,8 @@ harness's cap on a `/goal` condition.
   ```
 
   - **The two lines under the title answer "can I merge?"**: the final
-    CR's branch call - or "Not reviewed" when the last CR could not run,
+    CR's call on the branch, with "reviewed with no review standard"
+    when the CR says so - or "Not reviewed" when the last CR could not run,
     so the commits since the last CR that did run have been read by no
     review - how far the work got, and whether the run stopped on its own
     or after its third cycle.
@@ -401,8 +412,8 @@ harness's cap on a `/goal` condition.
     command that folds them, naming the commits. With nothing waiting, it
     says so in one line.
   - **Decided while running** holds every choice the run made alone,
-    numbered D<n>: a 🙋 it took, with the options it passed over and the
-    range of commits that rests on it, every gap decided as the code
+    numbered D<n>: a choice left to me that it took, with the options it
+    passed over and the range of commits that rests on it, every gap decided as the code
     around it would decide it, each with its commit, and every answer a
     subagent assumed, with the other answer and the work that rests on
     it. On a plan, they are

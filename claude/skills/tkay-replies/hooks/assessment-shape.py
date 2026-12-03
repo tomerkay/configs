@@ -8,10 +8,13 @@ frame `frame_checks.py` holds, and on top:
 - the (🍰 No brainer) badge never follows ✅ Do it, ❌ Don't or ⚖️ Close call;
 - a harm badge never follows a call on the other side: (🙌 Stops harm) no Don't call, and
   (😱 Does harm) no Do it call;
-- a change call is followed, before the next Call line, by a Change line saying what doing it
+- a change call is followed, before the next Call line, by an Effect line saying what doing it
   changes, a Profile line with Evidence, Size and Difficulty, and Why Yes and Why Not - or,
   for an alternative, Gains and Losses - so one complete assessment cannot cover for another;
-- a Change line carries no Evidence: that is the Profile's old label;
+- a Profile is never labelled Change: that is its old label;
+- both checks above read only the assessment's own lines - from its Call line to the first
+  line shallower than it, or at its indent and not a list item - so a review's change entry
+  or the next ❓ line after it is never taken for part of it;
 - a count of Equivalent proposals stands only beside a Better proposal;
 - a Better proposal's call outranks its proposal's, and an Equivalent's matches it, both
   compared on the bare call, so a reason or a badge beside either changes nothing.
@@ -49,19 +52,34 @@ CALL_WORDS_RE = re.compile(rf"\*\*Call:\*\* {frame.CHANGE_CALL}")
 RANK = {"💪✅ Strongly do it": 4, "✅ Do it": 3, "⚖ Close call": 2, "❌ Don't": 1,
         "❌❌ Strongly don't": 0}
 PROFILE = ("**Profile:**", "**Evidence:**", "**Size:**", "**Difficulty:**")
-CHANGE = "**Change:**"
+EFFECT = "**Effect:**"
 OLD_PROFILE_RE = re.compile(r"\*\*Change:\*\* \*\*Evidence:\*\*")
 WHYS = ("**Why Yes?**", "**Why Not?**")
 GAINS = ("**Gains:**", "**Losses:**")
 STANDARD = "the assessment standard, references/assessment.md"
-SHAPE = ("the Full Assessment as list items: **Call:** with the call alone, **Change:** with "
+SHAPE = ("the Full Assessment as list items: **Call:** with the call alone, **Effect:** with "
          "what the proposal does in one clause, **Profile:** with Evidence, Size and "
          "Difficulty, then **Why Yes?** and **Why Not?** with no emoji before them")
 
 
+def own_lines(block):
+    """The block's lines that belong to its assessment: from the Call line up to the first line
+    shallower than it, or at its indent and not a list item - so prose, a review entry or the
+    next ❓ line after the assessment is never read as part of it."""
+    indent = len(block[0]) - len(block[0].lstrip())
+    own = [block[0]]
+    for line in block[1:]:
+        if line.strip():
+            depth = len(line) - len(line.lstrip())
+            if depth < indent or (depth == indent and not line.lstrip().startswith("- ")):
+                break
+        own.append(line)
+    return own
+
+
 def missing(lines):
     joined = "\n".join(lines)
-    gaps = [item for item in (CHANGE,) + PROFILE if item not in joined]
+    gaps = [item for item in (EFFECT,) + PROFILE if item not in joined]
     if not all(item in joined for item in GAINS):
         gaps += [item for item in WHYS if item not in joined]
     return gaps
@@ -140,10 +158,11 @@ def problems(text):
         for badge, wrong_side_re in HARM_BADGES.items():
             if badge in call and wrong_side_re.match(call):
                 found.append(f"{head}... carries{badge} on a call on the other side")
-        if any(OLD_PROFILE_RE.search(line) for line in block):
-            found.append(f"{head}... labels its Profile **Change:**; **Change:** says what the "
+        own = own_lines(block)
+        if any(OLD_PROFILE_RE.search(line) for line in own):
+            found.append(f"{head}... labels its Profile **Change:**; **Effect:** says what the "
                          "proposal does, and **Profile:** carries Evidence, Size and Difficulty")
-        gaps = missing(block[1:])
+        gaps = missing(own[1:])
         if gaps:
             found.append(f"{head}... has nothing under it for {', '.join(gaps)}")
     return found + counted_equivalents(lines) + alternative_calls(lines)
@@ -151,18 +170,18 @@ def problems(text):
 
 def selftest():
     full = ("- **Call:** ✅ Do it\n"
-            "- **Change:** adds a retry to the upload\n"
+            "- **Effect:** adds a retry to the upload\n"
             "- **Profile:** **Evidence:** VERIFIED · **Size:** small · **Difficulty:** easy\n"
             "- **Why Yes?**\n  - a\n- **Why Not?**\n  - b\n")
     better = ("- **1 Better proposal:**\n  - **1. other**\n"
               "    - **Call:** 💪✅ Strongly do it\n"
-              "    - **Change:** another way\n"
+              "    - **Effect:** another way\n"
                 "    - **Profile:** **Evidence:** LIKELY · **Size:** small · **Difficulty:** easy\n")
     judged = "    - **Gains:**\n      - a\n    - **Losses:**\n      - b\n"
 
     def alternative(field, call):
         return (f"- **1 {field} proposal:**\n  - **1. other**\n    - **Call:** {call}\n"
-                "    - **Change:** another way\n"
+                "    - **Effect:** another way\n"
                 "    - **Profile:** **Evidence:** LIKELY · **Size:** small · **Difficulty:** easy\n"
                 + judged)
 
@@ -204,7 +223,7 @@ def selftest():
          full.replace("✅ Do it", "💪✅ Strongly do it (💯 No brainer)"), True),
         ("retired No brainer call", full.replace("✅ Do it", "💯 No brainer"), True),
         ("retired How sure field", full.replace("**Evidence:**", "**How sure:**"), True),
-        ("old one-line shape, no Change line",
+        ("old one-line shape, no Effect line",
          "- **Call:** ✅ Do it · **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** "
          "easy\n- **Why Yes?**\n  - a\n- **Why Not?**\n  - b\n", True),
         ("call with no emoji", full.replace("✅ Do it", "Do it"), True),
@@ -225,13 +244,37 @@ def selftest():
         ("broken shape inside a code fence is an example",
          "```\n- **Call:** ✅ Do it · **Evidence:** LIKELY\n```\n", False),
         ("plain text", "no assessment here\n", False),
-        ("a proposal with no Change line",
-         full.replace("- **Change:** adds a retry to the upload\n", ""), True),
-        ("a Profile line beside a Change line in the old form",
-         full.replace("- **Change:** adds a retry to the upload\n",
+        ("a proposal with no Effect line",
+         full.replace("- **Effect:** adds a retry to the upload\n", ""), True),
+        ("a Profile line beside a Profile in the old form",
+         full.replace("- **Effect:** adds a retry to the upload\n",
+                      "- **Effect:** adds a retry to the upload\n"
                       "- **Change:** **Evidence:** LIKELY\n"), True),
+        ("a review's change entry after a proposal keeps its own Change label",
+         full + "\n• **CH1** adds a retry to the upload\n✅ Keep it\n"
+         "**Change:** **Evidence:** LIKELY · **Size:** small · **Difficulty:** easy\n", False),
+        ("a proposal's missing Effect line is not covered by one after its assessment",
+         full.replace("- **Effect:** adds a retry to the upload\n", "")
+         + "\n• **CH1** adds a retry\n✅ Keep it\n**Effect:** a retry\n", True),
+        ("a ❓ line's assessment ends at the next ❓ line",
+         "❓ **Q1** **X**: ok?\n  " + full.replace("\n- ", "\n  - ").rstrip("\n")
+         + "\n\n❓ **Q2** **Y**: ok?\n"
+         "  - **Change:** **Evidence:** LIKELY · **Size:** small · **Difficulty:** easy\n",
+         False),
+        ("a None beside a numbered Why Not point",
+         full.replace("  - b", "  - none (checked: every caller)\n  - **1.** b"), True),
+        ("a None beside a numbered Why Yes point",
+         full.replace("  - a", "  - none\n  - **1.** a"), True),
+        ("a None beside a numbered Gains point",
+         full + alternative("Equivalent", "✅ Do it").replace("      - a\n",
+                                                             "      - none\n      - **1.** a\n"),
+         True),
+        ("a None beside a numbered Losses point",
+         full + alternative("Equivalent", "✅ Do it").replace("      - b\n",
+                                                             "      - none\n      - **1.** b\n"),
+         True),
         ("the old Change label on the Profile",
-         full.replace("- **Change:** adds a retry to the upload\n", "")
+         full.replace("- **Effect:** adds a retry to the upload\n", "")
          .replace("**Profile:**", "**Change:**"), True),
         ("second of two assessments incomplete",
          full + "- **Call:** ❌ Don't\n- **Profile:** **Evidence:** LIKELY\n", True),
@@ -240,8 +283,8 @@ def selftest():
         ("a Better alternative judged by Gains and Losses",
          full + better + "    - **Gains:**\n      - a\n    - **Losses:**\n      - b\n", False),
         ("an alternative with no Gains or Losses", full + better, True),
-        ("an alternative with no Change line",
-         full + better.replace("    - **Change:** another way\n", "")
+        ("an alternative with no Effect line",
+         full + better.replace("    - **Effect:** another way\n", "")
          + "    - **Gains:**\n      - a\n    - **Losses:**\n      - b\n", True),
         ("Equivalent counted with no Better beside it",
          full + "- **1 Equivalent proposal is possible**\n", True),
@@ -254,7 +297,7 @@ def selftest():
          full + "- **1 Better proposal:**\n"
          "  - **1. Scale through the scale subresource with a version precondition**\n"
          "    - **Call:** ❌ Don't\n"
-         "    - **Change:** another way\n"
+         "    - **Effect:** another way\n"
                 "    - **Profile:** **Evidence:** 50-50 · **Size:** large · **Difficulty:** hard\n"
          "    - **Gains:**\n      - atomic by construction, the way the autoscaler works\n"
          "    - **Losses:**\n      - a rewrite of the step for a gap it cannot hit\n", True),
@@ -270,7 +313,7 @@ def selftest():
          full + "- **1 Better proposal:**\n"
          "  - **1. Also make the split never give a cell one side alone**\n"
          "    - **Call:** 💪✅ Strongly do it\n"
-         "    - **Change:** another way\n"
+         "    - **Effect:** another way\n"
                 "    - **Profile:** **Evidence:** LIKELY · **Size:** medium · **Difficulty:** hard\n"
          "    - **Gains:**\n      - removes the permanent wait\n"
          "    - **Losses:**\n      - changes how replicas are placed\n", True),
@@ -278,7 +321,7 @@ def selftest():
          full.replace("✅ Do it", "❌ Don't")
          + "- **1 Better proposal:**\n  - **1. Leave everything as is**\n"
          "    - **Call:** ✅ Do it\n"
-         "    - **Change:** another way\n"
+         "    - **Effect:** another way\n"
                 "    - **Profile:** **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** super easy\n"
          + judged, False),
         ("an Equivalent proposal with the same call",

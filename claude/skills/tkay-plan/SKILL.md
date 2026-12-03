@@ -1,6 +1,6 @@
 ---
 name: tkay-plan
-description: The shape for a plan document - problem first, a design grounded in a known architecture, one section per commit, reference material below a divider - and what to stop for while implementing one. Use when asked for a plan, a shape plan, a design doc or an implementation write-up, to update, re-check or keep alive one, when implementing an agreed plan, and when asked for a goal on a plan file. A plan is brainstormed first - talked through, nothing built - becomes a shape plan in chat when one is asked for in those words, and a document only when a full plan is asked for in those words. It asks before writing a plan in a session that reviewed one or loaded a standard for reviewing plans, and before a plan review in a session that wrote the plan or loaded a standard for writing plans.
+description: The shape for a plan document - problem first, a design grounded in a known architecture, one section per commit, reference material below a divider - and what to stop for while implementing one. Use when asked for a plan, a shape plan, a design doc or an implementation write-up, to update, re-check or keep alive one, when implementing an agreed plan, and when asked for a goal on a plan file. A plan is brainstormed first - talked through, nothing built - becomes a shape plan in chat when one is asked for in those words, and a document only when a full plan is asked for in those words - picking either from the offer made once a stage is finished counts as asking. It asks before writing a plan in a session that reviewed one or loaded a standard for reviewing plans, and before a plan review in a session that wrote the plan or loaded a standard for writing plans.
 ---
 
 # Writing Plans
@@ -24,7 +24,8 @@ wrote the plan or has this skill loaded, whatever skill writes the review.
 
 ## Three modes: a brainstorm plan, a shape plan, a full plan
 
-**A plan is brainstormed until I ask for a shape plan or a full plan in those words.** The
+**A plan is brainstormed until I ask for a shape plan or a full plan in those words**,
+or pick one from the offer "Offering the next stage" gives. The
 brainstorm settles what we want: the problem in plain words, what is in scope and what
 is out, the decisions still open, and what is already settled or not a problem. It
 judges as shaping does in Basecamp's
@@ -109,13 +110,52 @@ rabbit holes - never a list where every idea stands unchallenged.
   10. **TBD** - only what I agreed to defer.
 
   Tests, commits, the glossary, the incidents table and the reference material stay
-  out: they are the full plan's work. A shape plan hands off to implementation with
-  the commits cut as we go, one at a time, each proposed before it is written;
-  a change large enough to want its commits fixed in advance is a reason to ask for
-  the full plan instead.
+  out: they are the full plan's work. **A shape plan is the design I sign off before
+  the full plan is written**, and the full plan starts from it. Building from it, with
+  the commits cut as we go, each proposed before it is written, is the exception:
+  never offered, and started only on my yes to the question "Offering the next stage"
+  gives.
 - **The full plan** is the document `references/plan-shape.md` describes, written
   when I ask for it, and it starts from what the brainstorm settled, or from the
   shape plan when one was sent. A design doc asked for by name is one.
+
+## Offering the next stage
+
+**When you judge a stage of the plan finished, the reply that shows it ends by
+offering the next one**, so a plan moves on without my having to know the words that
+move it. Picking a choice is asking for it in those words. An offer comes once per
+stage, and again only when the stage reopens and is finished again.
+
+| # | The stage | Finished when | The offer |
+|---|---|---|---|
+| **1** | a brainstorm | no item of it is open, or only questions an experiment answers are left | a shape plan or a full plan |
+| **2** | a shape plan | it is sent and nothing I raised in it is open | the full plan |
+| **3** | a full plan | its file is written | a plan review in a fresh agent, building it here, or a goal on it, live or nightly |
+| **4** | a full plan's review | it leaves nothing that holds the build | building it here, or a goal on it, live or nightly |
+
+- **The full plan's offer is the one "When the work is finished, a fresh-agent
+  review is offered" in `references/separate-sessions.md` gives, with building and a
+  goal added to it.** Every clause that section gives the review offer holds as it
+  says - the model the agent runs on, what the review judges against, when the review
+  is not offered. Where it leaves the review out, the offer keeps building and a goal,
+  as row 4 does.
+- **Each choice says in one line what it means**:
+  - building it here: the commit sections carried out one at a time in this
+    session, as "Executing a plan" says;
+  - a live goal: a run with me there, which asks me whenever it needs me;
+  - a nightly goal: a run with nobody there, with everything that would stop it
+    settled before it is written, and each choice it makes alone recorded in the
+    plan.
+
+  A goal picked from the offer is built as `references/plan-goal.md` says.
+- **Building from a shape plan, or straight from a brainstorm, is never offered.**
+  When I ask for it, ask this, keeping the clause for what I asked to build from,
+  once per plan, and start only on a yes:
+
+  ```
+  ⚠️ <A shape plan names its tests without writing them | A brainstorm writes no tests> and fixes no commits, so building from it cuts each commit as we go and nothing is checked against a written contract. Are you sure you want to build from it and not write a full plan first?
+  ```
+- **No offer while a goal runs**: the run moves itself on.
 
 ## Call it when planning turns into a rabbit hole
 
@@ -134,9 +174,9 @@ Name the question, the experiment that answers it - a throwaway prototype, a tes
 run on a dev cluster - and roughly how long it takes. The experiment is a spike: its
 code is thrown away and what it shows goes back into the plan; a spike can also pick
 between candidate architectures. Once the architecture is chosen and the questions
-left are all of that kind, propose starting on the first commit; "Executing a plan"
-is what makes that safe, because a hole found while implementing stops the work and
-goes back into the plan.
+left are all of that kind, offer the next stage, as "Offering the next stage" gives;
+"Executing a plan" is what makes building safe once the full plan exists, because a
+hole found while implementing stops the work and goes back into the plan.
 
 A question whose wrong answer is expensive to undo - a data migration, a wire format
 other systems will depend on, a change customers see - is still settled before it

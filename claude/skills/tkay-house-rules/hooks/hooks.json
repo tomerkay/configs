@@ -47,6 +47,15 @@
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scratch_paths.py\""
           }
         ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'The context was just summarized: before any other tool call, load again whole every skill and reference file the summary lists as kept whole.'"
+          }
+        ]
       }
     ],
     "SessionEnd": [
@@ -55,6 +64,16 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scratch_paths.py\""
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'List in the summary, by name and path, every skill the instructions name as one to keep whole that this session invoked, and every reference file of those skills it read.'"
           }
         ]
       }

@@ -13,7 +13,7 @@ summary gets none: a fact, a yes or a no, a single short paragraph.
 It goes after everything it sums up and above whatever I am to open, run
 or answer - the path of a file I asked for, the steps `copy-blocks.md`
 puts last, then the ❓ block - so it is the last thing I read before I
-act.
+act, but for the line `still-working.md` gives.
 
 - **It says the outcome, not the route**: the answer, the call, what changed
   or is proposed - never which files were read or which commands ran.

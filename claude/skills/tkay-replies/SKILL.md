@@ -1,6 +1,6 @@
 ---
 name: tkay-replies
-description: The shape of a reply in chat - how an answer is held to the truth, the assessment a proposal or a judgement carries, proposals and questions that stop the reply as numbered ❓ lines, the reading list that opens a reply to a message about several things, the issue tree, the bycatch list, numbered lists and tables, bracketed copy-paste blocks, before-and-after snippets, the TL;DR that closes a reply, the warning before token-heavy work, and the human-readable prose every text a person reads is held to. Use before the first reply of a session, and whenever a reply proposes a change or gives an assessment of a change, an option or an idea, stops for an answer, answers a message about several things, shows where we stand, reports something found on the way, hands over something to copy, shows how a change or a thing will look, answers a request for work that would spend tokens in bulk, or is more than a single short answer - and whenever writing prose a person reads anywhere else: a commit message, a plan, a doc, an MR, a chat post.
+description: The shape of a reply in chat - how an answer is held to the truth, the assessment a proposal or a judgement carries, proposals and questions that stop the reply as numbered ❓ lines, the reading list that opens a reply to a message about several things, the issue tree, the bycatch list, numbered lists and tables, bracketed copy-paste blocks, before-and-after snippets, the TL;DR that closes a reply, the line that closes it while your work still runs, the warning before token-heavy work, and the human-readable prose every text a person reads is held to. Use before the first reply of a session, and whenever a reply proposes a change or gives an assessment of a change, an option or an idea, stops for an answer, answers a message about several things, shows where we stand, reports something found on the way, hands over something to copy, shows how a change or a thing will look, answers a request for work that would spend tokens in bulk, ends while work of yours still runs, or is more than a single short answer - and whenever writing prose a person reads anywhere else: a commit message, a plan, a doc, an MR, a chat post.
 hooks:
   Stop:
     - hooks:
@@ -38,6 +38,7 @@ drawn from code illustrates a rule and never narrows it.
 | shows how a change or a thing will look | `references/before-and-after.md` |
 | is anything but a fact, a yes or a no, or a single short paragraph | `references/tldr.md` |
 | answers a request for work that would spend tokens in bulk | `references/token-warnings.md` |
+| ends while work of yours still runs and will wake you when it ends | `references/still-working.md` |
 
 **Read the reference before the reply that needs it.** Never answer from
 memory of a reference you have not read this session.

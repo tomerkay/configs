@@ -1,6 +1,6 @@
 ---
 name: tkay-house-rules
-description: My house rules for a session - which branch work goes on, worktrees, backups, where a fix lands and how a rewrite below HEAD runs, pushes and MRs left to me, two Claude Code features kept off, one scratch directory per session with its cleanup, and markdown as the format of a doc file I ask for. Import this file from an instructions file so every session loads its references; invoke it only to find which file holds one of these rules before editing one.
+description: My house rules for a session - which branch work goes on, worktrees, backups, where a fix lands and how a rewrite below HEAD runs, pushes and MRs left to me, two Claude Code features kept off, one scratch directory per session with its cleanup, markdown as the format of a doc file I ask for, and the skills my instructions name loaded again whole after a context summary. Import this file from an instructions file so every session loads its references; invoke it only to find which file holds one of these rules before editing one.
 ---
 
 # House rules
@@ -20,6 +20,8 @@ it, so a session that imports this file loads every reference with it.
 - **`SendFeedback` and auto memory**: @references/off-switches.md
 - **The handoff directory and its cleanup**: @references/handoff.md
 - **The format of a doc file I ask for**: @references/doc-files.md
+- **The skills my instructions name, loaded again whole after a context summary**:
+  @references/compaction.md
 
 ## Hooks
 
@@ -35,6 +37,10 @@ exactly what it stops, and `--selftest` runs its cases.
 - **`scratch_paths.py` records** the `/tmp` paths my own messages name,
   which `guards.py` lets a write land in.
 - **`config_guard.py` asks** before any change to this skill's config.
+- **Two `echo` lines in `hooks.json` carry `compaction.md` across a
+  context summary**: the one on `PreCompact` asks the summary to list
+  the skills to reload, and the one on `SessionStart` after a summary
+  says to reload them before any other tool call.
 
 **The config is `~/.config/tkay-house-rules.json`**: `hooks` switches
 `words.py`, `guards.py` or `scratch_paths.py` off by its name (the config

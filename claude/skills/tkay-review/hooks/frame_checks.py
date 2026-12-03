@@ -106,6 +106,7 @@ def frame_problems(block):
     if EVIDENCE_RE.search(call):
         found.append(f"{head}... carries an Evidence; a call takes none")
     return (found + stray_problems(block) + padded_why_not(block) + unchecked_why_not(block)
+            + none_beside_points(block)
             + additions(block))
 
 
@@ -121,9 +122,14 @@ PADDED_WHY_NOT_RE = re.compile(
 
 def why_not_points(block):
     """The lines nested under a block's Why Not label."""
+    return points_under(block, "**Why Not?**")
+
+
+def points_under(block, label):
+    """The lines nested under a label line of the block."""
     points = []
     for k, line in enumerate(block):
-        if "**Why Not?**" not in line:
+        if label not in line:
             continue
         indent = len(line) - len(line.lstrip())
         for other in block[k + 1:]:
@@ -133,6 +139,22 @@ def why_not_points(block):
                 break
             points.append(other)
     return points
+
+
+# "none" says a list is empty, so it never stands beside a numbered point of the same list.
+NONE_RE = re.compile(r"^\s*- none\b", re.IGNORECASE)
+NUMBERED_RE = re.compile(r"^\s*- \*\*\d+\.\*\*")
+LIST_LABELS = ("**Why Yes?**", "**Why Not?**", "**Gains:**", "**Losses:**")
+
+
+def none_beside_points(block):
+    found = []
+    for label in LIST_LABELS:
+        points = points_under(block, label)
+        if any(NONE_RE.match(p) for p in points) and any(NUMBERED_RE.match(p) for p in points):
+            found.append(f"{label} says none beside a numbered point; a list with a point drops "
+                         "the none")
+    return found
 
 
 def padded_why_not(block):

@@ -86,65 +86,14 @@ never puts the review rules into this session.
 **The review's question is a pick:**
 
 - **Here** lets the review go on in this session.
-- **A fresh agent** is a subagent the session starts for that review alone,
-  never one that inherits the session's context. **It runs on a model
-  other than this session's own** when the session can pick a
-  subagent's model: the one my setup names for a review, unless that is
-  this session's own, else one the session recommends that my setup
-  does not rule out. It is set when the agent is started, never written
-  into its prompt. The question names it in place of `<model>`, and my
-  answer can name another; a session that cannot pick the model leaves
-  "on <model>" out. A different model reviews without the blind spots
-  the writer's own model shares with it. **A doc review with an earlier
-  review runs at low effort**, and every other review at the default
-  one, when the session can set a subagent's effort; it is set as the
-  model is, never written into the prompt. A first doc review reads the
-  whole change, and its depth is what finds the gaps; one with an
-  earlier review checks what changed since, and in a test such a round
-  at low effort found every blocking problem the default did, in far
-  less time. **Its prompt is the template below, filled in, with
-  nothing added**: the session that wrote the work also writes this
-  prompt, so a sentence of its own about the work would carry its
-  reasoning to the reviewer. Every slot takes a
-  path, a range of commits, a fixed word or my own words quoted:
-  - **What to review** is the commits, as a range; for a change not yet
-    committed, the path of a file holding its diff; or the plan's path.
-  - **The spec** is the path of the spec the request names.
-  - **My decisions** are each decision I made in chat on the work under
-    review, in my own words. One I made by picking an option the session
-    wrote goes in as the decision that option names, marked as picked,
-    never the reasons, the assessment or the alternatives the session
-    wrote beside it.
-  - **The plan** is the path of the plan the session wrote the work from.
-  - **The test record** is the path of the session's record of the tests
-    it ran on that work.
-  - **Running the tests** answers whether the review runs tests, and
-    **the plan** and **the spec**, each a path or none, whether there is
-    one: the questions asked before a CR. A plan review or a doc review
-    leaves the tests line out.
-  - **The earlier review** is, for a repeat review, the file of an
-    earlier review a fresh agent wrote.
-  - **The ping-pong** is, for a repeat review, the path of the coder's
-    answer to the earlier review, which the review checks as claims.
-
-  ```
-  Load no standard for writing <code | plans | docs>, and before anything else a standard for reviewing them if one is installed; with none, review by your own judgement, say so in one line at the top of the review, and write its file outside the repo you review. You wrote none of what you review.
-  Write a <CR | plan review | doc review> of: <what to review>
-  Repo: <path>
-  Spec: <path | none>
-  My decisions, quoted: <each decision | none>
-  Plan: <path | none>
-  Test record: <path | none>
-  Run the tests: <yes | read only>
-  Earlier review: <path | none>
-  Ping-pong: <path | none>
-  Write the review and its file, and return the review. If you cannot go on without an answer, return the question in place of the review.
-  ```
-
-  It gets nothing else of the session: none of its reasoning beyond the
-  ping-pong, which it checks against the code, and no review the session
-  wrote. The agent writes the whole review and its
-  file, and the session shows me, in this order:
+- **A fresh agent** is the reviewer `fresh-agent-review.md` gives: a
+  subagent started for that review alone, on another model, with the
+  prompt that file holds, filled in, with nothing added. The question
+  names its model in place of `<model>`, and my answer can name another;
+  a session that cannot pick the model leaves "on <model>" out. The
+  answers to the questions before a CR fill its tests, plan and spec
+  lines. The agent writes the whole review and its file, and the session
+  shows me, in this order:
   1. The line at the top of a review written with no review standard,
      verbatim.
   2. The review's call on the whole work, its summary table and its 🏓
@@ -170,16 +119,26 @@ never puts the review rules into this session.
   A question the agent hands back in place of its review is put to me
   as any question of the session's own is, and my answer goes back to the
   same agent, which carries on with what it has read. A review a goal
-  run starts takes its prompt from the goal, never from this template,
-  and is never relayed this way: its prompt says nobody can answer it,
-  so where it would stop it takes the answer it would recommend and
-  lists it as assumed, and a question it sends back anyway is the
-  goal's to settle, never one this rule puts to me. The session has
+  run starts is never relayed this way: the run reads it itself, and a
+  question it sends back is the goal's to settle, never one this rule
+  puts to me. The session has
   written no review, so the review carries no ⚠️ line, and work asked
   for after it asks nothing - unless the session opened a review skill
   before it asked, which is loading a review standard. A session that
   cannot start a subagent leaves this pick out of the question.
-- **A fresh session** leaves every file as it is and writes no review.
+- **A fresh session** is one I open, and the reviewer in it gets exactly
+  the prompt a fresh agent would: this session fills in that same
+  template, with nothing added, and writes it to a markdown file in a
+  scratch directory that outlives this session. The answers to the
+  questions before a CR fill it as they would the agent's. The reply
+  ends with the file's full path and the steps to start the review: the
+  folder to open the new session in, the model and effort a fresh agent
+  would run on (set when a session starts, never written into the file),
+  one line to paste, "Do the review that `<path>` describes, following
+  it exactly as if I had written it here.", and a note not to delete the
+  file before the review's session has ended, since the reviewer reads
+  it again after a summary or a question. This session reviews nothing
+  itself and changes no other file.
 
 **The work's question is a yes or no**: a yes lets the work go on, and a no
 leaves every file as it is.
@@ -203,7 +162,8 @@ at an inner step of carrying out a plan, and never for a brainstorm or a
 shape plan, which live in chat and leave no file to hand over.
 
 - **A yes is the "a fresh agent" pick** of the review's question, which
-  is then not asked, and "Asked once" holds for it as for the pick.
+  is then not asked, and "Asked once" holds for it as for the pick. An
+  answer of "a fresh session" is that pick, and gets its file and steps.
 - **The offer names the model the agent runs on**, as that pick says,
   and my answer can name another.
 - **A CR's offer says the agent runs the tests**, which reads what the
@@ -261,7 +221,8 @@ what is at hand:
   only when the request says which ("read only", "with tests"); the plan
   line when the request says there is none ("no plan", "branch only"),
   names the plan or spec, or the session wrote the work from a plan and
-  hands it over itself.
+  hands it over itself. A prompt file handed to a fresh session is its
+  request, so neither the tests line nor the plan line is asked there.
 - **It is asked once per session**, so a review in a fresh agent is handed
   the answers.
 - **"Read only" runs nothing**: every claim that needs a run is a 🧪

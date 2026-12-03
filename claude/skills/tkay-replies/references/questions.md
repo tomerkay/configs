@@ -86,7 +86,7 @@ above the lines, and what does waits.
 **The ❓ line is the cleanest line in the reply.** The decision in a few
 plain words, then the question itself, which I answer with yes, no or a
 pick - nothing else but the refines tag a question that refines another
-carries. What a yes changes is said on the proposal's Change line, as
+carries. What a yes changes is said on the proposal's Effect line, as
 `assessment.md` gives it, never on the ❓ line.
 How the change would be carried out - the branch, the order of steps, a test
 to run first, a file, a flag, a version - lives in its `Q<n>` part above,
@@ -105,7 +105,7 @@ the line itself:
 ```
 ❓ **Q1** **<the decision>**: <the question>?
   - **Call:** ✅ Do it
-  - **Change:** <what a yes changes, in one clause>
+  - **Effect:** <what a yes changes, in one clause>
   - **Profile:** **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** easy
   - **Why Yes?**
     - **1.** <an advantage of making the change>
@@ -179,10 +179,12 @@ The case that taught it:
 ```
 
 **A reply ends with at most one ❓ block.** Its lines are independent
-decisions, ordered by what you would do first once answered. A decision
-whose answer changes the next one makes the block exactly one line, and
-every other decision waits for a later reply. The one block of two lines
-for one decision is the closing's bycatch step, which `issue-tree.md`
-gives: its lines are that decision's two answers.
+decisions, in the order of their numbers: new ones take the next free
+numbers in the order you would act on them, and one asked again keeps
+its own, so it comes first. A decision whose answer changes the next one
+makes the block exactly one line, and every other decision waits for a
+later reply. The one block of two lines for one decision is the
+closing's bycatch step, which `issue-tree.md` gives: its lines are that
+decision's two answers.
 
 Not covered: the harness's permission prompts, which are not chat.

@@ -34,11 +34,12 @@ itself is this one:
    stands in for the commit; a Full Assessment on its own is not a
    review.
    **Each review runs in a fresh agent**, never in the session that staged
-   the change. **Its prompt is the fresh-agent template of the
-   `tkay-code` standard's `separate-sessions.md`, filled in, with nothing
-   added** but one line per staged commit: its name S1, S2, the paths of
-   its own diff - made after the last edit - its message and its copies,
-   and that the review names each commit by that name in place of a SHA.
+   the change, started as the `tkay-code` standard's
+   `fresh-agent-review.md` says. **Its prompt is that file's template,
+   filled in, with nothing added** but one line per staged commit: its
+   name S1, S2, the paths of its own diff - made after the last edit -
+   its message and its copies, and that the review names each commit by
+   that name in place of a SHA.
    The template's slots take:
    - **the review to write, by its name** - "a doc review" or "a CR",
      picked by the line above - since the standard writes a doc review
@@ -48,6 +49,9 @@ itself is this one:
      change, quoted on the decisions line as the template says, and on
      the spec line the path of a file holding those same quotes and
      nothing else, which the review states as goals itself;
+   - **decisions taken without me**: none, since I was there for each
+     one;
+   - **the plan**: none, unless the change follows one;
    - **the record of every test run on the staged copies** - a hook's
      selftest and the cases the change is about - kept as the
      `tkay-code` standard's `test-record.md` says, each entry naming the
@@ -373,6 +377,16 @@ I hand my `tkay-*` skills to other people as-is, so each one must work in a
 session that has never seen a CLAUDE.md of mine or any other skill. When
 you write or edit one:
 
+- **It works the same whether or not any other skill of mine is
+  installed.** No step of it runs, is skipped or changes shape because
+  another skill is or is not installed, and it never reads what another
+  skill writes by that skill's own layout - a section name, a column, a
+  label, an emoji. Where its work overlaps another skill's - a review, a
+  commit - it writes out how that work is done, in its own words; another
+  skill being installed may sharpen the result, never decide whether a
+  step runs. The case that set it: a goal rule that, with no review skill
+  installed, ran no review at all and reported the branch as not
+  reviewed.
 - **It points at nothing outside itself** - no CLAUDE.md, no other skill, no
   path on my machine. Its own `references/` and `hooks/` are fine.
 - **It names no other skill, anywhere**: not in its description, its body,

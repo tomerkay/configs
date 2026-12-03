@@ -400,7 +400,18 @@ Nygard's [Release It!](https://pragprog.com/titles/mnee2/release-it-second-editi
   propagation [gRPC builds in](https://grpc.io/docs/guides/deadlines/).
 - **A queue has a maximum size, and full has a decided answer**: refuse the
   new item, drop the oldest, or make the sender wait - each counted, as
-  "Every bad path is counted, then logged" says.
+  "Every bad path is counted, then logged" says. **When the sender is a
+  source that drops when full, the answer is the drop that costs least**: a
+  whole item refused before the expensive work on it beats a wait that makes
+  the source drop its input - in a stream, one lost packet leaves a hole,
+  and every item caught in it is thrown away.
+- **A loop that drains a source which drops when full does only fixed-cost
+  work per item** - a packet capture, a socket buffer, a ring buffer, a
+  consumer with a bounded buffer. Work whose cost grows with the item -
+  parsing, building, encoding - goes to workers behind a bounded queue, and
+  the loop hands off without waiting: a stall there is input lost upstream.
+  "Nothing blocks the event loop" under "Asyncio" is the same rule for a
+  coroutine loop.
 - **A retry has a cap** on its attempts and on its total time, inside the
   caller's deadline.
 - **A bound is a knob with a range check and no off**, as "Most knobs have

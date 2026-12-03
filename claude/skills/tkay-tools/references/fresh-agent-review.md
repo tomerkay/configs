@@ -1,0 +1,73 @@
+# A review in a fresh agent
+
+**A fresh agent is a subagent started for one review alone, never one that
+inherits the session's context**, whoever starts it: a session that asked
+me where a review runs, or a goal run that reviews its own work. Both
+start it the same way, with the same prompt; only what fills the
+prompt's slots differs.
+
+**It runs on a model other than the session's own** when the session can
+pick a subagent's model: the one my setup names for a review, unless that
+is the session's own, else one the session recommends that my setup does
+not rule out. It is set when the agent is started, never written into its
+prompt. A different model reviews without the blind spots the writer's own
+model shares with it.
+
+**A doc review with an earlier review runs at low effort**, and every other
+review at the default one, when the session can set a subagent's effort; it
+is set as the model is, never written into the prompt. A first doc review
+reads the whole change, and its depth is what finds the gaps; one with an
+earlier review checks what changed since, and in a test such a round at low
+effort found every blocking problem the default did, in far less time.
+
+## Its prompt is the template, filled in, with nothing added
+
+The session that wrote the work also writes this prompt, so a sentence of
+its own about the work would carry its reasoning to the reviewer. Every
+slot takes a path, a range of commits, a fixed word or my own words
+quoted:
+
+- **What to review** is the commits, as a range; for a change not yet
+  committed, the path of a file holding its diff; or the plan's path.
+- **The spec** is the path of the spec the request names.
+- **My decisions** are each decision I made on the work under review, in
+  my own words. One I made by picking an option the session wrote goes in
+  as the decision that option names, marked as picked, never the reasons,
+  the assessment or the alternatives the session wrote beside it.
+- **Decisions taken without me** are each choice the session made with
+  nobody to ask, from its own list of them, for the review to check
+  against the code around it; a session I was there for has none.
+- **The plan** is the path of the plan the session wrote the work from.
+- **The test record** is the path of the session's record of the tests it
+  ran on that work.
+- **Running the tests** answers whether the review runs tests. A plan
+  review or a doc review leaves the tests line out.
+- **The earlier review** is, for a repeat review, the file of an earlier
+  review a fresh agent wrote.
+- **The ping-pong** is, for a repeat review, the path of the coder's
+  answer to the earlier review, which the review checks as claims.
+
+```
+Load no standard for writing <code | plans | docs>, and before anything else a standard for reviewing them if one is installed; with none, review by your own judgement, say so in one line at the top of the review, and write its file outside the repo you review. Either way, include your call on the whole work and a numbered To do list, each row marked as blocking, optional or needing my decision, and a row that is both marked as needing it; a review standard whose To do already says which row is which meets this with its own sections, and names in one line, above its To do, which section or column is which mark. You wrote none of what you review.
+Write a <CR | plan review | doc review> of: <what to review>
+Repo: <path>
+Spec: <path | none>
+My decisions, quoted: <each decision | none>
+Decisions taken without me: <each decision | none>
+Plan: <path | none>
+Test record: <path | none>
+Run the tests: <yes | read only>
+Earlier review: <path | none>
+Ping-pong: <path | none>
+Write the review and its file, and return the review.
+If you cannot go on without an answer, return the question in place of the review.
+```
+
+**A session whose subagents cannot ask me, such as a goal run, nightly or
+live, replaces the template's last line with its own rule for every
+subagent it starts**, which says what the agent does where it would stop.
+That is the one line it changes.
+
+**It gets nothing else of the session**: none of its reasoning beyond
+the ping-pong, which it checks against the code, and no review the
+session wrote.
