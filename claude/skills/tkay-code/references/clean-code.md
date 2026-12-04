@@ -44,7 +44,7 @@ assigned within the one chosen.
 
 ---
 
-# One reason to change
+# One reason to change: single responsibility (SRP)
 
 The mirror of "One source of truth": what changes together lives in one place,
 and what changes for different reasons lives apart.
