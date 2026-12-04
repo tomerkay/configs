@@ -91,7 +91,11 @@ no. The case that taught it:
   as leaving the bycatch and deleting what the session left, bare as the
   cleanup always is. The two are the two answers of one decision, so a yes
   to either settles both. Bycatch is not open work, so the answer to "are
-  we done?" is yes.
+  we done?" is yes. **A yes to working on it leaves no cleanup standing**:
+  once the work is done, the closing is taken again from the top, and the
+  cleanup line it ends with names only what is still to delete, never
+  the bycatch once its file holds no open row, as a new question
+  refining the old one.
 - **Something left to clean up** - scratch files, a working directory, test
   leftovers you made: the reply opens with "Yes - nothing open left, only
   <the cleanup> to delete.", says what it holds, and ends with deleting it as

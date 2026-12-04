@@ -1172,12 +1172,11 @@ view of a CR ends with it, a CR Brief included.
 <the line naming the CR's file, as SKILL.md gives it>
 ```
 
-- **The 🏓 line asks for the coder's answer**, which `ping-pong.md` gives
-  the shape of, and is word for word as above, so a coder with no
-  standard can answer it. A CR whose To do holds no row leaves it out,
-  whichever view the file is; the Summary view keeps it when the full
-  CR's To do held one. A CR over several repos prints it once, after the
-  Overall call.
+- **The 🏓 line asks for the coder's answer**, and is word for word as
+  above, so a coder with no standard can answer it. A CR whose To do
+  holds no row leaves it out, whichever view the file is; the Summary
+  view keeps it when the full CR's To do held one. A CR over several
+  repos prints it once, after the Overall call.
 
 - **The section calls show where the branch call came from**: one row for
   each section whose rows or entries carry a call of "The calls and
@@ -1387,7 +1386,7 @@ the less it reads. Compare `git rev-parse '<sha>^{tree}' '<sha>~1^{tree}'`
 for each commit with the same for the commit in its place in the earlier
 CR's In short table.
 
-**A ping-pong handed with the earlier review is read as `ping-pong.md`
+**A ping-pong handed with the earlier review is read as "Was it fixed?"
 says.**
 
 **What is carried is the findings; the call is decided again.** A commit
@@ -1495,6 +1494,23 @@ earlier CR's To do, each row with what became of it.
   To do holds only what is still open and what the fixes brought.
 - **It ships on the Branch call**, as any CR: every blocking row ✅ Done,
   and nothing new that blocks.
+
+**A ping-pong handed with the earlier CR - the coder's answer to it, item
+by item - is read before the code changed since, and every row of it is
+checked against the code**: it is the coder's claim, never a verdict, as
+a commit message is.
+
+- **Each row is checked**: the fix is in the commit and the place it
+  names, it closes what the item asked, and the check it names would show
+  it. A row the code does not bear out is a finding on the commit that
+  claimed it, or on the commit that should carry the fix when the row
+  names none. The item is open again at the colour it had: a false claim
+  changes no colour, as a message that does not hold changes none.
+- **The Now cell is the review's own verdict**, from the code, whatever
+  the ping-pong says; where the two disagree, the cell's bracket says so,
+  naming what the ping-pong claimed.
+- **A ping-pong in any shape is read the same way**, as claims to check,
+  and with none the review reads the changes as it would anyway.
 
 ### Review Process
 

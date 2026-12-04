@@ -39,7 +39,8 @@ itself is this one:
    filled in, with nothing added** but one line per staged commit: its
    name S1, S2, the paths of its own diff - made after the last edit -
    its message and its copies, and that the review names each commit by
-   that name in place of a SHA.
+   that name in place of a SHA, and numbers its rows C1, C2 as any
+   review does.
    The template's slots take:
    - **the review to write, by its name** - "a doc review" or "a CR",
      picked by the line above - since the standard writes a doc review

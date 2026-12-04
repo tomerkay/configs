@@ -19,9 +19,12 @@ its own; a table under one of them is held as its section's table.
 
 A blocked reply is returned once: on the retry `stop_hook_active` is set and the hook stays
 quiet, so it can never hold the session in a loop. With `--write` it checks a review's file
-as the Write tool writes it - `cr-<n>.md`, `plan-review-<n>.md` or `doc-review-<n>.md` - from
-the content the tool call carries, since chat shows only part of a review; it reads no file,
-and the file stays written, so a check that misfires never stops a review from landing. A
+as the Write or the Edit tool leaves it - `cr-<n>.md`, `plan-review-<n>.md` or
+`doc-review-<n>.md` - since chat shows only part of a review: a Write from the content its call
+carries, and an Edit, whose call carries only the changed lines, from the file itself, the one
+file it reads. A fix made through the shell goes unchecked, so a send-back says to fix the
+file with Edit. The file stays written, so a check that misfires never stops a review from
+landing. A
 failure exits 1, which Claude Code reports and ignores - this hook never stops a reply from
 ending, or a file from being written, on its own error. `--selftest` runs the cases.
 """
@@ -31,6 +34,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 # The shared module sits beside this script; no bytecode cache is left in the skill.
 sys.dont_write_bytecode = True
@@ -134,21 +138,32 @@ def problems(text):
 
 
 def write_reason(payload):
-    """The reason a review file the Write tool just wrote goes back, or None when it holds."""
-    tool_input = payload.get("tool_input")
-    if payload.get("tool_name") != "Write" or not isinstance(tool_input, dict):
+    """The reason a review file a Write or an Edit just left goes back, or None when it holds."""
+    tool, tool_input = payload.get("tool_name"), payload.get("tool_input")
+    if tool not in ("Write", "Edit") or not isinstance(tool_input, dict):
         return None
-    path, content = tool_input.get("file_path"), tool_input.get("content")
-    if not isinstance(path, str) or not isinstance(content, str):
+    path = tool_input.get("file_path")
+    if not isinstance(path, str) or not REVIEW_FILE_RE.match(os.path.basename(path)):
         return None
-    if not REVIEW_FILE_RE.match(os.path.basename(path)):
+    content = tool_input.get("content") if tool == "Write" else edited_file(path)
+    if not isinstance(content, str):
         return None
     found = problems(content)
     if not found:
         return None
     return (f"The review file {path} breaks {STANDARD}: " + "; ".join(found)
-            + ". Fix only those lines or rows in the file, in place. A corrected line reads "
-            + f"as {SHAPE}.")
+            + ". Fix only those lines or rows in the file, in place, with the Edit tool and "
+            + "never through the shell, so this check reads the fix too. A corrected line "
+            + f"reads as {SHAPE}.")
+
+
+def edited_file(path):
+    """The review file as an Edit left it, or None when it cannot be read."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except (OSError, UnicodeDecodeError):
+        return None
 
 
 def run_write():
@@ -395,14 +410,28 @@ def selftest():
         ("any other file is left alone", write("/s/notes.md", bad_table), False),
         ("a name that only starts like a review file is left alone",
          write("/s/cr-3.md.bak", bad_table), False),
-        ("an Edit is not the Write this checks",
-         write("/s/cr-3.md", bad_table, "Edit", "new_string"), False),
         ("a payload with no content is left alone",
          {"tool_name": "Write", "tool_input": {"file_path": "/s/cr-3.md"}}, False),
+        ("an Edit of a review file that cannot be read is left alone",
+         write("/s/cr-3.md", "x", "Edit", "new_string"), False),
+        ("another tool is left alone", write("/s/cr-3.md", bad_table, "Read"), False),
     ]:
         if bool(write_reason(payload)) != expect_reason:
             ok = False
             print(f"FAIL {name}")
+    # An Edit carries only the changed lines, so the file it left is what is checked.
+    with tempfile.TemporaryDirectory() as folder:
+        for name, text, expect_reason in [
+            ("an Edit that leaves a broken table goes back", bad_table, True),
+            ("an Edit that leaves the file in shape passes",
+             f"# Commits\n\n## In short\n\n{commits_table}", False),
+        ]:
+            path = os.path.join(folder, "cr-3.md")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+            if bool(write_reason(write(path, "x", "Edit", "new_string"))) != expect_reason:
+                ok = False
+                print(f"FAIL {name}")
     # The hook itself, as the harness runs it, so the entry point's flag is covered too.
     run = subprocess.run([sys.executable, "-B", os.path.abspath(__file__), "--write"],
                          input=json.dumps(write("/s/cr-3.md", bad_table)),

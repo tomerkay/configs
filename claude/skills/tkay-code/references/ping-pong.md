@@ -38,19 +38,4 @@ the coder's claim, never the review's verdict, as a commit message is.
 - **State** takes the values the template shows; every item the review
   raised gets a row, an optional one left unfixed included.
 - **"Changed beyond the review" lists every change no item asked for**,
-  or says "None.": it is the part the next review reads most closely.
-
-## Reading it
-
-- **A repeat review handed a ping-pong reads it before the code changed
-  since**, and checks each row: the fix is in the commit and the place it
-  names, it closes what the item asked, and the check it names would show
-  it. A row the code does not bear out is a finding on the commit that
-  claimed it, or on the commit that should carry the fix when the row
-  names none. The item is open again at the colour it had: a false claim
-  changes no colour, as a message that does not hold changes none.
-- **Its own verdict on each item is its own**, from the code, whatever
-  the row says; where the two disagree, the item's row says so, naming
-  what the ping-pong claimed.
-- **A ping-pong in another shape is read the same way**, as claims to
-  check, and with none the review reads the changes as it would anyway.
+  or says "None.".

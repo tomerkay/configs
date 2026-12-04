@@ -38,7 +38,6 @@ skill's own `references/` so it works installed alone:
 | `references/assessment.md` | the frame every assessment in a CR is written in |
 | `references/commit-boundaries.md` | how a branch is cut into commits, which a CR judges each commit's boundaries by |
 | `references/commits.md` | when a commit message holds, which a CR judges each message by |
-| `references/ping-pong.md` | a repeat review handed the coder's answer to the earlier one: how it reads and checks it |
 | `references/answers.md` | how an answer, a finding included, is held to the truth |
 | `references/human-readable.md` | the plain words every line of a review is written in |
 | `references/numbered-lists.md` | how every list and table in a CR is numbered |
@@ -58,10 +57,11 @@ reference you have not read this session.**
 
 Two hooks check the shape of every assessment and table a review carries.
 **The file hook**, in `hooks/hooks.json`, runs when this folder is loaded
-as a plugin: it checks a review's file as the Write tool writes it, and
-sends back every write that breaks the shape. It is a plugin hook, not a
-frontmatter one, because a skill's frontmatter hooks, when a subagent
-loads the skill, run in the session that started the subagent and never
+as a plugin: it checks a review's file as the Write or the Edit tool
+leaves it, and sends back every one that breaks the shape. It is a
+plugin hook, not a frontmatter one, because a skill's frontmatter
+hooks, when a subagent loads the skill, run in the session that started
+the subagent and never
 in the subagent - where a fresh agent writes its review - until Claude
 Code scopes them to the subagent. A headless run with `--debug` in which
 a subagent loads this skill shows whether it still does: its log reads

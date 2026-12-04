@@ -61,6 +61,20 @@ answer only after asking which version was meant:
    ❓ **Q28** <the rule split between the writer and the reviewer> (refines **Q27**)
 ```
 
+**The ❓ line is never reworded under its number either**: asked again
+with any word of it changed - a clause dropped because it stopped being
+true included - it is a new question refining the old one, even when a
+yes would do the same thing. Only a line asked again word for word keeps
+its number. The case that taught it, a cleanup question asked again
+after the bycatch it named was fixed:
+
+```
+❌ ❓ **Q6** **Leave the bycatch and delete the whole directory**: delete it?
+   ❓ **Q6** **Delete the whole directory**: delete it?
+✅ ❓ **Q6** **Leave the bycatch and delete the whole directory**: delete it?
+   ❓ **Q7** **Delete the whole directory** (refines **Q6**): delete it?
+```
+
 **`Q<n>` in my message names a proposal or a question; `1)` does not.** An
 item of mine that says `Q1` or `q1` is the answer to Q1 and nothing else. A
 numbered list - `1)`, `2)`, `1.` - is not an answer sheet: each item may

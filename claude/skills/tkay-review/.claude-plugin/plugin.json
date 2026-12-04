@@ -1,4 +1,4 @@
 {
   "name": "tkay-review",
-  "description": "Checks the tables and assessments of a review's file as the Write tool writes it, in the session or the subagent that writes it"
+  "description": "Checks the tables and assessments of a review's file as the Write or the Edit tool leaves it, in the session or the subagent that writes it"
 }
