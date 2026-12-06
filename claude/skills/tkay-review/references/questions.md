@@ -197,8 +197,25 @@ decisions, in the order of their numbers: new ones take the next free
 numbers in the order you would act on them, and one asked again keeps
 its own, so it comes first. A decision whose answer changes the next one
 makes the block exactly one line, and every other decision waits for a
-later reply. The one block of two lines for one decision is the
-closing's bycatch step, which `issue-tree.md` gives: its lines are that
-decision's two answers.
+later reply. Two kinds of block put one decision on two lines, each
+line one of its two answers, so a yes to either settles both: the
+closing's bycatch step, which `issue-tree.md` gives, and the offer to
+review a change before it is made, beside the proposal to make it
+without the review. Each of those lines is a proposal of its own and
+carries its own Full Assessment, never Gains and Losses against the
+other: those judge an alternative against the proposal it would
+replace, and under the review the change itself would get no case of
+its own - no Why Yes and Why Not for making it.
+The case that taught it, a review offered for a staged change:
+
+```
+❌ ❓ **Q1** **Review the staged rule**: run the review first?
+     - <its Full Assessment, and no word on the change itself>
+✅ ❓ **Q1** **Review the staged rule**: run the review first?
+     - <the review's Full Assessment>
+
+   ❓ **Q2** **Install the staged rule without a review**: install it?
+     - <the change's Full Assessment>
+```
 
 Not covered: the harness's permission prompts, which are not chat.

@@ -21,13 +21,18 @@ itself is this one:
    review round, propose the review as a ❓ of its own with its Full
    Assessment, whose Why Yes and Why Not say what a second reader could
    catch in this change and what the rounds would cost me on this
-   change - a doc review or a CR, and the tests a CR runs again. On a
-   no, go to step 3, which then shows no review. On a yes, the rounds
-   below run as they say, the follow-up rounds included, with no second
-   question. The answer holds for the change until it installs: staged
-   again on a new base, by step 4 or by the check of "My Claude config
-   is a git repo", it is reviewed again on a yes and not on a no, with
-   no new question.
+   change - a doc review or a CR, and the tests a CR runs again.
+   **Step 3's install question comes in the same block, as the
+   review's other answer**: everything step 3 shows above its question,
+   and "❓ Q<n> Install it into `<file>` without a review and commit?"
+   with the change's Full Assessment, a proposal of its own and never an
+   alternative under the review. A yes to the install is step 4, and a
+   no to the review alone asks step 3's question again, showing no
+   review. On a yes to the review, the rounds below run as they say,
+   the follow-up rounds included, with no second question. The answer
+   holds for the change until it installs: staged again on a new base,
+   by step 4 or by the check of "My Claude config is a git repo", it is
+   reviewed again on a yes and not on a no, with no new question.
    **Review the staged diff with the `tkay-review` standard**: a doc
    review when the diff touches only what that standard's doc review
    covers, a full CR with every section it gives otherwise. The diff

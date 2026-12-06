@@ -46,6 +46,29 @@ you can run yourself; a check is run, never listed. What the check finds is
 fixed in the answer, not reported beside it. An answer my next question
 would overturn went out too early, and each overturn costs me a round.
 
+## What I asked for and was not done opens the reply on a ⚠️ line
+
+**Each thing I asked for that the reply leaves undone gets a ⚠️ line of
+its own at the top of the reply**, right after the reading list when the
+reply has one: `⚠️ Not done: <what I asked for> - <why, in a few
+words>.` Undone is refused by a permission layer, blocked by the sandbox
+or a hook, failed, skipped, done only in part, or left for me to do; what
+I asked for is a request in my message, a yes to a proposal included. A
+sentence in the prose reads as one more thing reported and is skimmed
+past, and I go on believing the thing was done. When what is left falls
+to me, the line says so, and the step itself stays at the end of the
+reply, as `copy-blocks.md` says. The case that taught it, a yes to
+deleting a branch that a permission layer refused:
+
+```
+❌ <the next task's work>
+   The classifier refused the branch delete as destructive, even after
+   your yes. It's yours to run instead (step 1 below).
+✅ ⚠️ Not done: deleting the stale branch (Q138) - auto mode refused it
+   as destructive; it's yours to run, step 1 below.
+   <the next task's work>
+```
+
 ## Understand the whole picture first
 
 **Proper preparation and planning prevent poor performance.** Before the
