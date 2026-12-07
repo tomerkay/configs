@@ -205,7 +205,9 @@ without the review. Each of those lines is a proposal of its own and
 carries its own Full Assessment, never Gains and Losses against the
 other: those judge an alternative against the proposal it would
 replace, and under the review the change itself would get no case of
-its own - no Why Yes and Why Not for making it.
+its own - no Why Yes and Why Not for making it. Neither line is ever an
+alternative under the other, a Better proposal under a ❌ Don't
+included: the other line already says what you would do instead.
 The case that taught it, a review offered for a staged change:
 
 ```

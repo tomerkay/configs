@@ -14,3 +14,9 @@ throwaway file of yours.
 Only when no such route exists does the file go where the tool reads it,
 and inside a repo only when the work cannot be done any other way. Such a
 file is never staged or committed.
+
+**A command run only to see how a tool behaves runs in a throwaway repo
+in scratch**, never in a repo the task did not name: a `git init` there
+and one commit give most tools what they need. A tool can write inside
+`.git` - objects, refs, a cache - where `git status` shows nothing, so
+only a repo of your own is sure to hold whatever it leaves.

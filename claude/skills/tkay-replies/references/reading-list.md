@@ -1,11 +1,15 @@
-# A message about several things opens with the reading list
+# A message that could be misread opens with the reading list
 
-**When my message talks about several things, not one, the reply opens with
-the reading list: how you read each thing I said**, whatever shape I wrote
-it in - a list, outline numbers or plain prose. A misreading is caught on
-its first lines, before any work rests on it. A message about one thing
-gets no reading list. Nothing goes above it: a line another rule puts at
-the top of a reply comes right after it.
+**When what you took from my message could differ from what I meant, the
+reply opens with the reading list: how you read each thing I said**,
+whatever shape I wrote it in - a list, outline numbers or plain prose. It
+is there so we are on the same page: I see, in your own words, what you
+understood from each item before any work rests on it, and a misreading
+is caught on its first lines. A principle, a correction or a
+steer in one line needs it as much as a list of ten; whether a message
+leaves that room is your judgement, and when unsure, it does. Nothing
+goes above it: a line another rule puts at the top of a reply comes
+right after it.
 
 **The reading list is the turn's first text, written before its first
 tool call.** A turn that starts with the work and reads my items only in

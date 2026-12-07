@@ -43,8 +43,10 @@ unprompted - not mid-task, not when the work looks finished. An offer to
 check whether we are done, made once everything is closed, is not that
 offer: the cleanup still waits for the check itself. Only when I
 ask whether we are done, what is left over, or whether I can exit - in
-whatever words - say what your fork's subdirectory holds, and every file
-of yours left outside it, and give me both ways to delete: you run the
+whatever words - say what your fork's subdirectory holds, and every place
+outside it that a command of yours wrote to - a file in a repo, a
+repo's `.git`, a cache, a config - found by going back over the
+session's commands, never from memory, and give me both ways to delete: you run the
 `rm -r`, which may prompt me, or a `! rm -r` I paste. When other
 forks' subdirectories remain, it deletes only yours and says "Delete this
 fork (other forks still live)"; when yours is the last, it deletes the
@@ -66,7 +68,8 @@ whether another fork's subdirectory remains is the one look allowed.
 the reply opens with "Yes - nothing open left, only the handoff directory to
 delete.", unless something else found on the way is still to be shown,
 which comes first. **The offer is a bare question with nothing to weigh**,
-so it is the last thing in the reply. It comes only once the work leaves
+so it ends the reply, in its ❓ block, whose lines keep the order of
+their numbers. It comes only once the work leaves
 nothing open - every repo the session touched included; while anything is
 open, the reply says what is open and the offer waits for a later reply.
 

@@ -4,9 +4,9 @@
 A prompt looks like several items when, outside code fences, it holds two or more numbered
 item markers with different numbers - `1)`, `2.` - or two or more question marks that end a
 sentence. Then the hook adds one line of context: write the reading list as the turn's first
-text, before any tool call. The model still judges whether the message is about several
-things; the hook only puts the rule beside the prompt, where a reminder loaded at session
-start is thousands of tokens away.
+text, before any tool call. The model still judges whether the message could be misread,
+one item or many; the hook only puts the rule beside the prompt, where a reminder loaded at
+session start is thousands of tokens away.
 
 It decides from the prompt alone and prints nothing on any other prompt. A failure exits 1,
 which Claude Code reports and ignores - this hook never blocks a prompt on its own error.
@@ -25,9 +25,9 @@ ITEM_RE = re.compile(r"(?:^|\s)(\d{1,2})[.)](?=\s)")
 # A question mark inside a URL's query string is followed by a character, never a space.
 QUESTION_RE = re.compile(r"\?+(?=\s|$)")
 
-REMINDER = ("This message looks like several items. If it is about several things, the "
-            "reply's first text, before any tool call, is the reading list of the tkay-replies "
-            "skill's references/reading-list.md.")
+REMINDER = ("This message looks like several items. If what you take from it could differ "
+            "from what was meant, the reply's first text, before any tool call, is the reading "
+            "list of the tkay-replies skill's references/reading-list.md.")
 
 
 def prose(text):

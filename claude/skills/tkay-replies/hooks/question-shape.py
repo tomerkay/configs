@@ -4,7 +4,9 @@
 Checks, on the reply's text outside code fences:
 - no ❓ line carries a ⚠️: a risk is named in the judgement under it;
 - no ❓ line carries a tag in square brackets after its decision: a judgement nests under
-  the line. The `(refines **Q<n>**)` a refining question carries there is no such tag.
+  the line. The `(refines **Q<n>**)` a refining question carries there is no such tag;
+- the ❓ lines go up in number order: a reply ends with one block, in the order of its
+  numbers, so a question asked again comes before the new ones.
 
 A blocked reply is returned once: on the retry `stop_hook_active` is set and the hook stays
 quiet, so it can never hold the session in a loop. A failure exits 1, which Claude Code
@@ -27,16 +29,25 @@ QUESTION_NUMBER = r"(?:\*\*Q\d+\*\*|Q\d+)"
 # The variation selector after ⚠ is optional: both spellings render as the same symbol.
 WARNING_RE = re.compile(rf"^\s*❓ {QUESTION_NUMBER} ⚠️? ")
 TAGGED_RE = re.compile(rf"^\s*❓ {QUESTION_NUMBER} (⚠️? )?\*\*.+?\*\* \[")
+NUMBER_RE = re.compile(r"^\s*❓ (?:\*\*Q(\d+)\*\*|Q(\d+)) ")
 
 
 def problems(text):
     found = []
+    last = None
     for line in frame.prose_lines(text):
         head = line.strip()[:60]
         if WARNING_RE.match(line):
             found.append(f"{head}... carries a ⚠️; a risk goes in the judgement under it")
         if TAGGED_RE.match(line):
             found.append(f"{head}... carries a tag on the line; the judgement nests under it")
+        number = NUMBER_RE.match(line)
+        if number:
+            current = int(number.group(1) or number.group(2))
+            if last is not None and current <= last:
+                found.append(f"Q{current} comes after Q{last}; the ❓ lines go in the order "
+                             "of their numbers, a question asked again first")
+            last = current
     return found
 
 
@@ -81,6 +92,12 @@ def selftest():
          "````\n```\n````\n❓ Q1 ⚠️ **X**: ok?\n", True),
         ("a block opened on a list item's line ends at its closing line",
          "1. ```bash\n   ls\n   ```\n❓ Q1 ⚠️ **X**: ok?\n", True),
+        ("lines in number order", good + "\n" + good.replace("Q1", "**Q2**"), False),
+        ("a question asked again after the new ones",
+         good.replace("Q1", "**Q15**") + "\n" + good.replace("Q1", "**Q12**"), True),
+        ("the same number twice", good + "\n" + good, True),
+        ("out of order inside a code fence is an example",
+         "```\n❓ Q5 **X**: ok?\n❓ Q2 **Y**: ok?\n```\n", False),
     ]
     ok = True
     for name, text, expect_block in cases:

@@ -789,8 +789,9 @@ says", holding the status the spec claims.
 
 ### The Design and Implementation tables — before the commits, every CR
 
-**Every rule of `clean-code.md`, and the commits as IM11, get a row at the
-level its break lives, in the same order in every CR**, so the two tables
+**Every rule of `clean-code.md`, and the branch's git history as IM11,
+get a row at the level its break lives, in the same order in every CR**,
+so the two tables
 show at a glance which rules the branch keeps, which it breaks, and which
 it never touches. `# Design` judges the structure - who owns what, what
 state is kept and who writes it, how the parts call each other - and
@@ -841,7 +842,7 @@ two commit standards - its usual colour and when a break of it blocks:
 | **IM8** | tests check the contract, not the code | Tests check the contract, not the code | 🟡 | a 🟠 of the test rule in "Rules that keep the tags honest" |
 | **IM9** | enums over strings | Enums over strings | 🟡 | a string value already misspelled somewhere |
 | **IM10** | on a hot path, a measurement decides the cost, both ways | Performance: the measurement decides, both ways | 🟠 | the code is on a hot path and builds costly state per call, or its cost grows faster than its input |
-| **IM11** | the commits tell the change | `commit-boundaries.md`, and "Verifying a commit message" in `commits.md` | 🟡 / ⚪ | never |
+| **IM11** | clean git history | `commit-boundaries.md`, and "Verifying a commit message" in `commits.md` | 🟡 / ⚪ | a commit it names is 🗑 Drop |
 | **IM12** | a chosen value says where it came from | A number says where it came from | 🟡 | the value bounds a failure under real traffic - a timeout, a limit, or a threshold an alert or a retry acts on - and nothing backs it |
 
 - **A section that holds at both levels gives a row in each**, worded for
@@ -866,11 +867,49 @@ two commit standards - its usual colour and when a break of it blocks:
   body, which the review reads against the code. An optimisation that
   adds complexity with no measurement behind it is a 🟡 break of
   **IM10**, never of **IM5**.
-- **IM11 judges the branch's commits as a whole**, from what each
-  commit's review found: its Work cell names every commit that needs a
-  split, a reword, a description or a squash - whether that is its call
-  or its call's reason names it, as a 🔧 Needs change or a 🧪 Needs test
-  does - and each break stays a finding on its own commit.
+- **IM11 is the Git row: one verdict on the branch's whole history**, so
+  whether it is ready to merge as it stands, and what to do to it if not,
+  is read on one line and never pieced together from the In short table
+  and the findings. It judges the history against what
+  `commit-boundaries.md` and "Verifying a commit message" in `commits.md`
+  ask of a commit, and keeps no list of its own: what each commit still
+  needs is its call in the In short table, or what that call's reason
+  names when it is a 🔧 Needs change or a 🧪 Needs test. Its Call cell
+  says, leaving out a part with nothing in it:
+  - **1.** every commit call other than ✅ Ship it and 👌 Fixed later,
+    in the order the rebase would apply them, and a reorder when the
+    series is out of the order `commit-boundaries.md` gives a feature -
+    a finding on the commit that moves, since no commit call says it;
+  - **2.** the re-signs, when the machine running the review is set up
+    to sign, as `commits.md` defines one: each commit whose author email
+    is that machine's `git config user.email` and whose `git log
+    --format=%G?` reads `N`, no signature - a finding on that commit,
+    since no commit call says it. Another author's commit is never
+    judged, since their machine decides whether they sign, and `E` is a
+    signature the sandbox cannot check, never a finding;
+  - **3.** how many commits the history ends with once those are done;
+  - **4.** the rebase: whether the branch sits on its base, and when it
+    does not, whether it still merges cleanly - `git merge-base
+    --is-ancestor <base> HEAD` and `git merge-tree --write-tree <base>
+    HEAD` answer both without touching the working tree.
+
+  Its colour comes from the commit findings alone: a branch that only
+  needs a rebase holds the row, and the call says so. Its Blocker is the
+  ⛔ Hard: drop its 🗑 Drop commits hold, and `-` with none. With nothing
+  to do, the call says that too, so a history that is fine reads as an
+  answer, never as an empty cell: `✅ Holds (every commit meets the
+  commit rules as it is: <n> commits; on its base)`. Its Work cell names
+  every commit the call names, and each break stays a finding on its
+  own commit, whose own call stays in the In short table: the row sums
+  them up and adds the rebase answer. It recommends the rewrite and
+  never runs it, as "Squash when it makes the outcome clearer" says. The case that
+  taught it, a branch of five commits, three of them follow-ups, whose
+  row named two messages and left the reader to work out the rest:
+
+  ```
+  ❌ | **IM11** | the commits tell the change | read of every message against its diff | **C1**, **C3** | 🟡 Broken (**C1**'s message leaves out the one-time hand-over; **C3**'s says "commit time") | - |
+  ✅ | **IM11** | clean git history | read of all five commits against their diffs, and of the branch against its base | **C1** to **C5** | 🟡 Broken (fold **C3** and **C5** into **C1**, fold **C4** into **C2**, reword **C1** for the hand-over: two commits; no rebase needed, the branch is on its base) | - |
+  ```
 - **IM12 judges each value the branch picks or changes whose right
   number depends on how the system runs**, a knob's default included; a
   protocol number, a wire-format field or a value the algorithm's
@@ -1135,11 +1174,11 @@ it, so it is fixed, run or asked.
 - **A fix that needs a history rewrite is never a row.** A reword, a
   squash or a split of a commit below HEAD, or a rebase onto a moved
   base, stays where the review already says it: the commit's call -
-  📝 Reword, 📭 Missing description, 🔀 Squash into, 🪓 Split - and its
-  finding. The CR recommends
-  it and never asks me about it: a rewrite starts only on my words. That
-  a branch is behind its base is no finding; when it matters, it is one
-  line of fact in the overview.
+  📝 Reword, 📭 Missing description, 🔀 Squash into, 🪓 Split - its
+  finding, and the Git row, **IM11**, which sums them up. The CR
+  recommends it and never asks me about it: a rewrite starts only on my
+  words. That a branch is behind its base is no finding; whether it needs
+  a rebase to merge is said on the Git row.
 - **Fix Profile** - the Evidence that the fix would work, and its Size and
   Difficulty; for a run, Size says how long it takes, not how hard it is.
 - **Blocker** - under Before it merges only: what the row closes, as

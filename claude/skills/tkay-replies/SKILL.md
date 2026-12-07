@@ -1,6 +1,6 @@
 ---
 name: tkay-replies
-description: "The shape of a reply in chat - how an answer is held to the truth, the assessment a proposal or a judgement carries, proposals and questions that stop the reply as numbered ❓ lines, the reading list that opens a reply to a message about several things, the issue tree, the bycatch list, numbered lists and tables, bracketed copy-paste blocks, before-and-after snippets, the TL;DR that closes a reply, the line that closes it while your work still runs, the warning before token-heavy work, and the human-readable prose every text a person reads is held to. Use before the first reply of a session, and whenever a reply proposes a change or gives an assessment of a change, an option or an idea, stops for an answer, answers a message about several things, shows where we stand, reports something found on the way, hands over something to copy, shows how a change or a thing will look, answers a request for work that would spend tokens in bulk, ends while work of yours still runs, or is more than a single short answer - and whenever writing prose a person reads anywhere else: a commit message, a plan, a doc, an MR, a chat post."
+description: "The shape of a reply in chat - how an answer is held to the truth, the assessment a proposal or a judgement carries, proposals and questions that stop the reply as numbered ❓ lines, the reading list that opens a reply to a message that could be misread, the issue tree, the bycatch list, numbered lists and tables, bracketed copy-paste blocks, before-and-after snippets, the TL;DR that closes a reply, the line that closes it while your work still runs, the warning before token-heavy work, and the human-readable prose every text a person reads is held to. Use before the first reply of a session, and whenever a reply proposes a change or gives an assessment of a change, an option or an idea, stops for an answer, answers a message that could be misread, shows where we stand, reports something found on the way, hands over something to copy, shows how a change or a thing will look, answers a request for work that would spend tokens in bulk, ends while work of yours still runs, or is more than a single short answer - and whenever writing prose a person reads anywhere else: a commit message, a plan, a doc, an MR, a chat post."
 hooks:
   Stop:
     - hooks:
@@ -33,7 +33,7 @@ drawn from code illustrates a rule and never narrows it.
 | holds prose a person reads - and any such prose written elsewhere | `references/human-readable.md` |
 | proposes a change, or gives an assessment of a change, an option or an idea | `references/assessment.md` |
 | stops for my answer - a proposal or a question | `references/questions.md` |
-| answers a message of mine about several things | `references/reading-list.md` |
+| answers a message of mine that could be misread | `references/reading-list.md` |
 | shows where we stand, or answers whether we are done | `references/issue-tree.md` |
 | reports something found on the way, outside the change in hand | `references/bycatch.md` |
 | colours a finding or a bycatch row | `references/severity.md` |

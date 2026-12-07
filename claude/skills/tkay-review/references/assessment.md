@@ -172,7 +172,9 @@ is the Evidence in its Profile.
   text around the assessment says which way you lean and why.
 - **❌ Don't** - you advise against it: what it costs outweighs what it
   gains. You name what you would do instead: on a proposal, a Better
-  proposal under it; on an alternative, the proposal it is judged against;
+  proposal under it, unless it is one of a decision's two ❓ lines,
+  which `questions.md` gives, where the other line is what you would do
+  instead; on an alternative, the proposal it is judged against;
   anywhere else, the text around the assessment.
 - **❌❌ Strongly don't** - you advise against it: what it costs far
   outweighs what it gains. You name what you would do instead, as for
