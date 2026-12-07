@@ -1,6 +1,6 @@
 ---
 name: tkay-replies
-description: The shape of a reply in chat - how an answer is held to the truth, the assessment a proposal or a judgement carries, proposals and questions that stop the reply as numbered ❓ lines, the reading list that opens a reply to a message about several things, the issue tree, the bycatch list, numbered lists and tables, bracketed copy-paste blocks, before-and-after snippets, the TL;DR that closes a reply, the line that closes it while your work still runs, the warning before token-heavy work, and the human-readable prose every text a person reads is held to. Use before the first reply of a session, and whenever a reply proposes a change or gives an assessment of a change, an option or an idea, stops for an answer, answers a message about several things, shows where we stand, reports something found on the way, hands over something to copy, shows how a change or a thing will look, answers a request for work that would spend tokens in bulk, ends while work of yours still runs, or is more than a single short answer - and whenever writing prose a person reads anywhere else: a commit message, a plan, a doc, an MR, a chat post.
+description: "The shape of a reply in chat - how an answer is held to the truth, the assessment a proposal or a judgement carries, proposals and questions that stop the reply as numbered ❓ lines, the reading list that opens a reply to a message about several things, the issue tree, the bycatch list, numbered lists and tables, bracketed copy-paste blocks, before-and-after snippets, the TL;DR that closes a reply, the line that closes it while your work still runs, the warning before token-heavy work, and the human-readable prose every text a person reads is held to. Use before the first reply of a session, and whenever a reply proposes a change or gives an assessment of a change, an option or an idea, stops for an answer, answers a message about several things, shows where we stand, reports something found on the way, hands over something to copy, shows how a change or a thing will look, answers a request for work that would spend tokens in bulk, ends while work of yours still runs, or is more than a single short answer - and whenever writing prose a person reads anywhere else: a commit message, a plan, a doc, an MR, a chat post."
 hooks:
   Stop:
     - hooks:
@@ -10,6 +10,10 @@ hooks:
           command: 'python3 "${CLAUDE_PLUGIN_ROOT}/hooks/assessment-shape.py"'
         - type: command
           command: 'python3 "${CLAUDE_PLUGIN_ROOT}/hooks/fence-shape.py"'
+  UserPromptSubmit:
+    - hooks:
+        - type: command
+          command: 'python3 "${CLAUDE_PLUGIN_ROOT}/hooks/reading-list-reminder.py"'
 ---
 
 # Reply shapes
@@ -45,7 +49,10 @@ memory of a reference you have not read this session.
 
 The hooks in this skill's frontmatter check every reply's ❓ lines,
 assessments and code fences once the skill is loaded, and send a reply
-back once when one breaks its shape.
+back once when one breaks its shape. One more puts a line beside every
+prompt after the skill is loaded that looks like several items,
+reminding that the reading list comes before the first tool call; the
+prompt that comes before the skill is loaded gets no reminder.
 
 **A reply sent back is corrected, never repeated.** A hook runs when the
 reply ends, so the reply it objects to is already on my screen. The next

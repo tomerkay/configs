@@ -38,6 +38,16 @@ With something I can do while I wait:
 - **Only while you will come back on your own.** Something left up that
   wakes nothing when it ends - a VM, a port-forward, a container - is not
   work you are doing, and gets no such line.
+- **Waiting on my answer is not work of yours.** A reply that stops only
+  for a ❓ ends on its ❓ block: nothing will wake you, so the line
+  promises a message that never comes. The case that taught it, a reply
+  sent after a review had already come back:
+
+  ```
+  ❌ ❓ **Q5** <the question>
+     ⏳ **STILL WORKING - WAIT FOR ME OR ANSWER Q5.** Nothing is running right now. <...>
+  ✅ ❓ **Q5** <the question>
+  ```
 - **A run already finished gets none**: the reply that reports it is the
   one I was waiting for.
 

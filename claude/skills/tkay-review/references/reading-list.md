@@ -7,6 +7,20 @@ its first lines, before any work rests on it. A message about one thing
 gets no reading list. Nothing goes above it: a line another rule puts at
 the top of a reply comes right after it.
 
+**The reading list is the turn's first text, written before its first
+tool call.** A turn that starts with the work and reads my items only in
+its last message has let every command rest on a reading I never saw.
+The case that taught it, a message asking to roll a merged change, find
+an owner and look for stale dashboards:
+
+```
+❌ <a fetch, a log, a status check> ... the reading, if any, in the last message
+✅ ### How I read your items
+   - **R1.** <the roll, and what it should make true> ...
+   ---
+   <then the first tool call>
+```
+
 The reply then reads, top to bottom:
 
 - **1.** `### How I read your items`, the reading list under it, and a `---`
