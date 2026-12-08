@@ -631,7 +631,7 @@ judged:
 - **1.** <what someone who never opens the diff gets when it merges>
 - **2.** <the next thing they get>
 
-**Given:** <the spec, one per line, or "the branch only - no spec">
+**Given:** <each source, one per line, or "the branch only - no spec">
 ```
 
 - **The title names the repo, never the folder the review ran in.** The
@@ -647,11 +647,13 @@ judged:
   A branch that does one thing gets one bullet, still numbered. The
   bullets judge nothing: the calls are the sections'.
 - **Given** names what the CR was handed besides the branch: a plan, a
-  ticket, a request or hand-off file, an MR link, a test record or a goal
-  run's report, one per line. It is the one place the CR names its
-  spec, and what it read recorded runs from. Whether it runs tests, and
-  what it was not handed, are asked before the review starts, as
-  `separate-sessions.md` says.
+  ticket, a request or hand-off file, an MR link, a chat thread, a test
+  record or a goal run's report, one per line. It is the one place the
+  CR names its spec, and what it read recorded runs from. A spec source
+  that states nothing the spec tables take is named all the same, with
+  "nothing to check in it", so a reader sees it was read. Whether it
+  runs tests, and what it was not handed, are asked before the review
+  starts, as `separate-sessions.md` says.
 
 ### The changes — after the overview, every CR
 
@@ -723,16 +725,27 @@ never folded into one entry where a weak part hides behind a strong one.
 
 ### The spec tables — Goals, Contract, Readiness, Incidents, every CR
 
-**A CR is given a spec when the request names what the branch
-implements**: a plan, a ticket, a request or hand-off file - a plan goal's
-CR subagent gets it with the repo. A branch whose every commit ships can
-still leave a promise undelivered, so what the spec promises is judged on
-its own, in four tables. Each takes from the spec only what the spec
-states:
+**A CR's spec is everything it is handed that says what the branch is
+for**: a plan, a ticket, a request or hand-off file, the description of
+the MR or PR a CR is asked for on, a chat thread, notes in the request
+itself - a plan goal's CR subagent gets its plan with the repo. **A CR
+asked for on a branch reads the description of the branch's open MR or
+PR too**, found by its source branch on the repo's host - `glab mr list
+--source-branch <branch>` on GitLab, `gh pr list --head <branch>` on
+GitHub; when none is open, or the host cannot be read, the Given line
+says so in one line. **Each source is read for what the four tables
+below take, and gives rows only for what it states**: whether it states
+a goal is the reviewer's judgement of what it says, never of what kind
+of source it is. A ticket may hold a title and nothing to check, and a
+chat thread may lay out every outcome the change must deliver. Two
+sources that state one goal give it one row. A branch whose every commit
+ships can still leave a promise undelivered, so what the spec promises
+is judged on its own, in four tables. Each takes from the spec only what
+the spec states:
 
 | # | Section | Its rows, numbered | Taken from the spec's |
 |---|---|---|---|
-| **1** | `# Goals` | **G** - one per outcome | goals: a plan's "Goals and non-goals", or each outcome a ticket or request asks for, or each step when it lists steps, judged done or not |
+| **1** | `# Goals` | **G** - one per outcome | goals: a plan's "Goals and non-goals", or each outcome any other source asks for, or each step when it lists steps, judged done or not |
 | **2** | `# Contract` | **A** - an API the branch adds, changes or removes; **IV** - a constraint or invariant | contract: its API, its constraints and invariants |
 | **3** | `# Readiness` | **SE**, **HA**, **OP** - one per security, high-availability or operability claim | answers on security, high availability and operability |
 | **4** | `# Incidents` | **IN** - one per known incident | known incidents, each with the status the spec gives it |
@@ -783,9 +796,9 @@ says", holding the status the spec claims.
   commit that should carry it. A row whose code is missing as well is
   ⏳ Not reached or ❌ Missed, as their calls say.
 - **A table the spec has nothing for says so**, in one line: "No spec
-  given - nothing to check the branch against." when no spec was given,
-  "The spec states no <rows>." when it is silent there. The Contract table
-  keeps its API rows above either line.
+  given - nothing to check the branch against." when no source was
+  given, "The spec states no <rows>." when every source given is silent
+  there. The Contract table keeps its API rows above either line.
 
 ### The Design and Implementation tables — before the commits, every CR
 
@@ -1394,7 +1407,8 @@ where the review goes.** A link on its own asks for no review. The review runs
 locally, to its file and to chat as `SKILL.md` says:
 
 - **The MR itself is read through its API**: the description, the review
-  threads and the pipeline.
+  threads and the pipeline. The description is a spec source, read for
+  goals as "The spec tables" says.
 - **The code is read from git, not from the web diff.** Fetch the MR's head
   with no local destination - `git fetch origin
   refs/merge-requests/<iid>/head` on GitLab, `refs/pull/<n>/head` on GitHub -

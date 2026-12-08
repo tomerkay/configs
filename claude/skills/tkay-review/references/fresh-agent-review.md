@@ -29,7 +29,10 @@ quoted:
 
 - **What to review** is the commits, as a range; for a change not yet
   committed, the path of a file holding its diff; or the plan's path.
-- **The spec** is the path of the spec the request names.
+- **The spec** is the path or link of each source the request names that
+  says what the work is for, the MR's or PR's link included when the
+  review is of one; a source pasted into my message is saved to a file
+  word for word, and its path goes in.
 - **My decisions** are each decision I made on the work under review, in
   my own words. One I made by picking an option the session wrote goes in
   as the decision that option names, marked as picked, never the reasons,
@@ -51,7 +54,7 @@ quoted:
 Load no standard for writing <code | plans | docs>, and before anything else a standard for reviewing them if one is installed; with none, review by your own judgement, say so in one line at the top of the review, and write its file outside the repo you review. Either way, include your call on the whole work and a numbered To do list, each row marked as blocking, optional or needing my decision, and a row that is both marked as needing it; a review standard whose To do already says which row is which meets this with its own sections, and names in one line, above its To do, which section or column is which mark. You wrote none of what you review.
 Write a <CR | plan review | doc review> of: <what to review>
 Repo: <path>
-Spec: <path | none>
+Spec: <each path or link | none>
 My decisions, quoted: <each decision | none>
 Decisions taken without me: <each decision | none>
 Plan: <path | none>

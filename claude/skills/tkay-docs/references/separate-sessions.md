@@ -214,15 +214,17 @@ what is at hand:
 **The plan is asked about only when none was given:**
 
 ```
-⚠️ No plan or spec was given for this CR, so it can only judge the branch against itself: no goal, contract or incident is checked. Is there one to give, or should it review the branch only?
+⚠️ No plan or spec was given for this CR, so it can only judge the branch against itself: no goal, contract or incident is checked. Is there one to give - a plan, a ticket, a chat thread, anything that says what the branch is for - or should it review the branch only?
 ```
 
 - **A line is skipped when its answer is already known.** The tests line
   only when the request says which ("read only", "with tests"); the plan
   line when the request says there is none ("no plan", "branch only"),
-  names the plan or spec, or the session wrote the work from a plan and
-  hands it over itself. A prompt file handed to a fresh session is its
-  request, so neither the tests line nor the plan line is asked there.
+  names the plan or spec, is a CR of an MR or PR - asked for on its link
+  or on its branch - whose description states a goal, a contract or an
+  incident, or the session wrote the work from a plan and hands it over
+  itself. A prompt file handed to a fresh session is its request, so
+  neither the tests line nor the plan line is asked there.
 - **It is asked once per session**, so a review in a fresh agent is handed
   the answers.
 - **"Read only" runs nothing**: every claim that needs a run is a 🧪
