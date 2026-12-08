@@ -40,7 +40,7 @@
       "/Users/tkay/.cache/claude-handoff"
     ]
   },
-  "model": "opus",
+  "model": "sonnet",
   "hooks": {
     "PermissionRequest": [
       {
@@ -56,7 +56,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "jq -r 'def pct(title): if . == null then null else \"\\(title): \\(round)%\" end; def tokens: if (.total_input_tokens // 0) == 0 then null else \"\\(.total_input_tokens / 1000 | round)k/\\(.context_window_size / 1000 | round)k tokens (\\(.total_input_tokens * 100 / .context_window_size | round)%)\" end; [(.workspace.project_dir | split(\"/\") | last), .model.display_name, .effort.level, (.session_name // empty | gsub(\" \"; \"-\")), (.context_window | tokens), (.rate_limits.five_hour.used_percentage | pct(\"5h limit\")), (.rate_limits.seven_day.used_percentage | pct(\"7d limit\"))] | map(values) | join(\" · \")'"
+    "command": "i=$(cat); d=$(printf '%s' \"$i\" | jq -r '.workspace.project_dir // empty'); b=$(git -C \"${d:-.}\" branch --show-current 2>/dev/null); printf '%s' \"$i\" | jq -r --arg b \"$b\" 'def bar: ([[(. / 10 | round), 0] | max, 10] | min) as $n | (\"█\" * $n) + (\"░\" * (10 - $n)); def ctx: if (.total_input_tokens // 0) == 0 then null else \"ctx \\(.total_input_tokens / 1000 | round)k/\\(.context_window_size / 1000 | round)k \\(.total_input_tokens * 100 / .context_window_size | bar)\" end; def cache: .prompt_cache | if . == null or .caching_observed != true then null elif .warm == true and (.expires_at // 0) > now then \"cache warm until \\(.expires_at | strflocaltime(\"%H:%M\"))\" else \"cache cold\" end; [(.workspace.project_dir | split(\"/\") | last), ($b | select(. != \"\")), (.session_name // empty | gsub(\" \"; \"-\")), .model.display_name, (.context_window | ctx), cache, .effort.level] | map(values) | join(\" · \")'"
   },
   "enabledPlugins": {
     "pyright-lsp@claude-plugins-official": true,
@@ -117,5 +117,6 @@
   "tui": "default",
   "autoMemoryEnabled": false,
   "skipWorkflowUsageWarning": true,
+  "autoCompactEnabled": false,
   "idleCompaction": false
 }

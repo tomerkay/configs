@@ -53,7 +53,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'The context was just summarized: before any other tool call, load again whole every skill and reference file the summary lists as kept whole.'"
+            "command": "echo 'The context was just summarized: every skill the instructions name as one to load again now counts as not loaded. Load each again, whole, right before the first action it covers, and each of its reference files before the first step that needs it; nothing is reloaded up front.'"
           }
         ]
       }
@@ -73,7 +73,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'List in the summary, by name and path, every skill the instructions name as one to keep whole that this session invoked, and every reference file of those skills it read.'"
+            "command": "echo 'List in the summary, by name only, every skill the instructions name as one to load again that this session invoked or read a file of, and restate no rule of any of them: after the summary each counts as not loaded, and is loaded again before its next use.'"
           }
         ]
       }
