@@ -1,6 +1,6 @@
 ---
 name: tkay-plan
-description: The shape for a plan document - problem first, a design grounded in ready-made software or a known architecture, one section per commit, reference material below a divider - and what to stop for while implementing one. Use when asked for a plan, a shape plan, a design doc or an implementation write-up, to update, re-check or keep alive one, when implementing an agreed plan, and when asked for a goal on a plan file. A plan is brainstormed first - talked through, nothing built - becomes a shape plan in chat when one is asked for in those words, and a document only when a full plan is asked for in those words - picking either from the offer made once a stage is finished counts as asking. It asks before writing a plan in a session that reviewed one or loaded a standard for reviewing plans, and before a plan review in a session that wrote the plan or loaded a standard for writing plans.
+description: The shape for a plan document - problem first, a design grounded in ready-made software or a known architecture, one section per commit, reference material below a divider - and what to stop for while implementing one. Use when asked for a plan, a shape plan, a design doc or an implementation write-up, to update, re-check or keep alive one, when implementing an agreed plan, and when asked for a goal on a plan file. A plan is brainstormed first - talked through, nothing built - becomes a shape plan in chat when one is asked for in those words, and a document only when a full plan is asked for in those words - picking either from the offer made once a stage is finished counts as asking. When the talk turns to work that needs a design and no plan was asked for, ask first whether to brainstorm it, with a short summary of what a brainstorm brings, written from the list of its checks in this file. It asks before writing a plan in a session that reviewed one or loaded a standard for reviewing plans, and before a plan review in a session that wrote the plan or loaded a standard for writing plans.
 ---
 
 # Writing Plans
@@ -32,6 +32,17 @@ judges as shaping does in Basecamp's
 [Shape Up](https://basecamp.com/shapeup/1.1-chapter-02) - judging, cutting, naming the
 rabbit holes - never a list where every idea stands unchallenged.
 
+- **A brainstorm announces itself once.** The reply that starts one on a piece of
+  work opens with this line, and later replies on the same work never repeat it:
+
+  ```
+  🧠 **Brainstorm plan on: <the work>** - talking it through, nothing gets built until you ask for it.
+  ```
+- **A change of topic is asked, never decided.** When the talk moves to a topic that
+  is not clearly part of the plan in hand, ask me before brainstorming it whether it
+  is a new plan or part of the current one. A new plan starts its own brainstorm,
+  announced as above; part of the current one adds the topic's items to it. A remark
+  that plainly belongs to the work in hand is no change of topic.
 - **What the brainstorm produces**: a list in chat, one line per item, each with an outline
   number I can answer by - `1`, `1.a`, `1.a.i` - that never changes once given. Each
   item is a dash opening with its number in bold, `- **1.** <item>`, at every depth:
@@ -59,9 +70,10 @@ rabbit holes - never a list where every idea stands unchallenged.
   decisions in chat, never as a drafted section:
   1. The problem first, in plain words.
   2. Ready-made software: "Look for ready-made software first" of
-     `references/plan-shape.md` in full - search outward, and ask me about each
-     product that really does the job before any item rests on building our own.
-     My answer on each is an item of the brainstorm.
+     `references/plan-shape.md` in full - search outward, and ask me about the
+     products that do the job or come close before any item rests on building our
+     own. What was searched and what was found is an item of the brainstorm, even
+     when nothing was found, and my answer is an item too.
   3. The known architecture: "Start from a known architecture" of
      `references/plan-shape.md` in full - search outward, bring the candidates with
      links and your recommendation - before any item rests on a design. The chosen
@@ -76,6 +88,13 @@ rabbit holes - never a list where every idea stands unchallenged.
   7. What has failed here before, and which of those the brainstorm must answer.
   8. What is not a problem, what rests on an inference, and when planning turns into
      a rabbit hole.
+
+  **Every check runs before the brainstorm ends, each at the point in the talk where
+  it has something to work on, and as deep as the work needs**; which comes when is
+  your judgement, whether it runs is not. A check stops the brainstorm only when it
+  finds an issue that is mine to decide and that later items would rest on -
+  something broken, or a real choice - and the stop names it. Anything else it finds,
+  an enrichment or a gap with a safe default, is an item.
 
   What waits for the full plan is the writing: the document, the contract and its
   tests, the commits, the incidents table, the questions and answers, and TBD. The
@@ -94,8 +113,8 @@ rabbit holes - never a list where every idea stands unchallenged.
   order, and no other:
   1. **Problem and motivation** - one heading; two only when the motivation is not
      the problem.
-  2. **Ready-made software** - each product that does the job, with its link, and
-     what I decided on it, or what was searched when none does.
+  2. **Ready-made software** - each product that does the job or comes close, with
+     its link, and what I decided on it, or what was searched when none does.
   3. **The design it follows** - the software adopted or built on, or the known
      architecture picked, with its link, then one bullet per new responsibility:
      its owner, the state it keeps and any departure, as "Responsibilities" in
@@ -118,9 +137,9 @@ rabbit holes - never a list where every idea stands unchallenged.
   Tests, commits, the glossary, the incidents table and the reference material stay
   out: they are the full plan's work. **A shape plan is the design I sign off before
   the full plan is written**, and the full plan starts from it. Building from it, with
-  the commits cut as we go, each proposed before it is written, is the exception:
-  never offered, and started only on my yes to the question "Offering the next stage"
-  gives.
+  the commits cut as we go, each proposed before it is written, is the other way on:
+  it is proposed beside the full plan, as "Offering the next stage" gives, and starts
+  only when I pick it there or ask for it.
 - **The full plan** is the document `references/plan-shape.md` describes, written
   when I ask for it, and it starts from what the brainstorm settled, or from the
   shape plan when one was sent. A design doc asked for by name is one.
@@ -136,31 +155,49 @@ stage, and again only when the stage reopens and is finished again.
 |---|---|---|---|
 | **1** | a brainstorm | no item of it is open, or only questions an experiment answers are left | a shape plan or a full plan |
 | **2** | a shape plan | it is sent and nothing I raised in it is open | the full plan |
-| **3** | a full plan | its file is written | a plan review in a fresh agent, building it here, or a goal on it, live or nightly |
+| **3** | a full plan | its file is written | a plan review in a fresh agent, or a goal on it, live or nightly |
 | **4** | a full plan's review | it leaves nothing that holds the build | building it here, or a goal on it, live or nightly |
 
+- **Beside the offer of rows 1 to 3 comes a second proposal: build it now.** The
+  two are the two answers of one decision, so a yes to either settles both. Each
+  is a proposal of its own with its own case for and against, never an
+  alternative counted or listed under the other: a choice I would take must not
+  hide behind the one you would. Row 4's offer already holds building. The case
+  that taught it, a finished brainstorm:
+
+  ```
+  ❌ the shape plan proposed alone, with building now counted among its
+     lesser alternatives and never shown
+  ✅ the shape plan proposed, and beside it a second proposal to build
+     now, with its own case for and against
+  ```
 - **The full plan's offer is the one "When the work is finished, a fresh-agent
-  review is offered" in `references/separate-sessions.md` gives, with building and a
-  goal added to it.** Every clause that section gives the review offer holds as it
-  says - the model the agent runs on, what the review judges against, when the review
-  is not offered. Where it leaves the review out, the offer keeps building and a goal,
-  as row 4 does.
+  review is offered" in `references/separate-sessions.md` gives, with a goal added
+  to it and building beside it.** Every clause that section gives the review offer
+  holds as it says - the model the agent runs on, what the review judges against,
+  when the review is not offered. Where it leaves the review out, the offer is a
+  goal, with building still beside it.
 - **Each choice says in one line what it means**:
-  - building it here: the commit sections carried out one at a time in this
-    session, as "Executing a plan" says;
+  - building it now, from a brainstorm or a shape plan: the work built in this
+    session with each commit cut as we go and proposed before it is written.
+    There is no plan file to keep in step, so each decision made on the way is
+    named in the reply that makes it, and a hole in the design still stops for
+    me, as "Executing a plan" says;
+  - building it here, from a full plan: the commit sections carried out one at a
+    time in this session, as "Executing a plan" says;
   - a live goal: a run with me there, which asks me whenever it needs me;
   - a nightly goal: a run with nobody there, with everything that would stop it
     settled before it is written, and each choice it makes alone recorded in the
     plan.
 
   A goal picked from the offer is built as `references/plan-goal.md` says.
-- **Building from a shape plan, or straight from a brainstorm, is never offered.**
-  When I ask for it, ask this, keeping the clause for what I asked to build from,
-  once per plan, and start only on a yes:
-
-  ```
-  ⚠️ <A shape plan names its tests without writing them | A brainstorm writes no tests> and fixes no commits, so building from it cuts each commit as we go and nothing is checked against a written contract. Are you sure you want to build from it and not write a full plan first?
-  ```
+- **Building from a shape plan, or straight from a brainstorm, is proposed only
+  beside the next stage, never in its place**, and the case against it says what
+  it costs: tests named but not written, or none at all, no commits fixed, and
+  nothing checked against a written contract. Picked from the offer, it starts
+  with no further question. Asked for before the stage is finished, it starts
+  too, and the reply that starts it lists what is still open, so I see what the
+  build will decide alone.
 - **No offer while a goal runs**: the run moves itself on.
 
 ## Call it when planning turns into a rabbit hole

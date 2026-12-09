@@ -94,12 +94,17 @@ plan's call:
   **DS11**, and a departure nobody named the row of the rule it breaks.
 - **Every link to a known architecture or to ready-made software**:
   opened, and read for whether it says what the plan says it does.
-- **Every product that does the job**: the reviewer searches for ready-made
-  software too, as `plan-shape.md` asks the writer to. Each is a 🟠:
+- **Every product that does the job or comes close**: the reviewer searches
+  for ready-made software too, as `plan-shape.md` asks the writer to. Each is
+  a 🟠:
   - a plan that says nothing of what it searched;
   - a product that does the job, or its core, that the plan does not name;
   - one it names with no decision recorded on it - adopt it whole, build on
     top of it, borrow only its design, or build our own - and its reason.
+
+  A product that only comes close, and that the plan does not name or names
+  with no decision recorded, is a 🟡 in the same way, never a 🟠: "close
+  enough" is a judgement, and a 🟠 holds the plan.
 
 **What a shape plan leaves out by design** - numbers, incidents, commits
 and tests - is no finding; its headings are checked for what they do say.

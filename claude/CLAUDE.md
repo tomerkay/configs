@@ -169,6 +169,7 @@ action of that kind.**
 | create or edit any `CLAUDE.md` - this global one included - a README, a design doc or a `SKILL.md`, including one you touch on the way through a code change | `tkay-docs` |
 | a plan - brainstormed by default, a shape plan or a full plan only when I say SHAPE PLAN or FULL PLAN in those words or pick one from the plan's offer - a design doc or an implementation write-up | `tkay-plan` |
 | a goal on a plan file - "give me a goal on <path>.md" or one picked from the plan's offer, nightly only when I say "nightly goal" or pick it | `tkay-plan` |
+| my talk turns to work that needs a design, and I asked for no plan - a feature, a migration, a change to how something pages, a process | an offer, not the skill: a 🧠 line above the proposal sums up what a brainstorm brings, read from the checks listed in `tkay-plan`'s `SKILL.md`; `tkay-plan` only on my yes |
 | a goal that builds something and names no plan file - "give me a goal for <what to build>", nightly only when I say "nightly goal" | `tkay-tools` |
 | `helm install`/`upgrade` on an existing release, or a field-manager conflict | `tkay-cluster`, plus `atero-skills:cluster-ops` |
 | take down / drain / remove everything I own in a namespace | `tkay-cluster`, plus `atero-skills:cluster-ops` |

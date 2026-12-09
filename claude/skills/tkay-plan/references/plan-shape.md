@@ -16,8 +16,8 @@ Structure:
    code would mix up go here first: two layers with similar names, a count that has
    two sources, a word the codebase uses loosely.
 4. One section per problem, with the evidence for it
-5. **Ready-made software** - each product that does the job, and what I decided
-   on it, or what was searched when none does - see below
+5. **Ready-made software** - each product that does the job or comes close, and
+   what I decided on it, or what was searched when none does - see below
 6. **The contract: the API, the constraints and invariants, the black-box tests** -
    the most important section of the plan, see below
 7. The fix, opening with the software it adopts or builds on, or the known
@@ -57,7 +57,8 @@ is not planned at all.
 
 ## Look for ready-made software first
 
-**Before any design is drawn, look for a product that already does the job.**
+**Before any design is drawn, look for a product that already does the job: we do
+not reinvent the wheel.**
 Ready-made software is something we could run as it is: an open source project, a
 library, a managed service, or a feature of a system the stack already runs. A known
 architecture, in "Start from a known architecture" below, is a design we would build
@@ -75,12 +76,15 @@ leads straight to building what could have been installed.
 - **When nothing does the job, say so** and say what you searched, so I can point
   you at one you missed.
 
-**A product that really does the job stops the plan until I answer.** It really does
-when it covers the problem the plan names, or its core, and could run in our stack;
-one that only touches it is listed and stops nothing. For each one that does, ask me
-whether we should consider working with it instead of building our own, before any
-design rests on building: adopt it whole, build on top of it, borrow only its
-design, or build our own.
+**A product that does the job, or comes close enough, stops the plan until I answer**,
+once for all of them. It does when it covers the problem the plan names, or its
+core, and could run in our stack; it comes close enough when it covers most of that
+and lacks only what we could add or work around. One that only touches the problem
+is listed and stops nothing. The stop shows what each product does and does not, with
+its link, and asks me, before any design rests on building: look into it first
+(read its docs and report what it does that we would need), adopt it whole, build on
+top of it, learn from it by borrowing its design, or build our own. Choosing to look
+into it leaves the plan stopped until I choose among the rest.
 
 **My answer goes into the plan's "Ready-made software" section**: each product that
 stopped the plan, what I chose and why. Building our own is a choice like the others,
