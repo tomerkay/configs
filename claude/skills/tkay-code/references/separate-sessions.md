@@ -92,29 +92,18 @@ never puts the review rules into this session.
   names its model in place of `<model>`, and my answer can name another;
   a session that cannot pick the model leaves "on <model>" out. The
   answers to the questions before a CR fill its tests, plan and spec
-  lines. The agent writes the whole review and its file, and the session
-  shows me, in this order:
-  1. The line at the top of a review written with no review standard,
-     verbatim.
-  2. The review's call on the whole work, its summary table and its 🏓
-     line when it has one, each verbatim.
-  3. Everything the review says holds the merge, or for a plan the
-     build - each finding, each piece of work not built yet, each
-     untested claim, each commit or change it drops or carves out - and
-     every decision it asks of me. Each opens with its own heading or
-     row from the review, verbatim, and at most a few more of its lines
-     follow, quoted unchanged.
-  4. The full path of the review's file, on a line of its own.
+  lines. The agent writes the whole review and its file, and returns only
+  the parts that hold what I decide on, as the template lists them, with
+  the file's full path last. The session shows me exactly that, in the
+  order returned, and its own notes after, marked as its own.
 
-  **What it shows is set by those kinds, never by the session's
+  **What it shows is set by the agent's return, never by the session's
   judgement of what matters**: otherwise the session that wrote the
   work would choose what I read first of its own review, and could
-  soften it. So nothing that holds the merge or the build is left
-  out. What it quotes is unchanged, what it leaves out it leaves out
-  whole, never reworded, and it never edits the file. Any part of the
-  review is printed verbatim from the file when I ask; a review with no
-  call or summary table is shown whole. The session's own notes come
-  after, marked as its own.
+  soften it. The session quotes the return unchanged, never rewords it,
+  and never edits the file. It opens the file only to print a part I ask
+  for, verbatim, or to act on a row the return left out; its context
+  holds the return, not the whole review.
 
   A question the agent hands back in place of its review is put to me
   as any question of the session's own is, and my answer goes back to the

@@ -742,6 +742,17 @@ every copy.
   interface: the consumer keeps a named constant that names its owner. The
   test is what a change of the value costs - when the change is a migration
   anyway, the second copy does not drift.
+- **Prefer one owner for the writes of a thing.** A setting, a list or a
+  piece of state can be shown wherever it helps and changed in one place,
+  the single-writer idea applied to who may change it. Every other place
+  shows the value and says where to change it, and a write that arrives
+  there is refused with that pointer instead of accepted through a second
+  path with checks of its own. This is a recommendation, not a rule: a
+  value that belongs to one item alone is fine edited where that item
+  lives.
+  - **In a UI** the same holds: the page that shows a limit links to the
+    page that changes it, with the row already chosen, instead of growing a
+    second dialog that offers the fix in place.
 - **This rule is the commonest case of "SOLID vs fragile".** A second copy
   is a line that a change to the first leaves standing and false, the silent
   form of fragility. That section's test decides the cases this one does not

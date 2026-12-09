@@ -16,7 +16,7 @@ frame `frame_checks.py` holds, and on top:
   line shallower than it, or at its indent and not a list item - so a review's change entry
   or the next ❓ line after it is never taken for part of it;
 - a count of Equivalent proposals stands only beside a Better proposal;
-- a Better proposal's call outranks its proposal's, and an Equivalent's matches it, both
+- a Better proposal's call is its proposal's or higher, and an Equivalent's matches it, both
   compared on the bare call, so a reason or a badge beside either changes nothing.
 
 A CR's blocks are left to the review skill's own hook, so no block is checked twice.
@@ -130,9 +130,9 @@ def alternative_calls(lines):
             alternative = rank(other) if frame.CALL_LINE_RE.match(other) else None
             if alternative is None:
                 continue
-            if field.group(1) == "Better" and alternative <= proposal:
-                found.append(f"{other.strip()[:60]}... is a Better proposal whose call does not "
-                             "outrank the proposal's; a worse call is counted as Lesser")
+            if field.group(1) == "Better" and alternative < proposal:
+                found.append(f"{other.strip()[:60]}... is a Better proposal whose call is below "
+                             "the proposal's; a worse call is counted as Lesser")
             if field.group(1) == "Equivalent" and alternative != proposal:
                 found.append(f"{other.strip()[:60]}... is an Equivalent proposal with a call "
                              "other than the proposal's")
@@ -301,7 +301,7 @@ def selftest():
                 "    - **Profile:** **Evidence:** 50-50 · **Size:** large · **Difficulty:** hard\n"
          "    - **Gains:**\n      - atomic by construction, the way the autoscaler works\n"
          "    - **Losses:**\n      - a rewrite of the step for a gap it cannot hit\n", True),
-        ("a Better proposal with the same call", full + alternative("Better", "✅ Do it"), True),
+        ("a Better proposal with the same call", full + alternative("Better", "✅ Do it"), False),
         # The case that taught both: a guard proposed with a Why Not its author had not
         # checked, and the work that would settle it written as a "Better proposal".
         ("a Why Not point that says it was not checked",

@@ -100,19 +100,16 @@ review. The file is `cr-<n>.md`, the next free number in that directory,
 so no CR overwrites another: the review after a round of fixes is a new
 CR and a new file, and so is a CR Digest, a CR Brief or a CR Summary. A CR over
 several repos is one file too. The file ends with the ending
-`references/code-review.md` gives, whose last line names it by its full
-path:
-
-```
-**CR file:** <full path>
-```
+`references/code-review.md` gives. **A file never holds its own path**: a
+path written into it goes stale the moment the file is moved or copied.
+The reply names it, as the list below says.
 
 **Chat shows only what I decide on, quoted from the file unchanged**,
 whatever view was asked for and whoever wrote the review:
 
 - **1.** The ⚠️ line a review written here anyway opens with, as
   `references/separate-sessions.md` gives it.
-- **2.** The `# Summary` section but its file line: its table, its call
+- **2.** The `# Summary` section: its table, its call
   and its 🏓 line when it has one, or in a CR over several repos every
   part's, and the overall call.
 - **3.** What holds the merge - or, in a plan review, the build - in To
@@ -122,18 +119,20 @@ whatever view was asked for and whoever wrote the review:
   it.
 - **4.** In a repeat CR after a round of fixes, its `# Was it fixed`
   table, which answers whether each earlier row was done.
-- **5.** The file line.
+- **5.** The review file's full path, on a line of its own, in every
+  reply that shows the review or any view of it - a reply that shows
+  nothing else of it included.
 
-Nothing in them is reworded or cut, and any other part of the review is
-printed from the file, unchanged, when I ask for it. Under each row of
-item 3 may follow at most a few lines of the finding it points to,
-quoted unchanged, and the session's own notes come after the file line,
+Nothing in the first four is reworded or cut, and any other part of the
+review is printed from the file, unchanged, when I ask for it. Under each
+row of item 3 may follow at most a few lines of the finding it points to,
+quoted unchanged, and the session's own notes come after the path,
 marked as its own - as `references/separate-sessions.md` lets a relayed
 review show.
 
-A plan review is a file the same way, named `plan-review-<n>.md`, and its
-line reads `**Plan review file:**`; a doc review is `doc-review-<n>.md`, and
-its line `**Doc review file:**`.
+A plan review is a file the same way, named `plan-review-<n>.md`, and a
+doc review is `doc-review-<n>.md`. Neither holds its own path, and the
+reply names each as item 5 says.
 
 ## The repo's conventions win
 

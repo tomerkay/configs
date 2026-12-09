@@ -413,22 +413,31 @@ it is.
 
 - **Three fields, in this order, each opening with its count** - a count
   of one takes the singular, and a field with none is left out:
-  1. **`<N>` Better proposals:** - a better call than the proposal, each
-     written out. Only a proposal that is mine, a change I asked for, can
+  1. **`<N>` Better proposals:** - a better way than the proposal, its
+     call the proposal's or higher, each written out. Only a proposal that is mine, a change I asked for, can
      have one.
   2. **`<N>` Equivalent proposals:** - the same call as the proposal, each
      written out; a ✅ Do it beside a 💪✅ Strongly do it proposal is
      Lesser.
      Beside a Better proposal it is the count alone:
      **`<N>` Equivalent proposals are possible**.
-  3. **`<N>` Lesser proposals** - a worse call; the count alone, until I
-     ask to see them.
+  3. **`<N>` Lesser proposals** - a worse way, its call the proposal's or
+     lower; the count alone, until I ask to see them.
+- **The proposal is the one I asked for.** When my message asks for a
+  specific change, that change is the proposal, whatever its call and the
+  alternatives' calls. When the question is open and you choose what to
+  propose, the proposal is the way you prefer most, even when every way
+  carries the same call; the others are then Equivalent or Lesser, never
+  Better, since a better way would have been the proposal.
 - **Each one written out opens with its number, even alone**, so "Better
   2" names one, and is judged against the proposal, never on its own: its
   own Call, Effect and Profile, then **Gains** and **Losses** - what it has over
   the proposal and what it gives up against it - each held to the rules of
-  Why Yes and Why Not. An Equivalent has both; one with no Losses is
-  Better, one with no Gains is Lesser.
+  Why Yes and Why Not. Which field an alternative lands in is your
+  judgement of it against the proposal; no count of its Gains or Losses
+  decides it, and a Better may carry the same call as the proposal. The
+  call alone is held to a rule: a Better's call is the proposal's or
+  higher, an Equivalent's matches it, a Lesser's is the proposal's or lower.
 - **A proposal with no alternatives ends at its Why Not**, and a fix to
   the draft goes into the draft, never into an alternative.
 - **An addition is not an alternative.** An alternative is another way to

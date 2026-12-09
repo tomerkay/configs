@@ -1206,9 +1206,9 @@ line: "Nothing to do."
 
 **The CR closes on its verdict, stated once, under `# Summary`**: the
 section calls, then the branch call, then the 🏓 line when To do holds a
-row, then the line naming its file that `SKILL.md` gives, so the path is
-the last line of every view and the verdict sits just above it. Every
-view of a CR ends with it, a CR Brief included.
+row, so the verdict is the last thing in the file. Every view of a CR
+ends with it, a CR Brief included. The file never names its own path;
+the reply does, as `SKILL.md` says.
 
 ```
 # Summary
@@ -1219,16 +1219,25 @@ view of a CR ends with it, a CR Brief included.
 
 **Branch call:** <the branch's call (what holds the merge, by level and kind) (its badge)>
 
-🏓 For the repeat review, hand me the coder's ping-pong on this review: for each To do row, what was done, where, how it was checked, or why it was left.
-
-<the line naming the CR's file, as SKILL.md gives it>
+🏓 <the ask, by the branch call>: for the repeat review, hand me the coder's ping-pong on this review: for each To do row, what was done, where, how it was checked, or why it was left.
 ```
 
-- **The 🏓 line asks for the coder's answer**, and is word for word as
-  above, so a coder with no standard can answer it. A CR whose To do
-  holds no row leaves it out, whichever view the file is; the Summary
-  view keeps it when the full CR's To do held one. A CR over several
-  repos prints it once, after the Overall call.
+- **The 🏓 line asks for the coder's answer**, and how hard it asks follows
+  the branch call, so the coder sees whether the answer is owed. Its
+  opening, then the rest word for word as above, so a coder with no
+  standard can answer it:
+  - **Any call but ✅ Merge it**: "I expect a ping-pong" - the branch
+    holds on its rows, so the answer is owed.
+  - **✅ Merge it**: "Optional, I am not expecting one - you can hand me
+    a ping-pong if you want to" - the branch merges as it is, so the answer
+    is optional and nothing waits on it. The opening says outright that
+    the ask is not the default, so a coder never reads the rest of the
+    line as owed.
+
+  A CR whose To do holds no row leaves the line out, whichever view the
+  file is; the Summary view keeps it when the full CR's To do held one. A
+  CR over several repos prints it once, after the Overall call, with the
+  opening of the Overall call.
 
 - **The section calls show where the branch call came from**: one row for
   each section whose rows or entries carry a call of "The calls and

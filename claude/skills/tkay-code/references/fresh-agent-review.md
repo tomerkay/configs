@@ -13,6 +13,11 @@ not rule out. It is set when the agent is started, never written into its
 prompt. A different model reviews without the blind spots the writer's own
 model shares with it.
 
+**When my setup rules out every other model**, the agent runs on the
+session's own, still fresh and with none of its history, and the session
+says so in one line above the review it shows me: the blind spots the
+writer's model shares are then not covered, and I should know.
+
 **A doc review with an earlier review runs at low effort**, and every other
 review at the default one, when the session can set a subagent's effort; it
 is set as the model is, never written into the prompt. A first doc review
@@ -62,7 +67,7 @@ Test record: <path | none>
 Run the tests: <yes | read only>
 Earlier review: <path | none>
 Ping-pong: <path | none>
-Write the review and its file, and return the review.
+Write the whole review and its file, and return only these parts of it, quoted from the file unchanged and in this order: the line at the top of a review written with no review standard; your call on the whole work, with the summary that carries it; everything the review says holds the merge, or for a plan the build - each finding, each piece of work not built yet, each untested claim, each commit or change it drops or carves out - and every decision it asks of me, each opening with its own heading or row, followed by at most a few more of its lines. Leave out nothing that holds the merge or the build, reword nothing, and never edit the file. A review with no call or summary is returned whole. End the return with the file's full path on a line of its own.
 If you cannot go on without an answer, return the question in place of the review.
 ```
 
