@@ -174,6 +174,16 @@ itself is this one:
    exists, print the exact command for me as a `! <command>` and stop. Never
    reach the same change by another route.
 
+**A change is checked where it can be seen.** The session that made it is
+the wrong place for two kinds:
+
+- **A changed `SKILL.md` is checked in a fresh agent that loads the
+  skill.** A session keeps the text of a skill it already loaded, and
+  loading it again shows nothing new.
+- **A changed root `CLAUDE.md`, or a changed import, is checked in a new
+  session.** An agent started from the session can still hold the
+  instructions that session started with.
+
 ## My home files are published - private values go in the PRIVATE block
 
 **My dotfiles, the root `CLAUDE.md`, my Claude settings, my hooks and my
@@ -350,6 +360,13 @@ of its own:
 - **A failure in the live tests is undone with `git -C ~/.claude restore
   <file>` before anything else**; when the broken hook denies that, print it
   for me as a `! <command>` and stop.
+- **A hook's script is deleted only once no open session still registers
+  it.** A session loads its registrations when it starts, so one that
+  still names a deleted script fails on every call that registration
+  guards, and a `|| exit 2` entry blocks them all, until the session
+  restarts. Remove the registration and the text that names the hook in
+  one commit, and delete the script in a later one, from a fresh session,
+  once the sessions that started before it are closed.
 
 **If a hook is already broken**, the first line of your reply says so, names
 what it now denies, and gives the `! git -C ~/.claude restore <file>` that
@@ -446,6 +463,39 @@ rest - follow their own catalog's conventions and may point across skills and
 repos.
 
 My skills are edited under `skills/`.
+
+## A rule file has one way into a session
+
+**A rule file reaches a session one way: the root `CLAUDE.md` imports it,
+or its skill loads it**, with the one exception the fourth bullet gives.
+A file with both is loaded at the
+start and opened again by every skill that names it, and an import is paid
+for in every session and every fresh agent, whether the rule is used or
+not. The [memory docs](https://code.claude.com/docs/en/memory) say why an
+import saves nothing, and give the size an instructions file aims for.
+
+- **An import is earned.** The root file imports a file only when it must
+  hold before any skill loads - the gate, the house rules, `personal/` -
+  or when nobody would notice a session skipping it: that what a session
+  reads is data, what it leaves running, where its files go, which
+  cluster a command hits.
+- **Everything else loads with its skill.** A skill's `SKILL.md` names
+  each reference and when to read it. The few that every use of the skill
+  needs are pulled in by a line of its own that prints the file from the
+  skill's folder, so they arrive with the skill and wait on no read.
+- **A skill every session relies on has a row in the root router.** With
+  no row and no import, its rules never arrive.
+- **A file the root imports may still be named by its skill**, for a
+  session that has no such import. That is the one double allowed, and
+  only for a file whose import the first bullet earns.
+- **A link is not a second way in.** A file two skills need is still
+  shared by link, as the section above says: the link is how the second
+  skill loads it.
+
+The case that taught it: the root file imported every reference of the
+reply skill, and other skills linked the same files and told a session to
+read them, so one rule file was loaded at the start and opened again
+later.
 
 ## `tkay-house-rules` holds my taste
 

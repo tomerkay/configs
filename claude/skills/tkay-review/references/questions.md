@@ -134,7 +134,8 @@ instead of a ❌ call is a Better proposal, inside the nest.
 
 **A proposal I ask for in that word is a ❓ block and nothing more**: one
 `❓ Q<n>` line per independent part, each with its Full Assessment nested
-under it, and above the block only what the nests cannot carry. Never a
+under it, and above the block only what the nests cannot carry and the
+answers to a reading list the reply opened with. Never a
 diff, a commit split, a test list or another team's steps: those come when
 I ask for the full plan. The case that taught it, "give me final proposal"
 on a three-part change: three assessments above five diffs, two named

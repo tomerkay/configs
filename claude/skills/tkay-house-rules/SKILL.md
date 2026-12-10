@@ -37,7 +37,6 @@ exactly what it stops, and `--selftest` runs its cases.
   asks before a new worktree.
 - **`scratch_paths.py` records** the `/tmp` paths my own messages name,
   which `guards.py` lets a write land in.
-- **`config_guard.py` asks** before any change to this skill's config.
 - **Two `echo` lines in `hooks.json` carry `compaction.md` across a
   context summary**: the one on `PreCompact` asks the summary to name
   those skills and restate none of their rules, and the one on
@@ -45,8 +44,8 @@ exactly what it stops, and `--selftest` runs its cases.
   is loaded again before its next use.
 
 **The config is `~/.config/tkay-house-rules.json`**: `hooks` switches
-`words.py`, `guards.py` or `scratch_paths.py` off by its name (the config
-guard has no switch), `repos_on_default_branch` lists the repos committed
+`words.py`, `guards.py` or `scratch_paths.py` off by its name,
+`repos_on_default_branch` lists the repos committed
 on their default branch by design, `alert_channels` the chat channels
 whose alert threads take an investigation's summary unasked, and
 `workplace_extension` a file of rows a workplace adds. With no file every
@@ -68,3 +67,4 @@ rule above names it:
 | `references/commits.md` | how a branch is named, and when a commit goes in unsigned |
 | `references/scratch-files.md` | where the files a session writes go, and how they are named |
 | `references/scratch-in-a-repo.md` | a file of the session's own that a tool reads from a repo |
+| `references/deliverables.md` | how a reply names a file or a link it made for me to open |

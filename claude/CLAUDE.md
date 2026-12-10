@@ -100,10 +100,10 @@ not a plan I approved, not my yes to the previous one:
   writes one from inside goes unseen.
 - A change to `~/.config/tkay-tools.json`, `~/.config/tkay-house-rules.json`
   or `~/.config/tkay-gate.json` by the same routes, which `changes_file` in
-  the `tkay-tools` command parser names. Each skill's `config_guard.py` asks
-  on its own file. Each file names the code its skill's hooks run outside
-  the sandbox on every call, and the last two also what those hooks let
-  through unasked.
+  the `tkay-tools` command parser names. No hook asks on these, so the
+  rule is yours to keep. Each file names the code its skill's hooks run
+  outside the sandbox on every call, and the last two also what those
+  hooks let through unasked.
 
 **Each one runs only when both hold, every single time:**
 
@@ -157,6 +157,7 @@ action of that kind.**
 | When I ask for, or you are about to do | Invoke |
 |---|---|
 | the first reply of every session, whatever it is about - its hooks check every reply from then on | `tkay-replies` |
+| the first tool call of every session, whatever it is for | `tkay-tools` |
 | a code review / CR / "review my branch, my PR, my commits", a CR I ask for on an MR or PR link, or a CR Digest, a CR Brief or a CR Summary - and only when I ask for one in those words | `tkay-review` |
 | a plan review of a plan, in any shape - also a design review, a DR or a plan CR - only when I ask for one in those words | `tkay-review` |
 | a doc review of a change to docs alone, markdown or plain text - only when I ask for one in those words | `tkay-review` |
@@ -245,26 +246,13 @@ gate is closed" is the exact reply.
 The shapes of a reply in chat - how an answer is held to the truth, the
 assessment a proposal carries, proposals and questions as numbered ❓
 lines, the reading list, the issue tree, numbered lists, bracketed copy
-blocks, before-and-after snippets, the TL;DR that closes a reply, the line
-that closes it while your work still runs and the warning before
-token-heavy work - are the
+blocks, the files and links it made for me, before-and-after snippets, the
+TL;DR that closes a reply, the line that closes it while your work still
+runs and the warning before token-heavy work - are the
 `tkay-replies` skill's, which owns them, and so is the human-readable prose
-every text a person reads is held to, in chat or anywhere else:
-
-@~/.claude/skills/tkay-replies/references/answers.md
-@~/.claude/skills/tkay-replies/references/human-readable.md
-@~/.claude/skills/tkay-replies/references/assessment.md
-@~/.claude/skills/tkay-replies/references/questions.md
-@~/.claude/skills/tkay-replies/references/reading-list.md
-@~/.claude/skills/tkay-replies/references/issue-tree.md
-@~/.claude/skills/tkay-replies/references/bycatch.md
-@~/.claude/skills/tkay-replies/references/severity.md
-@~/.claude/skills/tkay-replies/references/numbered-lists.md
-@~/.claude/skills/tkay-replies/references/copy-blocks.md
-@~/.claude/skills/tkay-replies/references/before-and-after.md
-@~/.claude/skills/tkay-replies/references/tldr.md
-@~/.claude/skills/tkay-replies/references/token-warnings.md
-@~/.claude/skills/tkay-replies/references/still-working.md
+every text a person reads is held to, in chat or anywhere else. The skill
+router loads it before the first reply, and it brings its own files: none
+of them is imported here.
 
 What the gate adds to them:
 
@@ -279,9 +267,9 @@ What the gate adds to them:
 # Nothing copied, nothing stale, nothing personal
 
 All three rules are the `tkay-code` skill's, which owns them, and bind
-every line written in every session:
-
-@~/.claude/skills/tkay-code/references/copied-stale-and-personal.md
+every line written in every session. Each skill that writes - code, docs,
+a plan, a review - loads them through its own
+`copied-stale-and-personal.md`, so they are not imported here.
 
 # Know what only I can run, before you start
 
@@ -296,17 +284,12 @@ every line written in every session:
 Reads that run without asking, long runs, what a session leaves running,
 background watchers, JSON into jq, a path preferred to a `cd`, waiting
 under a `/goal` and git the sandbox blocks are the `tkay-tools` skill's,
-which owns them:
+which owns them. The skill router loads it before the first tool call,
+and its table loads each file when its situation comes up. Two are
+imported here, because nobody would notice a session skipping them:
 
 @~/.claude/skills/tkay-tools/references/reads.md
-@~/.claude/skills/tkay-tools/references/long-runs.md
 @~/.claude/skills/tkay-tools/references/left-running.md
-@~/.claude/skills/tkay-tools/references/watchers.md
-@~/.claude/skills/tkay-tools/references/jq.md
-@~/.claude/skills/tkay-tools/references/working-directory.md
-@~/.claude/skills/tkay-tools/references/goals.md
-@~/.claude/skills/tkay-tools/references/unwatched-goal.md
-@~/.claude/skills/tkay-tools/references/git-in-sandbox.md
 
 What the gate adds: **a goal that needs the gate opened** gets a suggested
 line with `LFG!` in it.
@@ -377,7 +360,6 @@ is owned by someone different:
      oc, stern, helm or helmfile command that misses its context or
      namespace, in every state; a tool it does not know passes unchecked.
 
-   Each skill's `config_guard.py` asks before a change to its own config.
    None says anything for a read, and each can add a deny or an ask; none
    changes a call's input. Where several answer, the stricter answer
    stands, and two asks raise one prompt.
@@ -432,8 +414,9 @@ investigation is ungated end to end".
 ## Posting
 
 Post the TL;DR into the thread I linked, as "Alert investigation is ungated
-end to end" allows, then give me the permalink to the post - the link only,
-never the text again.
+end to end" allows, then name the permalink to the post as the
+`tkay-replies` skill's `deliverables.md` says - the link only, never the
+text again.
 
 @~/.claude/skills/tkay-house-rules/SKILL.md
 

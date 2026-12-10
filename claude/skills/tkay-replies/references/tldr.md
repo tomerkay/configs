@@ -11,9 +11,10 @@ past about ten lines, assume it does. One that is already its own
 summary gets none: a fact, a yes or a no, a single short paragraph.
 
 It goes after everything it sums up and above whatever I am to open, run
-or answer - the path of a file I asked for, the steps `copy-blocks.md`
-puts last, then the ❓ block - so it is the last thing I read before I
-act, but for the line `still-working.md` gives.
+or answer - the lines `deliverables.md` gives for a file or a link I am
+to open, the steps `copy-blocks.md` puts last, then the ❓ block - so it is
+the last thing I read before I act, but for a line another rule fixes
+below it.
 
 - **It says the outcome, not the route**: the answer, the call, what changed
   or is proposed - never which files were read or which commands ran.

@@ -16,7 +16,8 @@ the coder's claim, never the review's verdict, as a commit message is.
   numbering** - a To do row's number, a thread, a bot's finding - or on
   the item's first words when it has no number, so the next review lines
   each row up with what it asked.
-- **The reply that reports the fixes ends by naming the file's path.**
+- **The reply that reports the fixes names the file as `deliverables.md`
+  says.**
 
 ```
 # Ping-pong on <the review's file or link>

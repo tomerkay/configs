@@ -166,14 +166,14 @@ taught it, a goal that sent itself to a new session:
 - **Drawbacks:** two or three one-line bullets on where it may stall, what
   it will not catch and what it decides without me.
 
-**The reply says in one line what the goal builds and ends with the goal
-file's full path.** The `/goal` line names the plan or the request and
-the goal file for the run to read first, and states the stop condition in
-full - each of the three states a suite may end in, the waiting one for
-any recorded reason, and the last CR's two ends, its call or its review
-waiting on me - as things the conversation will show: the goal's
-checker reads only the conversation - it never opens a file - so a stop
-it cannot see there is one it cannot judge. The line stays under the
+**The reply says in one line what the goal builds and names the goal
+file as `deliverables.md` says.** The `/goal` line names the plan or the
+request and the goal file for the run to read first, and states the stop
+condition in full - each of the three states a suite may end in, the
+waiting one for any recorded reason, and the last CR's two ends, its call
+or its review waiting on me - as things the conversation will show: the
+goal's checker reads only the conversation - it never opens a file - so
+a stop it cannot see there is one it cannot judge. The line stays under the
 harness's cap on a `/goal` condition.
 
 ## What the run does
@@ -450,7 +450,7 @@ harness's cap on a `/goal` condition.
   that shows it ran on the branch, and for a suite failing as its
   baseline does, each such test with the branch's failure line beside the
   baseline's; the last CR's call, or that it could not run and why; the
-  cycle count - then the report's
-  full path.**
+  cycle count - then the report, named
+  as `deliverables.md` says.**
   It is written only once the stop holds, and the checker judges the
   `/goal` line against it.

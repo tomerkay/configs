@@ -257,11 +257,10 @@ Each one's docstring says exactly what it does, and `--selftest` runs its cases.
   gate, one file per session.
 - **`repo_watch.py` reports** a change to the working repo that a Bash command
   made while the gate was closed.
-- **`config_guard.py` asks** before any change to this skill's config.
 
 **The config is `~/.config/tkay-gate.json`**: `hooks` switches `gate.py`,
-`lfg_state.py` or `repo_watch.py` off by its name (the config guard has no
-switch), `repo_roots` lists the folders whose repos the gate guards,
+`lfg_state.py` or `repo_watch.py` off by its name, `repo_roots` lists the
+folders whose repos the gate guards,
 `scratch_roots` the folders that count as scratch beside the harness's own,
 and `workplace_extension` a file of rows a workplace adds to the command
 parser. With no file the gate guards every git repo, counts only the harness's

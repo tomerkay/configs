@@ -5,8 +5,7 @@ one of its tables breaks its shape.
 It owns the assessment blocks a CR call opens - a commit's, a bycatch's, a plan's
 call - and checks them for the frame `frame_checks.py` holds: a known call in its
 emoji-and-word shape, no Evidence on the call, no retired field or badge, no emoji
-before Why Yes or Why Not. Every other block is left to the reply skill's assessment hook,
-so no block is checked twice.
+before Why Yes or Why Not. Every other block is left unchecked by any hook.
 
 It also checks every table of a CR - Goals, Contract, Readiness, Incidents, Design,
 Implementation, In short, Bycatch, the two of To do, Was it fixed, Summary, and the Seams and

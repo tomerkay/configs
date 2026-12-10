@@ -20,8 +20,8 @@ either directory if it is missing.
 **A tmp file I ask for without a path goes in that handoff directory too** -
 "write it to tmp", "a temp file", in whatever words - never `/tmp` and never
 the scratchpad. A path I spell out, `/private/tmp/claude/...` or any other, is
-followed exactly as given. For the handoff case, give me its full path, with
-this line right under it:
+followed exactly as given. For the handoff case, name it as `deliverables.md`
+says, with this line right under it:
 
 > ⚠️ In the session's handoff directory: survives a restart, and I offer to
 > delete it when you ask whether we are done.

@@ -1207,8 +1207,8 @@ line: "Nothing to do."
 **The CR closes on its verdict, stated once, under `# Summary`**: the
 section calls, then the branch call, then the 🏓 line when To do holds a
 row, so the verdict is the last thing in the file. Every view of a CR
-ends with it, a CR Brief included. The file never names its own path;
-the reply does, as `SKILL.md` says.
+ends with it, a CR Brief included. The file never holds its own path,
+as `deliverables.md` says.
 
 ```
 # Summary

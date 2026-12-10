@@ -10,6 +10,9 @@ before the first line of one. Write it to a directory that survives the session
 unless I name somewhere else - never `/tmp` or a session scratchpad, which can
 vanish while the plan is still in use.
 
+**A plan file, or a link to one, is a deliverable**: read
+`references/deliverables.md` before the reply that ends with one.
+
 **Every plan, in every mode, is human readable**: read
 `references/human-readable.md` before the first item of a brainstorm, a shape
 plan or a full plan.

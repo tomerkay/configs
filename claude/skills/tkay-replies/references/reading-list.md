@@ -31,7 +31,9 @@ The reply then reads, top to bottom:
   line that ends it, with a blank line above, or markdown turns the
   last line of the list into a heading.
 - **2.** The issue tree, when one is due - `issue-tree.md` says when.
-- **3.** The rest of the reply, with the ❓ block last.
+- **3.** The rest of the reply: the work, then each `R<n>` answered under
+  its own part, then whatever else closes the reply, with the ❓ block
+  last but for a line another rule fixes below it.
 
 - **A bulleted list, numbered `R1`, `R2`, `R3` afresh in each reply** - R
   for reading - with `a`, `b`, `c` bulleted under a line for separate parts
@@ -43,9 +45,15 @@ The reply then reads, top to bottom:
   (`**R1.** **2.e**: ...`). One that names nothing gets a line of its own, and a
   principle that settles other items lists them as its sub-lines.
 - **A reading, not a reply.** Each line says what you took me to mean - a
-  decision, a correction, a question I asked. What you say about it comes
-  after the `---`, headed by the same `R<n>`; a line that needs nothing
-  more gets no part of its own.
+  decision, a correction, a question I asked; your answer to it is the
+  next bullet's.
+- **Every `R<n>` is answered under its own part.** Each line gets a part,
+  in order, even when it is one short line: done, answered, not done or
+  asking, and why in a few words. A part opens with its bold number,
+  `**R1.**`, and an item with sub-lines gets one part that names each. An
+  item left undone points up to its ⚠️ line instead of saying it again,
+  one still asking points to its ❓ `Q<n>`, and one whose work is still
+  running says so and points to the ⏳ line.
 - **In your own words, never mine copied back**, so we see we are really on
   the same page. A line that pastes my phrasing proves only that you can
   copy it; a reading in your words shows what you understood, and a

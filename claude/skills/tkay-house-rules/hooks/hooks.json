@@ -18,15 +18,6 @@
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/guards.py\" || exit 2"
           }
         ]
-      },
-      {
-        "matcher": "^(Bash|Edit|Write|NotebookEdit)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/config_guard.py\" || exit 2"
-          }
-        ]
       }
     ],
     "UserPromptSubmit": [

@@ -48,7 +48,7 @@ two bracketed blocks, never one bracket around both.
 
 **Everything I am to run or paste goes at the end of the reply**, after
 every explanation and right above the ❓ block, which stays last but for
-the line `still-working.md` gives: a
+a line another rule fixes below it: a
 command, a `! <command>`, a `/goal` line, a value for a UI. It is one
 numbered list in the order to run, and every step another depends on is
 listed before it, in the same reply - never a turn later. I read the
@@ -85,21 +85,5 @@ plugins before anything else, above everything it explained.
    <the questions>
 ```
 
-**A file I asked you to write is named at the end of the reply too**,
-so I see where it landed without hunting for it: its full path, in
-backticks and not bracketed - it is there to open, not to paste - on a
-line of its own, below every explanation and the TL;DR, and above the
-steps to run, the ❓ block and the closing "Are we done?" line, which
-stay last; a note another rule puts right under the path stays there,
-between it and them. A path given earlier in the reply, beside what the
-file holds, does not stand in for it, and each file I asked for gets a
-line of its own. The case that taught it:
-
-```
-❌ <the path, mid-reply, beside what the file holds>
-   <a screen of findings>
-   **TL;DR:** <the outcome>
-✅ <a screen of findings>
-   **TL;DR:** <the outcome>
-   `<the full path of the file>`
-```
+**A file or a link I am meant to open is named at the end of the reply
+too**, above the steps to run, as `deliverables.md` says.

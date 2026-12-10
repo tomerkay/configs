@@ -13,6 +13,9 @@ any file.**
 **Every line is human readable**, as `references/human-readable.md` says:
 read it before the first line too.
 
+**A file this skill writes, or a link to it, is a deliverable**: read
+`references/deliverables.md` before the reply that ends the task.
+
 **A doc and its review stay in separate sessions**: read
 `references/separate-sessions.md` before the first line of a doc, and
 whenever a doc review is asked for in this session. It says when writing a

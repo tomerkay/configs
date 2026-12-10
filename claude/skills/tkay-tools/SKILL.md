@@ -9,6 +9,7 @@ description: How tool calls run - shell commands, file reads and MCP tools alike
 |---|---|
 | the first change of a task, to find the steps this session cannot run | `references/protections.md` |
 | writing a file for your own work - scratch, a script, a staged copy | `references/scratch-files.md` |
+| ending a reply that made a file or a link for me to read, open or use - a report, a goal file, a log I asked for | `references/deliverables.md` |
 | something to investigate, a question about whether to read, or a refused command | `references/reads.md` |
 | a command may run longer than a few minutes, or I ask whether a run is stuck | `references/long-runs.md` |
 | a command or a script starts something that outlives it - a cluster, a VM, a container, a background process | `references/left-running.md` |
@@ -34,12 +35,10 @@ does, and `--selftest` runs its cases where it has one.
   command can change, as `hooks/command_parser.py` rates it; the parser's
   docstring gives the config, `~/.config/tkay-tools.json`, and the
   extension it names.
-- **`hooks/config_guard.py`** asks before any change to the config of the
-  skill it runs from.
 - **`python3 hooks/decide.py [--open] <command>`** prints what the Bash
   hooks of every `tkay-` skill in the folder this one sits in would decide
   for a command, without running it.
 
-`command_parser.py`, `hook_support.py` and `config_guard.py` are shared:
+`command_parser.py` and `hook_support.py` are shared:
 a skill whose hooks need one links it into its own `hooks/` folder, and a
 change to one is tested against every hook that imports it.

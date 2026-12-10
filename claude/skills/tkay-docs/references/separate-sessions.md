@@ -87,15 +87,18 @@ never puts the review rules into this session.
 
 - **Here** lets the review go on in this session.
 - **A fresh agent** is the reviewer `fresh-agent-review.md` gives: a
-  subagent started for that review alone, on another model, with the
-  prompt that file holds, filled in, with nothing added. The question
+  subagent started for that review alone, on the model that file picks,
+  with the prompt it holds, filled in, with nothing added. The question
   names its model in place of `<model>`, and my answer can name another;
   a session that cannot pick the model leaves "on <model>" out. The
   answers to the questions before a CR fill its tests, plan and spec
   lines. The agent writes the whole review and its file, and returns only
   the parts that hold what I decide on, as the template lists them, with
   the file's full path last. The session shows me exactly that, in the
-  order returned, and its own notes after, marked as its own.
+  order returned, with its own notes, marked as its own, above the path
+  line. It names the path as `deliverables.md` says, opening that line
+  with 📄 and a title unless it already opens with them, and leaves every
+  other line of the return as it is.
 
   **What it shows is set by the agent's return, never by the session's
   judgement of what matters**: otherwise the session that wrote the
@@ -120,9 +123,10 @@ never puts the review rules into this session.
   template, with nothing added, and writes it to a markdown file in a
   scratch directory that outlives this session. The answers to the
   questions before a CR fill it as they would the agent's. The reply
-  ends with the file's full path and the steps to start the review: the
-  folder to open the new session in, the model and effort a fresh agent
-  would run on (set when a session starts, never written into the file),
+  names the file as `deliverables.md` says and ends with the steps to
+  start the review: the folder to open the new session in, the model and
+  effort a fresh agent would run on (set when a session starts, never
+  written into the file),
   one line to paste, "Do the review that `<path>` describes, following
   it exactly as if I had written it here.", and a note not to delete the
   file before the review's session has ended, since the reviewer reads

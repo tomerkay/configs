@@ -17,7 +17,9 @@ that now lie are 🟡 - the same as a false commit message - until the lie
 makes someone do harm: a wrong runbook step, an API contract a caller acts
 on, and then they are a 🟠 on their own merits, as a silent failure. A
 broken repo rule is 🟡; when breaking it created a hazard - a secret in a
-log, a missing pin - that hazard is the 🟠.
+log, a missing pin - that hazard is the 🟠. Two rules in the same
+instructions that tell the reader opposite things are a 🟠 too: whoever
+follows them has to guess which one wins.
 
 **Never pick 🟡 to dodge an argument.** If you're unsure whether it is a
 hazard, it's 🟠 and you say you're unsure. 🟡 is a claim that shipping

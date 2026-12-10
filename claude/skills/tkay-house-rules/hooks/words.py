@@ -397,7 +397,7 @@ def script_lines_needing_words(path):
 
 
 # The hooks of this skill whose own CLI is a selftest or a --decide of one command.
-DECIDING_HOOKS = {"words.py", "guards.py", "config_guard.py", "scratch_paths.py"}
+DECIDING_HOOKS = {"words.py", "guards.py", "scratch_paths.py"}
 
 
 def runs_own_cli(words, script, takes_a_command):
