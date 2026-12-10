@@ -40,7 +40,7 @@
       "/Users/tkay/.cache/claude-handoff"
     ]
   },
-  "model": "opus",
+  "model": "sonnet",
   "hooks": {
     "PermissionRequest": [
       {
@@ -103,7 +103,9 @@
         "/private/tmp"
       ],
       "allowRead": [
-        "~/.config/gcloud"
+        "~/.config/gcloud",
+        "~/.ssh",
+        "~/.gnupg"
       ]
     }
   },
