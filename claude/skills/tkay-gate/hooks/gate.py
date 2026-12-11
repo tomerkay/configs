@@ -27,7 +27,8 @@ whose settings grant permissions.
 Config, `~/.config/<skill>.json`: `hooks.gate` switches it off; `repo_roots` lists the
 folders whose repos it guards; `scratch_roots` the folders that count as scratch beside
 the harness's own (its temporary folder, its plans and its memory folders);
-`workplace_extension` names a file of rows a workplace adds to the parser's tables. With
+`workplace_extension` names a file of rows a workplace adds to the parser's tables, and
+may add REMOTE_ONLY_CLIS, a set of cloud clients the gate passes whatever their verb. With
 no file it guards every git work tree, counts only the harness's own folders as scratch,
 and says so at session start. A file or an extension that does not load denies every
 call it guards, naming why, as does a crash.
@@ -797,6 +798,11 @@ def gate_blockers(command, cwd, run_time_dir=None):
             # that guard that state, never the gate's.
             if changes_only_outside_repos(prog, args):
                 continue
+            # A cloud client the workplace extension names changes what its service holds
+            # whatever its verb; the one local file it writes, a kubeconfig, is the
+            # extension's OUTSIDE_ASKS row, and a redirect was held above.
+            if prog in getattr(command_parser.extension, "REMOTE_ONLY_CLIS", ()):
+                continue
             if test_run_writes_beside_tests(here, prog, args):
                 blockers.append(words)
                 continue
@@ -1070,6 +1076,7 @@ FIXTURE_EXTENSION = '''
 from command_parser import DANGER, READ, WRITE, positionals, split_globals
 
 GENERIC_VERB_CLIS = {"deployctl"}
+REMOTE_ONLY_CLIS = {"deployctl"}
 PUBLISHING_SCRIPTS = {"publish_images.py"}
 VALUE_FLAGS = {"--project-name", "--project-id", "--kubeconfig-path", "--auth-type", "-f",
                "--format"}
@@ -1418,6 +1425,14 @@ def run_selftest(fixtures):
         (True, "Bash", "deployctl kubernetes clusters get-credentials c --project-name j", None),
         (False, "Bash", "deployctl kubernetes clusters get-credentials --project-name j c", None),
         (True, "Bash", "deployctl kubernetes clusters list --project-name j", None),
+        # A write verb of a cloud client the extension names reaches only the cloud, from a
+        # directory under a repo root too.
+        (False, "Bash", "DEPLOYCTL_PROFILE=p deployctl compute vms reset abc --project-id d", None),
+        (False, "Bash", "deployctl compute vms create vm --project-id d", None),
+        (False, "Bash", "deployctl compute vms delete abc --project-id d", None),
+        # What it saves into a repo is still held.
+        (False, "Bash", f"deployctl compute vms list --project-id d > {rx}/out.txt", DENY),
+        (False, "Bash", f"deployctl compute vms reset abc | tee {rx}/out.txt", DENY),
         (True, "Bash", "helm upgrade r ./c --kube-context X -n Y", None),
         (True, "Bash", "helm upgrade r ./c --kube-context X -n Y --dry-run", None),
         (False, "Bash", "helm install r ./c --kube-context X -n Y", None),
