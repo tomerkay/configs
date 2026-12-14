@@ -154,13 +154,6 @@ rewritten before it is written.
 current directory holds only for a script always run from its own repo;
 one run from anywhere builds its paths from its own location.
 
-**Worked example.** A consumer repo carried a values file for a chart it
-did not own. The chart renamed a key, Helm ignores a key the chart does
-not know, and the copy kept rendering while the setting it carried did
-nothing. The solid version is the chart repo's own example, rendered by
-its CI on every change, with the consumer pointing at a checkout of it:
-the rename then breaks at the commit that causes it.
-
 ---
 
 # One result, all or nothing
@@ -328,20 +321,6 @@ caller.
   the retry is the healing above, and locking rows in key order only makes
   it rarer. An in-process lock held around the transaction brings the
   section back, since no detector sees a deadlock that spans the two.
-
-```python
-# ❌ the cache lock is taken while the registry lock is held
-async with self._registry_lock:
-    pod = self._registry[name]
-    async with self._cache_lock:
-        self._cache[name] = pod.snapshot()
-
-# ✅ the registry and its cache change together, so one lock owns both,
-#    and nothing else runs under it
-async with self._lock:
-    pod = self._registry[name]
-    self._cache[name] = pod.snapshot()
-```
 
 ---
 
@@ -608,19 +587,9 @@ and dead code is deleted.**
 
    **Right approach:** Just create deque with current windowSize. No resize logic needed.
 
-2. **Handling state transitions that can't occur:**
-   ```python
-   # ❌ a pod can't change models without a restart
-   if pod.model_name != last_model_name:
-       reset_state()
-   ```
+2. **Handling state transitions that can't occur**
 
-3. **Validating data that's guaranteed by the system:**
-   ```python
-   # ❌ Kubernetes guarantees pod.metadata.name exists
-   if pod.metadata.name is None:
-       raise ValueError("Pod name missing")
-   ```
+3. **Validating data that's guaranteed by the system**
 
 **Where defensive code belongs:**
 - Validating external inputs (user data, API responses, config files) - see
@@ -863,13 +832,6 @@ if dep.frozenReason != "" {
 }
 ```
 
-The labels of the same loop had the same flaw:
-
-```go
-SkipClusterUnread = "cluster_unread" // ❌ also counted a deploy check that failed on a cluster that was read
-SkipFrozen        = "frozen"         // ✅ says what the endpoint is, whatever made it so
-```
-
 **The same flaw in a row.** The loop held its first split of an endpoint
 while a deploy ran, and took "the endpoint has no target row" to mean "it
 was never split". But a pass that skips an endpoint still writes that row,
@@ -1004,17 +966,6 @@ cost is never multiplied by traffic.
 - **Performance buys complexity only with a measurement** on such a path.
   The WHY comment names what it buys; without the measurement, the plain
   version stays.
-
-The case that taught it, a compressor built for every message a service
-sent from several workers at once, which passed three reviews of its
-behaviour and was found by a bot:
-
-```
-❌ zw, _ := gzip.NewWriterLevel(&buf, gzip.BestSpeed)
-   per message: ~800 KB of tables handed to the collector, never measured by its writer
-✅ zw := writers.Get().(*gzip.Writer); zw.Reset(&buf); ...; writers.Put(zw)
-   0.85 KB per message; the fix's commit body gives both numbers, from one run
-```
 
 ---
 
@@ -1328,34 +1279,5 @@ proportional to the change" applies to tests too.
 **A fixed set of values is an enum; a string literal standing for one of
 them is a smell.**
 
-```python
-# ✅ the set has a type
-class ValidationResult(Enum):
-    SUCCESS = "success"
-    FAILED = "failed"
-    ERROR = "error"
-
-result = ValidationResult.SUCCESS
-
-# ❌ a typo is a new value nothing catches
-result = "success"
-```
-
 **A docstring that lists the enum's values is a copy of the enum**, and the
-parameter typed as the enum needs no list at all:
-
-```python
-# ❌ the values are written twice, and the parameter still takes any string
-def foo(result: str):
-    """
-    Args:
-        result: Result type. One of:
-            - "success": Success
-            - "failed": Failed
-            - "error": Error
-    """
-
-# ✅ the type says it
-def foo(result: ValidationResult):
-    ...
-```
+parameter typed as the enum needs no list at all.

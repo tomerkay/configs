@@ -40,21 +40,6 @@ With something I can do while I wait:
   work you are doing, and gets no such line.
 - **Waiting on my answer is not work of yours.** A reply that stops only
   for a ❓ ends on its ❓ block: nothing will wake you, so the line
-  promises a message that never comes. The case that taught it, a reply
-  sent after a review had already come back:
-
-  ```
-  ❌ ❓ **Q5** <the question>
-     ⏳ **STILL WORKING - WAIT FOR ME OR ANSWER Q5.** Nothing is running right now. <...>
-  ✅ ❓ **Q5** <the question>
-  ```
+  promises a message that never comes.
 - **A run already finished gets none**: the reply that reports it is the
   one I was waiting for.
-
-The case that taught it, a reply that left a question open while a
-review ran in a fresh agent:
-
-```
-❌ ⏳ **STILL WORKING - WAIT FOR ME.** The review is running; when it ends I show you what it found. Answer **Q4** while you wait.
-✅ ⏳ **STILL WORKING - WAIT FOR ME OR ANSWER MY OTHER QUESTIONS.** The review is running; when it ends I show you what it found. Answer **Q4** while you wait.
-```

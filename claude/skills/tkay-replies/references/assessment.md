@@ -29,16 +29,6 @@ not, or the One-line Assessment when I ask for that.
   `token-warnings.md` says: the ⚠️ line above it names the cost, and the
   work is mine to want.
 
-The case that taught the second, a draft reply to a colleague's thread:
-
-```
-❌ ❓ **Q3** **Post the draft into the thread**: post it as a reply to its root?
-     - **Call:** ✅ Do it
-     - **Why Not?**
-       - **1.** it goes out under my name, so the wording should read like me
-✅ ❓ **Q3** **Post the draft into the thread**: post it as a reply to its root?
-```
-
 **What stops for my answer is a proposal or a question, and only a
 proposal carries an assessment.** What a yes does decides which, never the
 wording:
@@ -53,21 +43,7 @@ wording:
 
 A pick between changes is a proposal: propose the one you would pick, with
 the others as its alternatives. A question whose answer leads to a change
-stays a question, and the change is proposed once I answer. The case that
-taught it, a commit rule drafted for my sign-off:
-
-```
-❌ Split bug fixes into shipped and in-branch: is that the line you want?
-   - asked as a preference, with no assessment under it
-✅ Split bug fixes into shipped and in-branch: is that the line you want?
-   - **Call:** ✅ Do it
-   - **Effect:** a bug fix is split into its own commit when it fixes shipped code
-   - **Profile:** **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** easy
-   - **Why Yes?**
-     - **1.** a shipped fix reverts and backports alone
-   - **Why Not?**
-     - **1.** a squash-on-merge repo erases the separate commit anyway
-```
+stays a question, and the change is proposed once I answer.
 
 ## The check comes before the assessment
 
@@ -79,16 +55,6 @@ the rules next to it, the callers of a function - and run every test you
 can run yourself. What the check finds is fixed in the proposal, and the
 assessment judges the fixed version; a call my next question would flip
 was written too early. The check is not a review.
-
-The case that taught it, a new rule drafted for an instructions file:
-
-```
-❌ ✅ Do it on the draft; asked "is it good?", the next reply found the
-   old rule still standing beside the new one, two rules both claiming
-   the top of the reply, and the rule in the wrong section
-✅ the same three found and fixed before the draft was shown, and the
-   assessment written on the fixed draft
-```
 
 **The check starts with whether the change is worth making**: what leaving
 it costs, read from the code, before any design is drawn. When leaving it is
@@ -204,16 +170,7 @@ a hotfix that stops a live leak by rewriting a hot path that may break
 
 **The call and the Evidence never stand in for each other.** Doubt about
 whether the change works is the Evidence in its Profile, never a ⚖️ Close
-call, and a change you are sure works is not a stronger call for it. The
-case that taught it, a proposal to narrow a table so a terminal renders
-it: the row details it moved out of the table were a cost, which made the
-call close, and the width the terminal falls back at was unchecked, which
-made the Profile LIKELY - two lines, each saying one thing:
-
-```
-- **Call:** ⚖️ Close call
-- **Profile:** **Evidence:** LIKELY · **Size:** small · **Difficulty:** easy
-```
+call, and a change you are sure works is not a stronger call for it.
 
 **(🍰 No brainer)** follows a call when the call is easy as well as right:
 what it asks is plain, nothing argues the other way, and I would gain
@@ -224,23 +181,10 @@ Strongly change calls - 💪✅ Strongly do it and ❌❌ Strongly don't - but
 never after ✅ Do it, ❌ Don't or any ⚖️ Close call: an obvious, trivial
 case is lopsided by definition, so it is a Strongly, and a close call is
 never obvious. A skill with calls of its own says which of them take it.
-A call with a reason in brackets puts the badge after the reason. The case
-that set it:
-
-```
-💪✅ Strongly do it (🍰 No brainer)   a wrong word fixed in an error message
-💪✅ Strongly do it                   a feature wanted badly, with real work and risk in it
-```
+A call with a reason in brackets puts the badge after the reason.
 
 **No call carries Evidence**, whatever it judges. A call answers what to do, and Evidence rates
-a claim: that the thing a Profile describes does what it says. The case
-that taught it, a commit's call that carried a level of its own beside the
-three its row already held:
-
-```
-❌ - **Call:** 🔧 Needs change (hangs on timeout) · **Evidence:** CONFIDENT
-✅ - **Call:** 🔧 Needs change (hangs on timeout)
-```
+a claim: that the thing a Profile describes does what it says.
 
 ## The Profile: Evidence, Size and Difficulty
 
@@ -269,14 +213,7 @@ three its row already held:
   of four: super hard, hard, easy, super easy. The two are independent: a
   one-line change to a lock is small and super hard. Doubt about the facts
   - how a system reacts, whether a claim holds - is Evidence and never
-  raises the Difficulty, as doubt never moves the Call. The case that
-  taught it, a node move whose effect on the scheduler's next pass was
-  unchecked:
-
-  ```
-  ❌ - **Profile:** **Evidence:** LIKELY · **Size:** medium · **Difficulty:** hard
-  ✅ - **Profile:** **Evidence:** LIKELY · **Size:** medium · **Difficulty:** easy
-  ```
+  raises the Difficulty, as doubt never moves the Call.
 
   Both describe the thing the Profile names. A risk the change carries is
   a Why Not point, and never raises the Difficulty either.
@@ -304,14 +241,7 @@ or the Profile: under a ❌ call, Why Yes holds the case you argue against.
 - **The change taking effect is never a drawback.** Its intended effect, and
   the way every change of its kind goes live, are what the change is for. Why
   Not holds what goes wrong, costs or is lost beyond them: a side effect
-  nobody asked for, a case the change breaks, a door it closes. The case that
-  taught it, a hook change that rates `go env -w` as a write:
-
-  ```
-  ❌ - The hook goes live in every open session the moment it's copied.
-  ❌ - Commands already running that call it start getting the 🟠 rating.
-  ✅ - none (checked: every existing selftest case keeps its decision)
-  ```
+  nobody asked for, a case the change breaks, a door it closes.
 
 - **A change that can cost tokens is checked for them, and a cost is a
   Why Not point.** It costs them in two ways:
@@ -329,16 +259,7 @@ or the Profile: under a ❌ call, Why Yes holds the case you argue against.
   more in every session", "a line of output on every shell call" - never
   the size of the file, which the Profile already gives. **A change that
   spends no tokens says nothing about them**: Why Not holds drawbacks,
-  and a cost that is not there is none. The case that taught it, a label
-  renamed in a file every session loads:
-
-  ```
-  ❌ - **Why Not?**
-       - **1.** the hook changes too, so its selftest runs again
-       - no token cost: the label is renamed in place
-  ✅ - **Why Not?**
-       - **1.** the hook changes too, so its selftest runs again
-  ```
+  and a cost that is not there is none.
 
 - **Every Why Not point passes these tests before it is written**, and a point
   that fails one is cut, not softened:
@@ -348,14 +269,7 @@ or the Profile: under a ❌ call, Why Yes holds the case you argue against.
   2. **Would it be true of any change this size or of this kind?** "One more
      section", "the file grows", "it is rewritten, not extended" are its
      Size, which the Profile already gives. So is a limit every check of
-     its kind has - that it cannot find everything. The case that taught
-     it, a gate that asks everything that would stop a goal before the
-     goal is written:
-
-     ```
-     ❌ - A need nobody foresaw still stops the run, since no check finds everything.
-     ✅ - none (checked: each kind of stop the gate looks for is asked before the goal)
-     ```
+     its kind has - that it cannot find everything.
   3. **Could I fix it in the proposal instead?** A flaw in the draft - a
      weak example, a wrong word, a missing case - is fixed before the
      assessment, never listed under it.
@@ -367,37 +281,11 @@ or the Profile: under a ❌ call, Why Yes holds the case you argue against.
      write the point as what you found - or drop it when it does not
      hold. When settling it truly needs what you cannot do, the point
      says what the check costs, as `answers.md` asks of a claim you could
-     not test. The case that taught it, a guard whose worst risk was left
-     as a guess:
-
-     ```
-     ❌ - If the split ever gives a cell one side only, that cell waits
-          forever. I haven't checked whether the split can do that.
-     ✅ - The split can give a cell one side only, and that cell then
-          waits forever.
-     ✅ - none (checked: the split always gives a cell both sides)
-     ```
-
-  The case that taught it, a rewrite of the branch overview's calls:
-
-  ```
-  ❌ - the overview section and the branch calls are rewritten, not extended
-  ❌ - CRs written before the change use the old entry calls
-  ❌ - the example is illustrative, not from a session
-  ✅ - none (checked: every place that names the old calls is in the two
-       files the change rewrites)
-  ```
+     not test.
 
 - **Each point is one short clause**, and a list holds as many points as the
   case has. How the risk plays out, when it bites or what undoes it belongs
-  in the text above, never in the point. The case that taught it:
-
-  ```
-  ❌ - An environment override such as GOFLAGS=-modfile can still point a
-       scratch go mod tidy at a repo file, but a check after the command
-       reports it and it takes a deliberate override.
-  ✅ - An environment override can still move Go's writes into a repo.
-  ```
+  in the text above, never in the point.
 
 - **No list is padded to match the other**: one with no such point says
   "none", and an empty Why Not adds what you checked in a bracket -
@@ -487,29 +375,6 @@ The shape, with every field present:
     - <its own Call, Effect, Profile, Gains and Losses>
 - **1 Equivalent proposal is possible**
 - **2 Lesser proposals**
-```
-
-The case that taught it, a router timeout proposed with every way it beat
-written out under it, and its alternatives judged on their own, which
-left the comparison with the proposal to the reader:
-
-```
-❌ - **Equivalent Alternatives:**
-     - **`asyncio.wait_for` around the call**
-       - **Why Yes?**
-         - **1.** <an advantage of making it>
-   - **Lesser Alternatives:**
-     - **1.** a circuit breaker per decode pod
-     - **2.** a shorter readiness probe period
-✅ <one sentence: why the client timeout comes before `asyncio.wait_for`>
-   - **1 Equivalent proposal:**
-     - **1. `asyncio.wait_for` around the call**
-       - <its own Call, Effect and Profile>
-       - **Gains:**
-         - **1.** covers the connect step too, not only the read
-       - **Losses:**
-         - **1.** a cancelled read can leave the connection out of the pool
-   - **2 Lesser proposals**
 ```
 
 The case that taught the counts, a naming proposal with no Better whose

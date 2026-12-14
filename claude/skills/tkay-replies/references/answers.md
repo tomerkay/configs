@@ -57,17 +57,7 @@ I asked for is a request in my message, a yes to a proposal included. A
 sentence in the prose reads as one more thing reported and is skimmed
 past, and I go on believing the thing was done. When what is left falls
 to me, the line says so, and the step itself stays at the end of the
-reply, as `copy-blocks.md` says. The case that taught it, a yes to
-deleting a branch that a permission layer refused:
-
-```
-❌ <the next task's work>
-   The classifier refused the branch delete as destructive, even after
-   your yes. It's yours to run instead (step 1 below).
-✅ ⚠️ Not done: deleting the stale branch (Q138) - auto mode refused it
-   as destructive; it's yours to run, step 1 below.
-   <the next task's work>
-```
+reply, as `copy-blocks.md` says.
 
 ## Understand the whole picture first
 

@@ -35,21 +35,3 @@ below it.
     already read.
   - **The reply that answers whether we are done**: its session summary,
     or the list of what is still open, is the summary.
-
-The cases that taught it: long replies that I answered with "tldr" before
-I could answer anything else, and a rule that left a TL;DR out wherever
-the reply was judged short enough to read at a glance, which every reply
-was.
-
-```
-❌ <a screen of findings and reasoning>
-   ❓ Q8 ...
-   me: tldr
-✅ <a screen of findings and reasoning>
-   **TL;DR:** <the outcome in two or three sentences>
-   ❓ Q8 ...
-
-❌ <three paragraphs, a diff and a proposal with its assessment, and no
-   TL;DR: "it reads at a glance">
-✅ the same reply, ending on its TL;DR above the ❓ block
-```

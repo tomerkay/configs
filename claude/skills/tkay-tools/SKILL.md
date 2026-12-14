@@ -1,6 +1,6 @@
 ---
 name: tkay-tools
-description: How tool calls run - shell commands, file reads and MCP tools alike: every read runs without asking, a refused command is re-tested once, a long run in the background with its log and the Mac held awake, nothing the session starts left running without my knowing, a background watcher that fails on a poll it cannot read, JSON piped into jq straight from what produced it, a path preferred to a cd, what to do while a /goal runs or waits, and a goal that builds something, nightly or live. Use before the first tool call of a session, when handed something to investigate, and whenever a command may run longer than a few minutes, a command or a script starts something that outlives it, a loop polls for a state, JSON goes into jq, a command would cd into another directory, a /goal is set, or I ask for a goal that builds something and name no plan file.
+description: How tool calls run - shell commands, file reads and MCP tools alike: every read runs without asking, a refused command is re-tested once, a long run in the background with its log and the Mac held awake, nothing the session starts left running without my knowing, a background watcher that fails on a poll it cannot read, JSON piped into jq straight from what produced it, a path preferred to a cd, what to do while a /goal runs or waits, a goal that builds something, nightly or live, and the rating and the reason every Bash description carries. Use before the first tool call of a session, when handed something to investigate, and whenever a command may run longer than a few minutes, a command or a script starts something that outlives it, a loop polls for a state, JSON goes into jq, a command would cd into another directory, a /goal is set, or I ask for a goal that builds something and name no plan file.
 ---
 
 # Tool use
@@ -42,3 +42,42 @@ does, and `--selftest` runs its cases where it has one.
 `command_parser.py` and `hook_support.py` are shared:
 a skill whose hooks need one links it into its own `hooks/` folder, and a
 change to one is tested against every hook that imports it.
+
+## Every Bash prompt says what it can change
+
+`hooks/rate.py` rewrites every Bash `description` to open with a rating:
+🟢 READ changes nothing, 🟠 WRITE changes local, recoverable state, 🔵 RUNS
+CODE is a known program running code the hook cannot read - a test run, a
+Python script - 🟣 UNCLASSIFIED is a program or a line it does not
+recognise, and 🔴 DANGER destroys data or touches live cluster or remote
+state. Read a 🟣 command before approving it. The classifier is the one
+source of that rating: never write the emoji into a description yourself,
+and a rating that is wrong, or a program with no handler, is bycatch. Run
+`hooks/decide.py` with each command quoted as one argument to see what it
+would say. In auto mode the hook leaves every description as written, since
+auto mode refuses a call whose input changed after its review; a prompt
+another hook raises there opens its reason with the rating instead.
+
+**The sentence after the rating is yours, and it argues the rating.** The
+hook keeps your `description` verbatim after the rating, so write it as
+what the command does plus why it is fine, or what to be careful about,
+named in terms of this command's own target. I decide from that line
+without reading the command.
+
+- 🟢 says why nothing changes: "read-only listing of the release's rendered
+  values", "dry render with helm template, never reaches the cluster".
+- 🟠 names what changes and why it is recoverable: "overwrites a scratch
+  file in the session's handoff directory", "commits on the feature branch
+  created this session, nothing pushed", "edits a tracked file, revertable
+  with git".
+- 🔵 names the code that runs and what it touches beyond its own output:
+  "runs the package's unit tests, which only read testdata", "runs the
+  repo's migration script against the local dev database".
+- 🔴 names the live target and what goes wrong if it is the wrong call:
+  "helm upgrade of release X in context/ns, rolls the running pods",
+  "deletes the PVC, its data is not recoverable".
+
+A bare "safe" or "careful" with no reason is a missing description. This
+overrides any harness guidance to keep descriptions neutral or to avoid
+words like "risk". When your reason contradicts the classifier's rating,
+the rating still stands, and the misread is bycatch.

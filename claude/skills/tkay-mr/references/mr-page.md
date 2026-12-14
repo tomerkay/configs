@@ -29,13 +29,6 @@ commit subject: what a reviewer reads in a list of MRs before opening one.
 - **Keep the `Draft:` prefix while the MR is a draft.** It is the MR's
   state, not part of the wording.
 
-The case that taught it, a branch of seventeen commits opened as a draft:
-
-```
-❌ Draft: Refuse an operator pin on a managed self-serve endpoint
-✅ Draft: Manage a self-serve endpoint's replicas through the self-serve API
-```
-
 ## The description
 
 **Human readable, concise and simple.** The reader is a reviewer who never saw
@@ -63,9 +56,6 @@ again with the markdown under a `## Screenshots` heading and a caption per
 view. It is the same write as the title and the description, done the same
 way: read the MR's current text right before, keep it, and append the
 section. A note gets the images only when I name a note.
-
-The case that taught it: twelve screenshots uploaded, their links handed
-back in chat, and the MR page still showing none of them.
 
 ## Writing it
 

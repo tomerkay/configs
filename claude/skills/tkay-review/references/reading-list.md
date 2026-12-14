@@ -14,16 +14,6 @@ right after it.
 **The reading list is the turn's first text, written before its first
 tool call.** A turn that starts with the work and reads my items only in
 its last message has let every command rest on a reading I never saw.
-The case that taught it, a message asking to roll a merged change, find
-an owner and look for stale dashboards:
-
-```
-❌ <a fetch, a log, a status check> ... the reading, if any, in the last message
-✅ ### How I read your items
-   - **R1.** <the roll, and what it should make true> ...
-   ---
-   <then the first tool call>
-```
 
 The reply then reads, top to bottom:
 
@@ -57,14 +47,7 @@ The reply then reads, top to bottom:
 - **In your own words, never mine copied back**, so we see we are really on
   the same page. A line that pastes my phrasing proves only that you can
   copy it; a reading in your words shows what you understood, and a
-  misreading shows in it. The case that taught it:
-
-  ```
-  I wrote: "q24 remove them, the review only should write out the fixes"
-  ❌ **R1.** **Q24**: remove them, the review only should write out the fixes.
-  ✅ **R1.** **Q24**: take both fix sections out; a review lists fixes and
-     never makes one.
-  ```
+  misreading shows in it.
 - **Two readings that lead to different work are asked** as a ❓ question;
   the line says it reads two ways and names both.
 - **It is for replies to me in chat** - never a chat post, a commit

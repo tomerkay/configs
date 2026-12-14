@@ -66,19 +66,7 @@ again whole**, corrected, so the reply still ends on a whole question I can answ
 other block or table is printed again, and the rest of the first reply
 stands as I read it. A correction that moves a proposal's
 call or changes what it proposes is the exception: it is a new question,
-as `references/questions.md` says. The case that taught it, a Why Not
-point a hook sent back, and a ❓ block cut to its changed lines:
-
-```
-❌ <the whole reply again, its reasoning and its ❓ block>
-❌ Correction to **Q53**: its Profile line used a label not yet installed.
-   ❓ **Q53**
-     - **Call:** ✅ Do it
-     - <the one corrected line, and the question no longer on screen>
-✅ Correction to **Q53**: its Why Not point was the change taking effect.
-   ❓ **Q53** <the whole ❓ line and its assessment, with the one
-   corrected Why Not>
-```
+as `references/questions.md` says.
 
 **A broken fence is the other exception**: every line after it rendered as
 raw text, so I never read them. The correction says in one line that a

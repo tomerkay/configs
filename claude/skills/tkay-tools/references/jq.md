@@ -16,7 +16,3 @@ variable first, hand it over with `printf '%s\n'` or a here-string:
 ✅ J=$(glab api ".../jobs"); printf '%s\n' "$J" | jq '...'
 ✅ J=$(glab api ".../jobs"); jq '...' <<< "$J"
 ```
-
-The case that taught it: a pipeline watcher stored each `glab api` response
-in a variable and echoed it into jq, so every poll failed to parse once the
-job list carried a commit message.

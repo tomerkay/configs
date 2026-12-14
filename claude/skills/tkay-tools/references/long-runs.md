@@ -20,10 +20,6 @@ its log, whatever the step size. Its exit wakes the session, and a Monitor
 wakes it for any event worth seeing before then; a foreground wait only
 adds tool calls that learn nothing those two would not have reported.
 
-The case that taught it: a two-hour suite in the background with a Monitor
-posting each test's end, and a foreground waiter polling the same log
-beside both, renewed every ten minutes.
-
 ## On a Mac, it holds the Mac awake
 
 **Before starting any command that runs longer than a few minutes - a test
@@ -43,6 +39,3 @@ own only while a session is working, and a pause in that renewal is enough.
 - **Say in one line that the hold is on**, so I know I can leave the
   computer. What it does not cover: a closed lid, an empty battery, and a
   log out or restart, which end every process of the session.
-
-The case that taught it: a KWOK suite over an hour long, left to run with
-the screen dark on a Mac set to sleep soon after.

@@ -46,13 +46,7 @@ does not know it exists. A plain line, never a ❓: the reply stops for nothing.
 reply's last line, below its TL;DR and any steps to run. A reply that
 asks a ❓ leaves it to the next reply that asks none, since that question
 is still open. It comes once each time nothing is left open, and a session
-with no tree gets none. The case that taught it:
-
-```
-❌ Are we done?
-   read as a sign-off, so the cleanup a yes led to came as a surprise
-✅ All issues were settled. Are we done? Say yes and I'll check for anything still open, running or left to clean up.
-```
+with no tree gets none.
 
 **When I ask whether we are done, the answer is checked, never given from
 memory**: every proposal or question with no answer, every step staged or
@@ -72,14 +66,7 @@ later one replaced.
 
 **What holds nothing back is bycatch at the closing**: the check writes it
 into the bycatch file, as `bycatch.md` says, and it never makes the answer
-no. The case that taught it:
-
-```
-❌ "Yes - nothing open left" over a review's three To do rows, none of
-   them shown, and the cleanup then deleted the review
-✅ the three rows, none of them blocking, shown in the bycatch table
-   before the cleanup
-```
+no.
 
 **When nothing is open, the closing comes in three steps:**
 
@@ -125,20 +112,7 @@ under it, as `assessment.md` says. On my yes, run the stop command.
 Once each is stopped or I say to leave it, the closing takes its step,
 and the summary names each one left as still running, left up by me,
 its bullet opening with a ⚠️ - never a plain bullet, where it reads as
-one more thing done. The case that taught it, a session whose tests had
-started a local VM:
-
-```
-❌ Yes, you can exit now.
-   Here's a short summary of the session:
-   - 5. Colima is still running from the tests; colima stop stops it.
-✅ ⚠️ No - Colima is still running from the tests (`colima stop`).
-   ❓ Q9 Stop Colima: stop it now?
-   (I say to leave it)
-   Yes, you can exit now.
-   ...
-   - 5. ⚠️ Colima is still running from the tests, left up by you.
-```
+one more thing done.
 
 **The reply that answers yes to whether we are done shows the tree
 right under its opening line**, whichever step it takes, every item in it
@@ -155,19 +129,18 @@ it:
 ✅ Yes - nothing open left, only the handoff directory to delete.
    - **1.** <a topic> ✅
    - **2.** <a topic> 🙅 left as it is
+
    # 🎣 Bycatch
+
    ## ⏳ Still open
+
    None.
+
    ## 🙅 Set aside
+
    None.
+
    <what it holds>
-```
-
-The case that taught the cleanup step:
-
-```
-❌ Not quite. Everything is closed except the handoff directory:
-✅ Yes - nothing open left, only the handoff directory to delete.
 ```
 
 - **An indented list, one item per line under its parent**, as a document's
@@ -195,15 +168,6 @@ The case that taught the cleanup step:
   state - decided, declined, superseded or done - so I see what we just
   sealed: one item, or each item that one answer sealed together. An item
   an earlier answer sealed never carries it, and the next tree drops it.
-  The case that taught it, a tree where the first item was sealed answers
-  earlier:
-
-  ```
-  ❌ - **g.** The retry budget 🤝 (just now)
-     - **h.** The alert threshold 🤝 (just now)
-  ✅ - **g.** The retry budget 🤝
-     - **h.** The alert threshold 🤝 (just now)
-  ```
 - **Every item carries an outline number I can answer by**, in bold: `1`,
   `2`, `3` at the top, `a`, `b`, `c` under them, `i`, `ii`, `iii` below
   that - so "**1.b.ii**" names one item. An outline number never changes for the rest of the
@@ -220,22 +184,7 @@ The case that taught the cleanup step:
   block. A blank line
   goes above the `---`, or markdown turns the item above it into a
   heading. A branch with any part still open stays below whole, and a tree
-  with nothing closed has no divider. The case that taught it, a tree
-  whose closed items were scattered among the open ones:
-
-  ```
-  ❌ - **4.** A goals table ✅
-     - **5.** A contract table ⏳
-     - **11.** A readable report ✅
-     - **12.** Plain-words goals ⏳
-  ✅ - **4.** A goals table ✅
-     - **11.** A readable report ✅
-
-     ---
-
-     - **5.** A contract table ⏳
-     - **12.** Plain-words goals ⏳
-  ```
+  with nothing closed has no divider.
 - **It is navigation, not a recap.** No reasoning, no repeated findings, no
   question text: the proposals and questions still end the reply as ❓ lines.
   A code review in the same reply keeps its own shape below the tree.

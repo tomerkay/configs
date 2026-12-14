@@ -29,21 +29,3 @@ the run keeps none, and the run carries on with the rest.
   purpose.** When a step's only shape is one these rules ban, the run
   finds a route that keeps both - the flags above - and only when none
   exists does the step wait on me.
-
-The cases that taught it: a run that set new files aside to build a
-refactor on its own, under a policy that asks about every `mv`; and one
-that kept two paths in variables to edit and commit its message, which
-stopped on "a variable in this command can't be checked before it runs"
-with nobody there to answer.
-
-```
-❌ cd <repo> && git stash push -- <edited files> && mkdir -p <scratch>/park && mv <new files> <scratch>/park/ && go build ./...
-   the run stopped on a prompt with nobody there to answer it
-✅ git -C <repo> stash push --include-untracked -- <edited files> <new files>
-   go -C <repo> build ./...
-
-❌ M=<scratch>/msg.txt; sed -i '' 's/a/b/' $M; R=<repo>; git -C $R commit -F $M
-   the run stopped on a prompt with nobody there to answer it
-✅ <the message edited with the edit tool>
-   git -C <repo> commit -F <scratch>/msg.txt
-```

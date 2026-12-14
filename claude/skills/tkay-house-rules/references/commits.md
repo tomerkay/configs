@@ -106,17 +106,6 @@ Bycatch:
 - **No bycatch, no section.** A fix for a shipped bug never has one: it
   stands alone, as `commit-boundaries.md` says.
 
-```
-❌ Bycatch:
-   - the retry loop now backs off exponentially instead of retrying at a
-     fixed interval, because the fixed one hammered the API on outages
-✅ Bycatch:
-   - fix a typo in the retry log message
-```
-
-The ❌ bullet is a behaviour change with its own reason: it gets a commit of
-its own.
-
 **Examples (Wrong vs right):**
 
 **Performance (perf):**
@@ -226,27 +215,7 @@ Writing or amending a commit message follows this process:
 When the actual change is: `'QPS Per GPU'` → `'Avg Achieved QPS/GPU'` (not
 removing a space!)
 
-❌ **Claiming changes from earlier commits:**
-```
-- Reorder columns
-```
-When the reordering was only discussed, and this commit does not do it.
-
-❌ **Vague claims without verification:**
-```
-- Improve performance
-```
-Without showing what specifically changed in the code.
-
 **What passes it:**
-
-✅ **Verify each claim:**
-```
-- Rename "Type" → "Benchmark Type"
-  VERIFIED: git show HEAD shows:
-  -  { id: 'benchmark_type', label: 'Type', ...
-  +  { id: 'benchmark_type', label: 'Benchmark Type', ...
-```
 
 ✅ **Accurate description:**
 ```

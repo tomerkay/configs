@@ -264,17 +264,6 @@ the branch:
    <the CR>
 ```
 
-The case that taught the fresh agent, a question that offered only a
-session I had to open myself:
-
-```
-❌ ...Are you sure you want it here and not in a fresh session?
-   me: can you do the CR in a fresh agent so it will start fresh?
-✅ ...Where do you want it: here anyway, in a fresh agent I start on
-   <model> with none of this session's history, or in a fresh session
-   you open?
-```
-
 ## The one exemption
 
 **A session working on the skills that carry this file** - its working

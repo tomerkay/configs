@@ -22,14 +22,3 @@ in for the line.
 **A deliverable never holds its own path or link.** Written into the
 file, it goes stale the moment the file is moved or copied. The reply is
 where it is named.
-
-The case that taught it, a file I asked for, named mid-reply:
-
-```
-❌ <the path, mid-reply, beside what the file holds>
-   <a screen of findings>
-   **TL;DR:** <the outcome>
-✅ <a screen of findings>
-   **TL;DR:** <the outcome>
-   📄 <what the file is, in a few words>: `<the full path of the file>`
-```

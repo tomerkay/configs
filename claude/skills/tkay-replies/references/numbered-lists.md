@@ -25,26 +25,11 @@ is no item, so it takes no number.
   "**row 2**". Never a plain `1.` marker: markdown cannot bold it, and the
   terminal renders a `1.` list nested in another list with letters, so it
   shows as `a.`. Inside a code fence nothing is bolded, since the asterisks
-  would show. The case that taught it, a Why Yes under a judgement:
-
-  ```
-  ❌ - **Why Yes?**
-       1. <first>       (shows as "a.")
-  ✅ - **Why Yes?**
-       - **1.** <first>
-  ```
+  would show.
 - **Label lines keep their dash**, since nobody answers a label by number -
   "Call", "Why Yes?"; every point under a label is numbered, a single one
   included, so "Why Not 1" names one, and only the dash the opening
-  names stays bare. The case that taught it, a Why Yes of one point beside
-  a Gains of one:
-
-  ```
-  ❌ - **Why Yes?**
-       - <the one point>
-  ✅ - **Why Yes?**
-       - **1.** <the one point>
-  ```
+  names stays bare.
 - **A row's number is its name in my answer**, and the number column comes
   first, whatever the table is about.
 - **It is for replies to me in chat** - never a commit message, a chat post

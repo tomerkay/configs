@@ -119,20 +119,6 @@ Name files relative to the repo root, never an absolute path into anyone's
 machine. No generic explanation, no tutorial voice ("let's explore", "as you
 can see"), nothing the code or its comments already say.
 
-**Example - BAD (code implementation):**
-````markdown
-## Validation Flow
-
-```python
-def validate(pod):
-    if pod.status == "Ready":
-        return True
-    return False
-```
-
-This function validates the pod by checking if it's ready...
-````
-
 **The shape is topic headings with one bullet per fact**, as the
 [Claude Code memory docs](https://code.claude.com/docs/en/memory#write-effective-instructions)
 recommend: headers and bullets are easier for Claude to follow than

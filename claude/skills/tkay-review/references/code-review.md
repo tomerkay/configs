@@ -259,16 +259,6 @@ the view, as `SKILL.md` says:
 **A table is never cut to fit a view.** A section is in a view whole, or
 not at all.
 
-```
-"CR Digest", after this session's CR of the branch, nothing changed since:
-❌ every section, In detail included - the CR again
-✅ every section but In detail
-
-"CR Brief", no CR of the branch yet:
-❌ # Overview, # To do - a call no review stands under
-✅ the full CR
-```
-
 ## Is it a real bug or a nit - and must I fix it now?
 
 **One question I must be able to answer about every single finding, without reading between the lines: is this code broken or merely imperfect?** The colour answers it, and the colour alone decides whether the merge waits for a fix; a 🧪 UNTESTED finding, which has no colour, makes it wait for a run instead:
@@ -582,18 +572,8 @@ A 🔴 or 🟠 count on the line means the commit blocks; a 🧪 count, that it 
 
 - **Its call is the one its In short row gives**, under the rules in "The commits" below. The row carries this assessment's call and Profiles, so the two never disagree.
 - **The Commit Profile is the commit as it is**: the Evidence that it does what it claims at HEAD, apart from its findings, and how big and hard it is.
-- **The Fix Profiles are the work the findings ask for.** The blocking fix names what unblocks the merge and what it costs; the clean-up fix names the clean-up and what it costs, and is mine to take or leave. One whose colours have no finding is left out, and each label names only the colours its findings have. The case that taught it, a commit with one 🔴, one 🟡 and one ⚪:
-
-  ```
-  ❌ Fix 🔴🟠: a cross_zone flag on the removal check · Fix 🟡⚪: correct the pool-node claim
-  ✅ Fix 🔴: a cross_zone flag on the removal check · Fix 🟡⚪: correct the pool-node claim
-  ```
-- **Every finding has a fix that changes something.** A finding whose fix would be to leave the code as it is is not a finding: drop it before the assessment, never write it with a Fix Profile that says to leave it. A bycatch row's `⏸ Leave for now` is different: its fix exists, and the call defers it. A 🧪 UNTESTED finding is different too: its run is its fix, and the run changes what is known. The case that taught it, a ⚪ on a heading that repeated the repo name the change was asked to add:
-
-  ```
-  ❌ FINDINGS: ⚪ 1 · Fix ⚪: none needed; leave the repeat
-  ✅ FINDINGS: none - the repeat is what the change is for
-  ```
+- **The Fix Profiles are the work the findings ask for.** The blocking fix names what unblocks the merge and what it costs; the clean-up fix names the clean-up and what it costs, and is mine to take or leave. One whose colours have no finding is left out, and each label names only the colours its findings have.
+- **Every finding has a fix that changes something.** A finding whose fix would be to leave the code as it is is not a finding: drop it before the assessment, never write it with a Fix Profile that says to leave it. A bycatch row's `⏸ Leave for now` is different: its fix exists, and the call defers it. A 🧪 UNTESTED finding is different too: its run is its fix, and the run changes what is known.
 - **Why Yes and Why Not hold what the change gains and costs** - behaviour it introduces, alerts it shifts, doors it closes - never its findings, which the sections below list. When nothing is left beyond them, Why Not says "none beyond the findings above (checked: <what was checked>)".
 
 Then two sections, in this order, with the divider, each under a `####` heading inside its commit, worst colour first within each, and a third between them for a commit with a 🧪 UNTESTED finding; each finding under them is headed `#####`:
@@ -700,15 +680,7 @@ never folded into one entry where a weak part hides behind a strong one.
   fixes`, naming the commit and what it needs, unless the change itself
   earns `⚖️ Close call`, `✂️ Carve out` or `❌ Drop it`. An entry never
   reads greener than a commit it lives in, even when that commit changes
-  nothing in the tree. The case that taught it, a branch whose only extra
-  commit was a back-merge of the default branch that carried no change:
-
-  ```
-  ❌ ✅ Keep it
-     with `<sha>` 🗑 Drop (carries no change), Blocker ⛔ Hard: drop, in
-     the In short table
-  ✅ 🔧 Needs fixes (drop the back-merge `<sha>`) (⛔ Hard blocker: drop)
-  ```
+  nothing in the tree.
 
 - **✂️ Carve out is the split recommendation.** Work that is sound but does
   not land with this branch moves to a branch of its own, and the rest
@@ -1077,15 +1049,6 @@ in part keeps only the part still open, worded as though the fixed part
 was never there. A repeat CR drops a row the branch has fixed since; the
 rows left keep their numbers.
 
-The case that taught it, a CR whose branch had already fixed two of its
-three rows:
-
-```
-❌ | **B1** | Panel 12 double-counted during a pod overlap. | 🟡 1 | Fixed by `<sha>`. |
-   | **B3** | Standby passes stamp the last-pass timestamp. The board side is now covered by tile 30. The code half is still open. | 🟠 1 | ⏸ Leave for now (...) |
-✅ | **B3** | Standby passes stamp the last-pass timestamp (`internal/looprun/metrics.go`). | 🟠 1 | ⏸ Leave for now (...) |
-```
-
 When nothing is open, the heading stays and the table is one line instead:
 "No bycatch." Never skip it silently - an absent section reads as
 "did not look".
@@ -1395,13 +1358,11 @@ Each category below has a **default severity** - deviate only with a stated reas
      - Check for extra blank lines between similar sections (e.g., model entries in config)
      - Flag trailing whitespace (spaces after content on a line)
      - Verify consistent indentation (2 spaces for YAML, not tabs or 4 spaces)
-     - Example violations: random blank line between two model entries, trailing space after `checkImage: true `
    - **Unused parameters**: Flag function parameters that are defined but never used in the body (YAGNI violation)
    - **Logical correctness of new code**: Don't just check for bugs, analyze if the logic makes sense:
      - **Question suspicious patterns**: Why access `list[0]` when there might be multiple items with different values?
      - **Trace variable usage**: Follow variables from definition to all uses - does the usage match the intent?
      - **Check assumptions**: If code assumes "first item represents all items", verify that's actually true
-     - **Example**: `corrupted_pattern = text_prompts[0].get("corruptedRegex", ...)` - why only first prompt when each can have different patterns?
      - **For refactors**: Carefully analyze new logic paths, don't just check that old functions aren't called
 
 7. **Nits** [default: ⚪ - always below the divider]
@@ -1500,27 +1461,6 @@ section is rewritten only where the call moved.
   rewritten commit is read against the carried ones, and a carried commit
   that a later change breaks gets the finding. Every section but the
   carried reviews is rebuilt for the branch as it now stands.
-
-The case that taught it: a second CR of a five-commit branch, after a
-fixup was folded into the third commit and a sixth was added.
-
-```
-❌ every commit read again and every test rerun, for a branch where two
-   commits kept their SHAs
-✅ 1st, 2nd: carried from the first CR (same SHA)
-   3rd-5th: new trees from the autosquash, reviewed in full
-   6th: new, reviewed in full
-```
-
-And a third CR of the same branch, after a rebase that only reworded the
-second commit's message:
-
-```
-❌ 2nd-6th reviewed in full because every SHA from the 2nd up moved
-✅ 1st: carried (same SHA)
-   2nd: code carried (same trees), new message reviewed
-   3rd-6th: carried (same trees, same messages)
-```
 
 ### Was it fixed? — a repeat CR after the fixes
 

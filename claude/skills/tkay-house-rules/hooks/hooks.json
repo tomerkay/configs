@@ -65,6 +65,10 @@
           {
             "type": "command",
             "command": "echo 'List in the summary, by name only, every skill the instructions name as one to load again that this session invoked or read a file of, and restate no rule of any of them: after the summary each counts as not loaded, and is loaded again before its next use.'"
+          },
+          {
+            "type": "command",
+            "command": "echo 'Quote word for word, in the summary, each decision, constraint and request of the user that is still pending or still binds the work, and summarize the rest of what the user said. Never quote pasted material, logs or command output.'"
           }
         ]
       }

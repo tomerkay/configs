@@ -84,7 +84,12 @@ and the goal's checker both read it first.
    work builds or tests against. One that is down is a step only I can take: it is put to me
    before handover, and the goal names it as mine, to run before the run
    starts.
-7. **A fresh subagent reads the written goal** before it is handed over,
+7. **For a nightly goal, the harness compacts the conversation on its
+   own**: `autoCompactEnabled` is not `false` in any Claude Code settings
+   file the run loads. With it off, the run stops at the context limit
+   and waits for a `/compact` nobody types. When it is off, turning it on
+   is a step only I can take, listed before the `/goal` line.
+8. **A fresh subagent reads the written goal** before it is handed over,
    with the repo and nothing of the session's reasoning: the suite list
    against the inventory, each command against the checkout and branch
    it must act on, the stop condition against what each phase is for,
@@ -104,8 +109,8 @@ starts. Every other gap stays the run's to decide and record.
 
 Ask me only for that and for what none of this answers - the repo, the
 files that must never be staged, and, when step 4 cannot settle it, the
-branch - besides the suite list, a connection step 6 finds down, and
-what step 7 puts to me.
+branch - besides the suite list, a connection step 6 finds down,
+automatic compaction step 7 finds off, and what step 8 puts to me.
 
 **The goal is written into a markdown file in a scratch directory that
 outlives the session, and the reply never prints it** - I open the file
@@ -188,6 +193,11 @@ harness's cap on a `/goal` condition.
   the run spends no fix attempt on a failure that step explains, and
   carries on with the work that does not need it. A live goal asks me
   and waits.
+- **Before any work, the run creates its cost file, empty**: the file
+  `session-cost-<session id>` in the directory it keeps its own files
+  in, the id being the name of the session's own transcript. The file
+  marks the session as a goal run, and the report's cost line is read
+  from it.
 - **One commit per piece of work**, on the branch settled before
   the goal was handed over, in the repo's checkout, by the code skill's
   standards and the repo's conventions.
@@ -373,6 +383,8 @@ harness's cap on a `/goal` condition.
 
   <the final CR's call on the branch, or "Not reviewed"> - <how far the work got, in one sentence>
   <the branch> · <N> commits · ran <how long> · <how the run stopped>
+  tokens: <the session's own>M · <with its agents>M (cache reads <n>M · cache writes <n>M · output <n>M · input <n>M)
+  cost: $<n>, Claude Code's estimate at list price, agents included
 
   ## Needs you
   N1. <what happened and why it needs me, in two sentences> (To do 3)
@@ -404,6 +416,29 @@ harness's cap on a `/goal` condition.
     so the commits since the last CR that did run have been read by no
     review - how far the work got, and whether the run stopped on its own
     or after its third cycle.
+  - **The tokens line says what the run spent**, read once when it stops
+    from the transcripts Claude Code keeps under the `projects` folder of
+    its config folder: the session's own `<session id>.jsonl`, and every
+    agent's in the `<session id>/subagents` folder beside it. Each reply
+    is counted once by its message id, since one reply is written on
+    several lines, and each kind of token is summed from its `usage`:
+
+    ```
+    jq -s '[.[] | select(.type == "assistant" and .message.usage) | {id: .message.id, u: .message.usage}] | unique_by(.id) | map(.u) | {cache_reads: (map(.cache_read_input_tokens // 0) | add), cache_writes: (map(.cache_creation_input_tokens // 0) | add), output: (map(.output_tokens // 0) | add), input: (map(.input_tokens // 0) | add)}' <transcript>...
+    ```
+
+    Run once on the session's transcript, then once on it with every
+    agent's; a transcript that cannot be read leaves the line as "tokens:
+    unknown", with why.
+  - **The cost line says what the run cost in dollars**, read when it
+    stops from the cost file the run created before any work. A status
+    line fills that file: Claude Code hands a status line command its
+    own estimate of the session's cost, as `cost.total_cost_usd`, and a
+    command that writes the figure into a session's cost file when the
+    file exists, and never creates one, leaves the last figure for the
+    report. The transcripts hold no dollar figure, and one worked out
+    from the tokens needs a price list that goes stale. A file still
+    empty leaves the line as "cost: unknown", with why.
   - **Needs you** holds every item waiting on me, in the order to act,
     each numbered N<n> with its scenario, options and recommendation, and
     ending with the reply that settles it; one that is a row of the final

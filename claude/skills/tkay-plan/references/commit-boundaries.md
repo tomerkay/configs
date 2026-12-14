@@ -100,21 +100,6 @@ code review recommends folding a commit that carries it elsewhere into it.
 A follow-up to a shipped-bug fix while that fix is still unmerged belongs
 in the fix the same way.
 
-The case that taught it: one fix commit to a shipped hook carried a second,
-unrelated selftest with it.
-
-```
-❌ one commit: expand a bare ~ in the scratch exemption, and a selftest
-   case that pins the denial of an unpinned kubectl that passes an
-   empty kubeconfig
-
-✅ commit 1: expand a bare ~ in the scratch exemption
-✅ commit 2: deny an unpinned kubectl with an empty kubeconfig
-```
-
-Reverting the ❌ commit to undo a bad `~` expansion also drops a guard
-nobody meant to touch.
-
 ## Documentation Sync on Every Commit
 
 **Before creating any commit, check whether the change makes the repo

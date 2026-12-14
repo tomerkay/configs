@@ -38,11 +38,13 @@ exactly what it stops, and `--selftest` runs its cases.
   asks before a new worktree.
 - **`scratch_paths.py` records** the `/tmp` paths my own messages name,
   which `guards.py` lets a write land in.
-- **Two `echo` lines in `hooks.json` carry `compaction.md` across a
-  context summary**: the one on `PreCompact` asks the summary to name
-  those skills and restate none of their rules, and the one on
-  `SessionStart` after a summary says each counts as not loaded until it
-  is loaded again before its next use.
+- **Three `echo` lines in `hooks.json` carry `compaction.md` across a
+  context summary**: the first on `PreCompact` asks the summary to name
+  those skills and restate none of their rules, the second asks it to
+  quote word for word each decision, constraint and pending request of
+  mine and summarize the rest, and the one on `SessionStart` after a
+  summary says each skill counts as not loaded until it is loaded again
+  before its next use.
 
 **The config is `~/.config/tkay-house-rules.json`**: `hooks` switches
 `words.py`, `guards.py` or `scratch_paths.py` off by its name,

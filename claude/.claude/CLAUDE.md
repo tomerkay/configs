@@ -448,10 +448,11 @@ you write or edit one:
   namespace or label value. It says "me" and "my", which reads as whoever
   loaded it, and derives anything personal at run time (`git config
   user.email`) or asks for it.
-- **A rule I taught in a session is best given a real example from it**, a
-  recommendation, not a requirement. When I point out how I want something
-  and ask you to put it in a skill, add the case that taught it when it
-  makes the rule easier to recognise: a before/after snippet of the actual
+- **A rule I taught in a session may be given a real example from it**, a
+  recommendation, never a requirement, and the default is none. When I
+  point out how I want something and ask you to put it in a skill, add
+  the case that taught it only when the rule is hard to recognise without
+  it: a before/after snippet of the actual
   code, the label or the message, cut to the lines that show it and
   stripped of names as "It names nobody and nowhere" says. Leave it out
   when the rule reads plainly without one. A rule read cold is easy to

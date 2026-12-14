@@ -34,21 +34,7 @@ route, the claim left untested, or nothing - and before anyone judges
 whether the tool was right: the colour it has if the tool was wrong, and
 Evidence UNKNOWN. It leaves the file only when a read of the tool's own
 rule shows the tool right. A judgement in your head that the tool was
-being reasonably careful is no read. The cases that taught it, a hook
-that refused a build during a review, and one that refused a read-only
-probe:
-
-```
-❌ the build refused, `go vet` run instead, and no row: "the hook is
-   being careful"
-✅ a row written at the refusal; a read of the hook's rule then found a
-   build it refuses that writes nothing
-
-❌ the probe refused, its claim left untested, and no row: "nothing was
-   worked around"
-✅ a row written at the refusal; a read of the hook's rule then found a
-   one-line script it refuses that writes nothing
-```
+being reasonably careful is no read.
 
 ## When it is shown
 
@@ -85,6 +71,10 @@ repo: a `# 🎣 Bycatch` heading over `## ⏳ Still open` and `## 🙅 Set
 aside`, each a bycatch table as below, with "None." under one that is
 empty. A row I tell you to forget moves to Set aside, and is not shown
 again while we work.
+
+**A blank line goes above and below each of the three headings**, or the
+terminal runs the line above into the heading: "None." under Still open
+reads as the first line of Set aside.
 
 ## The bycatch table
 
@@ -127,15 +117,3 @@ behind, state the harness keeps for itself, a leftover the session made, a
 change going live, such as a running session still holding a hook it
 loaded before a commit removed it - is no defect. It is named in a line
 of prose if at all, never as a row.
-
-The cases that taught it, a row with no colour and no call, in columns made
-up for it, and a row whose only fix was a new session:
-
-```
-❌ | **B1** | An empty `.claude/.cc-writes` folder the harness created. | skills/<skill>/hooks/.claude |
-✅ no row
-
-❌ | **B1** | A skill's hook entry, loaded before a commit deleted its script, blocks every Read in this session. | ⚪ 1 | ⏸ Leave for now |
-   | | ... | **Fix ⚪:** a new session loads the skill without it · ... | |
-✅ no row
-```

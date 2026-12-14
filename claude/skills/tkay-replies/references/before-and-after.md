@@ -29,11 +29,3 @@ of block decides the fence, never a search for the line. Any other block
 whose content holds a fence line takes a fence longer than that line. A
 fence that closes early flips every fence after it, and the rest of the
 reply renders as raw code.
-
-The case that taught it: a diff of a markdown file whose context held the
-closing line of an example.
-
-```
-❌ ```diff ... ```      the diff's own ``` line closed the fence
-✅ ````diff ... ````    only a four-backtick line closes it
-```

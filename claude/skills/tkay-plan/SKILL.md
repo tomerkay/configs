@@ -58,16 +58,7 @@ rabbit holes - never a list where every idea stands unchallenged.
   handed-over list or a run of commits hides every change inside it, and I approve
   what I cannot see. Each change it delivers is a decision of its own, so it nests
   under the item as a sub-item - every time the brainstorm is shown, not only when I ask
-  what is in it. The case that taught it, a page
-  column that was in the plan but in no line of the brainstorm:
-
-  ```
-  ❌ - **5.d** The load-balancing weights plan, on this branch
-  ✅ - **5.d** The load-balancing weights plan, on this branch
-       - **i.** The weights leave the pin rows and the scaling lock
-       - **ii.** A new name for the scaling page's pins tab
-       - **iii.** A column on that tab showing which way each pin scaled
-  ```
+  what is in it.
 - **The brainstorm thinks as hard as the full plan; only what it writes is smaller.** The
   full plan's checks run while brainstorming, and what they find reaches me as items and
   decisions in chat, never as a drafted section:
@@ -100,15 +91,7 @@ rabbit holes - never a list where every idea stands unchallenged.
   an enrichment or a gap with a safe default, is an item.
 
   What waits for the full plan is the writing: the document, the contract and its
-  tests, the commits, the incidents table, the questions and answers, and TBD. The
-  case that taught it, a brainstorm rule that left the architecture search for the
-  full plan:
-
-  ```
-  ❌ the brainstorm asks "which known design does this resemble?" and moves on
-  ✅ the brainstorm brings the known designs it found, with links, and a pick,
-     before any item of it rests on one
-  ```
+  tests, the commits, the incidents table, the questions and answers, and TBD.
 - **The shape plan** is what I need before work starts and nothing that is itself
   work, sent in chat when I ask for a "shape plan" - never a file, and built from what
   the brainstorm settled, so it needs no document to exist first; when a full plan exists it
@@ -165,15 +148,7 @@ stage, and again only when the stage reopens and is finished again.
   two are the two answers of one decision, so a yes to either settles both. Each
   is a proposal of its own with its own case for and against, never an
   alternative counted or listed under the other: a choice I would take must not
-  hide behind the one you would. Row 4's offer already holds building. The case
-  that taught it, a finished brainstorm:
-
-  ```
-  ❌ the shape plan proposed alone, with building now counted among its
-     lesser alternatives and never shown
-  ✅ the shape plan proposed, and beside it a second proposal to build
-     now, with its own case for and against
-  ```
+  hide behind the one you would. Row 4's offer already holds building.
 - **The full plan's offer is the one "When the work is finished, a fresh-agent
   review is offered" in `references/separate-sessions.md` gives, with a goal added
   to it and building beside it.** Every clause that section gives the review offer

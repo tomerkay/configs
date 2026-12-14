@@ -23,13 +23,3 @@ and work done to a memory of a standard is work done to no standard.
   it again from disk after every summary.
 - **A skill the harness put back counts as not loaded**: what it put back
   may be cut short, with nothing to show where.
-
-An example: a summary falls in the middle of a doc edit, after a code
-review.
-
-```
-❌ after the summary: every skill and reference file reloaded at once,
-   the code standards among them, which the rest of the work never read
-✅ after the summary: the doc standard loaded before the next doc edit,
-   and the code standards left out, since no code followed
-```

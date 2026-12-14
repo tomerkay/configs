@@ -54,17 +54,6 @@ numbered list in the order to run, and every step another depends on is
 listed before it, in the same reply - never a turn later. I read the
 reasoning first, then act from top to bottom without scrolling back.
 
-The case that taught it: a reply handed over a goal's `/goal` line, and
-the `! cp` that had to run before it came a turn later, once I asked.
-
-```
-❌ reply 1: <the goal> ... paste: /goal <...>
-   reply 2: yes, first run: ! cp <...>
-✅ reply 1: <the goal and its reasoning>
-   1. ! cp <...>
-   2. /goal <...>
-```
-
 **A step that must run is marked, never moved**: it carries a ⚠️, and a
 list holding one opens with `⚠️ Run these, in order:`, however urgent
 the step is - one that must run before anything else is the list's
@@ -72,18 +61,6 @@ first step, still at the end of the reply. A list of optional steps
 carries no ⚠️. The mark is what keeps the step from being missed; a
 step at the top of the reply sits above reasoning I have not read yet,
 and is the one I skip.
-
-The case that taught it: a reply that opened with a ⚠️ to reload the
-plugins before anything else, above everything it explained.
-
-```
-❌ ⚠️ Run /reload-plugins before anything else. <why>
-   <what the spike settled> ... <the questions>
-✅ <what the spike settled> ... <why the reload is needed>
-   ⚠️ Run these, in order:
-   1. ⚠️ /reload-plugins
-   <the questions>
-```
 
 **A file or a link I am meant to open is named at the end of the reply
 too**, above the steps to run, as `deliverables.md` says.

@@ -61,9 +61,7 @@ and `.git`, with every `/` in it as `%2F`.
   reviewer's findings arrive as collapsed `<details>` blocks in `body`:
   one thread per inline finding, and a "Review complete" summary in a
   thread of its own with no position, whose details list the findings
-  together. The case that taught it: a link anchored at one inline
-  finding, with the summary sitting in a separate thread the anchor never
-  pointed at.
+  together.
 - The MR's pipelines: `projects/<project>/merge_requests/<iid>/pipelines`.
   The one the MR has to pass runs on `refs/merge-requests/<iid>/merge`,
   the merged result, so its sha is not the branch tip's.

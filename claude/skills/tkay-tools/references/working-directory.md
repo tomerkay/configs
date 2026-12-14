@@ -13,13 +13,3 @@ in the later command shows the move.
   next command starts where this one did.
 - **A `cd` meant to last** - the work moving to another repo - is fine,
   said in one line so I know where the commands after it run.
-
-The case that taught it: a hook that skips its question while the
-session's working directory holds the files the session is editing. A
-`cd` into a subdirectory to search there carried over, and the hook asked
-about a read in a session it was meant to leave alone:
-
-```
-❌ cd <repo>/<subdir> && grep -n <pattern> <file>
-✅ grep -n <pattern> <repo>/<subdir>/<file>
-```

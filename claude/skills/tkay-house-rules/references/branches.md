@@ -55,14 +55,6 @@ reword below HEAD, and none lists one among its alternatives - even when
 a review's call on a commit is to squash or reword it, and even when the
 branch was never pushed. The one line before the commit
 says which commit the change would belong in; the change lands on top.
-The case that taught it, a review's nice-to-haves fixed on a branch that
-was never pushed:
-
-```
-❌ Fold the refusal fix into commit 2 and trim its Change section by one
-   rebase: run it, with squash and reword allowed for commit 2 only?
-✅ The refusal fix belongs in commit 2; it lands on top as its own commit.
-```
 
 **On a branch of my own, already pushed changes nothing**: a branch I
 created is mine alone and I force-push it, so a commit already on the
@@ -140,10 +132,6 @@ nothing.
 - **Never skip a commit because its diff holds no source file.** An
   embedded file, a generated file or a build config breaks the build as
   surely as code, and no list of build inputs written here stays complete.
-
-The case that taught it: a plain replay onto a new base merged a gauge the
-base had added cleanly into commits that no longer compiled, and git
-reported success.
 
 **A branch someone else also pushes to or builds on keeps what is already on
 its remote**: rewriting it breaks their copy, so ask before touching any
