@@ -35,6 +35,12 @@ does, and `--selftest` runs its cases where it has one.
   command can change, as `hooks/command_parser.py` rates it; the parser's
   docstring gives the config, `~/.config/tkay-tools.json`, and the
   extension it names.
+- **`hooks/repo_writes.py`** denies, in every session, a shell command
+  that writes a file inside a git repo - a redirect, a heredoc sent into
+  a file, `tee`, an in-place editor, inline Python that opens one for
+  writing - with a reason that says to use the Edit or Write tool. A deny
+  goes back to the session; the prompt such a write draws waits for me,
+  and stops a goal nobody is watching.
 - **`python3 hooks/decide.py [--open] <command>`** prints what the Bash
   hooks of every `tkay-` skill in the folder this one sits in would decide
   for a command, without running it.

@@ -49,9 +49,27 @@ and the goal's checker both read it first.
    targets, its CI test jobs, scheduled and manual ones included - mapped
    to the paths the branch changes, each in or out with its reason, and
    shown to me before handover. CI's own job commands are preferred to a
-   hand-picked subset; one the goal's author is unsure of runs, and the
-   repo's quick unit command always does. Each runs in its checkout by
-   the tool's own directory flag, or `env -C <checkout>` for a script
+   hand-picked subset, except as the next paragraph narrows one; one the
+   goal's author is unsure of runs, and the repo's quick unit command
+   always does.
+   **A suite that takes longer than about half an hour is scoped to the
+   branch**: its CI command, narrowed by the runner's own filter to the
+   tests that touch what the branch changes, each group of tests in or
+   out with its reason, shown to me with the inventory. The whole suite
+   is the CI's to run: a night spent on the tests the filter leaves out
+   is the CI's to spend, and their failures cost a rerun. A filter that
+   selects most of the suite is no narrowing, and the budget alone bounds
+   that run.
+   **Each suite gets a time budget, written into the goal**: its last
+   known run time - the CI job's, or a log on disk - and half as much
+   again. A narrowed suite has never run, so its budget is the whole
+   suite's run time scaled by the share its selected tests take in the
+   CI's per-test timings, plus the set-up time the whole suite's log
+   shows, when it shows one, and half as much again, shown to me beside
+   the filter.
+   With no run time known, or no per-test timings for a narrowed suite,
+   I am asked for one before handover. Each runs in its checkout by the
+   tool's own directory flag, or `env -C <checkout>` for a script
    that has none, and is shown to test the branch before handover - the
    step that runs its tests read, or the suite started and its first
    lines checked. A claim about where a script runs its tests is never
@@ -109,7 +127,9 @@ starts. Every other gap stays the run's to decide and record.
 
 Ask me only for that and for what none of this answers - the repo, the
 files that must never be staged, and, when step 4 cannot settle it, the
-branch - besides the suite list, a connection step 6 finds down,
+branch - besides the suite list, the run time of a suite that has none
+known, or the budget of a narrowed suite whose per-test timings the CI
+does not keep, a connection step 6 finds down,
 automatic compaction step 7 finds off, and what step 8 puts to me.
 
 **The goal is written into a markdown file in a scratch directory that
@@ -307,10 +327,18 @@ harness's cap on a `/goal` condition.
   with no attempt spent on it. A failure the run cannot trace to the
   code gets no fix commit: it is rerun once at the same commit with
   nothing changed, and goes in the report as "passed on rerun, no change"
-  or as waiting on me. Anything else gets up to three fix attempts per
-  finding or failing suite - an attempt amends the one before it while
-  that one is HEAD - and after the third goes in the report as waiting on
-  me. Either way the run carries on with the work that does not need it.
+  or as waiting on me. **A rerun that can show nothing new is not run to
+  the end**: the rerun is skipped when every failure of the first run
+  shows one error of a tool the repo does not build - the container
+  runtime, a socket, a full disk - and the baseline already at hand does
+  not show it, or none is at hand; and a rerun is stopped at its first
+  failure that repeats the first run's. Such a suite goes in the report
+  as waiting on me, with the error it showed or the failure it repeated;
+  it is not judged, so no run at the fork point is made for it.
+  Anything else gets up to three fix attempts per finding or failing
+  suite - an attempt amends the one before it while that one is HEAD -
+  and after the third goes in the report as waiting on me. Either way
+  the run carries on with the work that does not need it.
 - **A suite's failures are read against a baseline: the same suite on the
   default branch.** A test that fails the same way there was failing
   before the branch, whatever the branch touched: it is reported with the
@@ -340,7 +368,18 @@ harness's cap on a `/goal` condition.
   the machine awake (`caffeinate -i` on a Mac), each with its log in a
   scratch directory that outlives the session. Each failure gets a
   dedicated fix commit and a rerun of that suite, under the three-attempt
-  rule above.
+  rule above. **A suite past its time budget is stopped**, by the
+  runner's own time limit where it has one, and otherwise by `kill <pid>`
+  of the suite's own process, whose pid the run keeps - not a wrapper's:
+  on a Mac `caffeinate -i -w <pid>`, started on the suite's pid, holds
+  the machine awake without wrapping it - run outside the sandbox
+  where the harness sandboxes shell commands, since a sandboxed command
+  signals only what it started itself. Never a kill by name, which draws
+  a prompt. The suite goes in the report as waiting on me, with its log
+  so far and how far it got, and what it started and left up is listed
+  under "Left running": a suite still running is no state the run may
+  stop in, so one with no limit holds the whole run for as long as it
+  takes.
 - **A suite proves it tested the branch.** Within its first minutes its
   log, or the working directory of its processes, shows which checkout
   and commit it tests; one testing anything else is stopped and started
@@ -419,7 +458,9 @@ harness's cap on a `/goal` condition.
   - **The tokens line says what the run spent**, read once when it stops
     from the transcripts Claude Code keeps under the `projects` folder of
     its config folder: the session's own `<session id>.jsonl`, and every
-    agent's in the `<session id>/subagents` folder beside it. Each reply
+    agent's `agent-*.jsonl` under the `<session id>/subagents` folder
+    beside it, at any depth, since a workflow keeps its agents' transcripts
+    in folders of its own below that one. Each reply
     is counted once by its message id, since one reply is written on
     several lines, and each kind of token is summed from its `usage`:
 
@@ -455,7 +496,8 @@ harness's cap on a `/goal` condition.
     the plan's "Decided while executing", in plain words.
   - **Suites** gives each suite's result on the branch: passed, failing
     only as its baseline does, failed, or waiting on me, and a suite that
-    passed only on a rerun says so, each with the tree it ran on, as
+    passed only on a rerun says so, as does one that ran through a filter,
+    with the filter, each with the tree it ran on, as
     its entry in the test record names it. A failed suite says which failures are the branch's and which its
     baseline already has, and names the baseline's commit.
   - **Left running** lists every resource the run started that is still

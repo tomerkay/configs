@@ -24,7 +24,10 @@ the run keeps none, and the run carries on with the rest.
 - **A file is edited with the edit or write tool**, never `sed -i`,
   `perl -pi` or a redirect into it - a commit message included: it is
   written with the write tool, then committed with `git -C <repo> commit
-  -F <its full path>`.
+  -F <its full path>`. An inline script that rewrites a file - `python3 -`
+  fed a heredoc, `python3 -c` - is the same shell write. The skill's
+  `repo_writes` hook denies the ones it can see, in every session; the
+  rule holds whether the hook sees a command or not.
 - **A banned shape is never what stands between the run and its
   purpose.** When a step's only shape is one these rules ban, the run
   finds a route that keeps both - the flags above - and only when none

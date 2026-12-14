@@ -1,0 +1,361 @@
+#!/usr/bin/env python3
+"""PreToolUse hook on Bash: denies a shell command that writes a file inside a git repo,
+in every session, with a reason that says to use the Edit or Write tool.
+
+A file in a repo is changed with the Edit or Write tool, which shows the change as a diff.
+A shell write into one - a redirect, a heredoc sent into a file, `tee`, an in-place
+editor, an inline Python script that opens a file for writing - draws a permission prompt
+instead, and a goal running with nobody there stops on it. A deny goes back to the
+session, which retries with the tool.
+
+It refuses:
+
+1. A redirect, `tee` or in-place editor (`sed -i`, `perl -pi`) whose target lies inside a
+   git repo, read from the parser's file_writes, which follows a `cd` and an `env -C`. A
+   copy, a move or a delete into a repo is how work installs, and passes.
+2. Inline Python - `python3 -c <code>`, or a script read from standard input - whose code
+   writes a file inside a repo. The check reads the code's text: `open(..., "w")` and its
+   other write modes, `write_text` and `write_bytes`, each judged by the path it takes -
+   the string it names, or the strings assigned to the name it is given. A call whose
+   path the text does not give counts when the run starts inside a repo. A write made
+   another way passes unseen, as does a script file run by its path.
+
+It never changes a call's input. A config that fails to load denies every call, as does
+a crash.
+
+Config, `~/.config/<skill>.json`: `hooks.repo_writes` switches it off.
+
+`repo_writes.py --selftest` runs its cases; `--decide [--open] <command>` prints what it
+decides for one Bash command.
+"""
+
+import os
+import re
+import sys
+
+from command_parser import (
+    CHDIR_PROGRAMS, HARMLESS_TARGETS, IN_PLACE_EDITORS, PYTHON_RE, REDIRECT,
+    SHELL_EXPANSION_CHARS, UnsplittableLine, cd_target, file_writes, invocations_with_moves,
+    python_run, top_level_segments, with_assigned_path,
+)
+from hook_support import DENY, ConfigError, config_path, decide_cli, load_config, run_hook
+
+HOOK = "repo_writes"
+
+SHELL_WRITE_REASON = (
+    "A shell write into a file inside a git repo - a redirect, a heredoc sent into a file, "
+    "tee, sed -i or perl -pi - draws a permission prompt. Change the file with the Edit "
+    "tool, or write it with the Write tool. Output kept for later goes to a file outside "
+    "every repo.")
+INLINE_PYTHON_REASON = (
+    "Inline Python that opens a file inside a git repo for writing draws a permission "
+    "prompt. Change the file with the Edit tool, one Edit call per change, or write it "
+    "with the Write tool; inline Python that only reads and prints is fine.")
+
+# The writers of file_writes that are shell writes: a copy, a move or a delete into a repo
+# is how work installs.
+SHELL_WRITERS = {REDIRECT, "tee"} | IN_PLACE_EDITORS
+# Python code that writes a file: open() with a mode that writes, or pathlib's writers.
+PYTHON_WRITE_RE = re.compile(
+    r"""\bopen\s*\([^)]*,\s*(?:mode\s*=\s*)?["'](?:[wax]|r\+)|\.write_(?:text|bytes)\s*\(""")
+# The same open(), when its first argument is one plain word or string: that argument.
+OPEN_TARGET_RE = re.compile(r"""\bopen\s*\(\s*([^,()]+?)\s*,""")
+# What a pathlib writer is called on, when it is a name or a Path of one string.
+RECEIVER_RE = re.compile(r"""(Path\(\s*["'][^"'\n]+["']\s*\)|[A-Za-z_]\w*)\s*$""")
+STRING_RE = re.compile(r"""(?:Path\(\s*)?["']([^"'\n{}]+)["'](?:\s*\))?""")
+NAME_RE = re.compile(r"[A-Za-z_]\w*")
+
+
+def inside_repo(path, folder):
+    """True when path, opened from folder, lies inside a git work tree: any folder above
+    it holds a `.git`. Every repo counts, whatever rules another hook keeps for which
+    repos it guards."""
+    if path in HARMLESS_TARGETS:
+        return False
+    path = os.path.expanduser(path)
+    if not os.path.isabs(path):
+        path = os.path.join(folder, path)
+    folder = os.path.realpath(os.path.dirname(path))
+    while True:
+        if os.path.exists(os.path.join(folder, ".git")):
+            return True
+        parent = os.path.dirname(folder)
+        if parent == folder:
+            return False
+        folder = parent
+
+
+def shell_writes_into_repo(command, cwd):
+    """True when a redirect, a tee or an in-place editor writes a file inside a repo. A
+    target only the shell knows - one still holding a `$` or a backtick, or a relative
+    one after a cd that may not stick - is not judged, and a line the lexer cannot split
+    is read no further."""
+    try:
+        for path, folder, writer in file_writes(with_assigned_path(command), cwd):
+            if writer not in SHELL_WRITERS or SHELL_EXPANSION_CHARS & set(path):
+                continue
+            if folder is None and not os.path.isabs(os.path.expanduser(path)):
+                continue
+            if inside_repo(path, folder):
+                return True
+    except UnsplittableLine:
+        pass
+    return False
+
+
+def inline_python_runs(command, cwd):
+    """(code, folder) for every inline Python run in the command: each `-c` argument, and,
+    when one reads its script from standard input, every heredoc body. folder is where the
+    run starts, following each cd the command's own shell runs, or None when only the
+    shell knows."""
+    runs, stdin_folders = [], []
+    here = cwd
+    for prog, args, moves in invocations_with_moves(command):
+        if prog in CHDIR_PROGRAMS:
+            if moves:
+                here = cd_target(here, prog, args)
+            continue
+        if not PYTHON_RE.fullmatch(prog) or python_run(args) is not None:
+            continue
+        inline = [args[i + 1] for i, a in enumerate(args[:-1])
+                  if a.startswith("-") and not a.startswith("--") and a.endswith("c")]
+        runs += [(code, here) for code in inline]
+        if not inline:
+            stdin_folders.append(here)
+    if stdin_folders:
+        bodies = []
+        top_level_segments(command, bodies)
+        runs += [(command[start:end], stdin_folders[0]) for start, end in bodies]
+    return runs
+
+
+def written_paths(code):
+    """For each write call in the code, the paths it may write, as the code's text gives
+    them: the string the call names, or every string assigned to the name it takes. None
+    for a call whose path the text does not give - one built by a call, an expression
+    or an f-string."""
+    for write in PYTHON_WRITE_RE.finditer(code):
+        if write.group().startswith("."):
+            found = RECEIVER_RE.search(code, 0, write.start())
+        else:
+            found = OPEN_TARGET_RE.match(code, write.start())
+        target = found.group(1) if found else ""
+        string = STRING_RE.fullmatch(target)
+        if string:
+            yield [string.group(1)]
+        elif NAME_RE.fullmatch(target):
+            assigned = re.findall(
+                rf"""(?m)^\s*{target}\s*=\s*(?:Path\(\s*)?["']([^"'\n{{}}]+)["']\s*\)?\s*$""",
+                code)
+            yield assigned or None
+        else:
+            yield None
+
+
+def inline_python_writes_into_repo(command, cwd):
+    """True when inline Python in the command writes a file inside a repo: a write call
+    whose path lies in one, or, for a call whose path the code's text does not give, a
+    run that starts inside one. A relative path counts from where the run starts, and is
+    not judged when only the shell knows where that is."""
+    for code, folder in inline_python_runs(command, cwd):
+        for paths in written_paths(code):
+            if paths is None:
+                paths = ["x"]
+            for path in paths:
+                if folder is None and not os.path.isabs(os.path.expanduser(path)):
+                    continue
+                if inside_repo(path, folder):
+                    return True
+    return False
+
+
+def decide_bash(command, cwd):
+    """The deny for the writes the command holds, as (DENY, reason), or None."""
+    reasons = []
+    if shell_writes_into_repo(command, cwd):
+        reasons.append(SHELL_WRITE_REASON)
+    if inline_python_writes_into_repo(command, cwd):
+        reasons.append(INLINE_PYTHON_REASON)
+    return (DENY, " ".join(reasons)) if reasons else None
+
+
+def decide(payload, config_file=None):
+    if payload.get("tool_name") != "Bash":
+        return None
+    try:
+        config = load_config(config_file or config_path(__file__))
+    except ConfigError as exc:
+        return (DENY, f"{HOOK} failed closed: {exc}")
+    if not config.switched_on(HOOK):
+        return None
+    tool_input = payload.get("tool_input")
+    if not isinstance(tool_input, dict) or not isinstance(tool_input.get("command"), str):
+        raise ValueError("Bash call without a command string")
+    return decide_bash(tool_input["command"], payload.get("cwd") or os.getcwd())
+
+
+# ----- CLI --------------------------------------------------------------------------------
+
+def decide_command(command, _gate_open):
+    try:
+        if not load_config(config_path(__file__)).switched_on(HOOK):
+            return "off"
+    except ConfigError:
+        pass
+    return decide({"tool_name": "Bash", "tool_input": {"command": command},
+                   "cwd": os.getcwd()})
+
+
+def selftest():
+    import json
+    import subprocess
+    import tempfile
+
+    from hook_support import output
+
+    failures = total = 0
+
+    def check(label, got, expected):
+        nonlocal failures, total
+        ok = got == expected
+        failures += not ok
+        total += 1
+        print(f"{'ok  ' if ok else 'FAIL'} {label} -> {got}" + ("" if ok else f" (want {expected})"))
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = os.path.realpath(tmp)
+        repo, outside = os.path.join(tmp, "repo"), os.path.join(tmp, "scratch")
+        os.makedirs(os.path.join(repo, "sub"))
+        os.makedirs(outside)
+        subprocess.run(["git", "init", "-q", repo], check=True)
+        config = os.path.join(tmp, "config.json")
+        with open(config, "w") as f:
+            json.dump({}, f)
+
+        def reasons(command, cwd=outside):
+            got = decide({"tool_name": "Bash", "tool_input": {"command": command},
+                          "cwd": cwd}, config)
+            if got is None:
+                return set()
+            return {name for name, reason in (("shell", SHELL_WRITE_REASON),
+                                              ("python", INLINE_PYTHON_REASON))
+                    if reason in got[1]}
+
+        # (label, command, cwd, the kinds of write it holds)
+        cases = [
+            # shell writes
+            ("redirect into a repo", f"echo x > {repo}/f.txt", outside, {"shell"}),
+            ("append into a repo", f"echo x >> {repo}/sub/f.txt", outside, {"shell"}),
+            ("relative redirect from a repo", "go test ./... > out.log", repo, {"shell"}),
+            ("heredoc into a repo file", f"cat >> {repo}/t.go <<'EOF'\nx\nEOF", outside,
+             {"shell"}),
+            ("tee into a repo", f"echo x | tee {repo}/f", outside, {"shell"}),
+            ("tee moved into a repo by env -C", f"echo x | env -C {repo} tee f", outside,
+             {"shell"}),
+            ("sed -i in a repo", f"sed -i '' 's/a/b/' {repo}/f", outside, {"shell"}),
+            ("perl -pi in a repo", f"perl -pi -e 's/a/b/' {repo}/f", outside, {"shell"}),
+            ("redirect after a cd into a repo", f"cd {repo} && make > build.log", outside,
+             {"shell"}),
+            ("redirect to an assigned path outside",
+             f"P={outside}/x.patch; cd {repo} && git diff > $P", outside, set()),
+            ("redirect into a new folder in a repo", f"echo x > {repo}/new/f", outside,
+             {"shell"}),
+            ("heredoc to a path in a variable, run in a repo",
+             f"D={outside}/spike; cat > $D/probe.yaml <<'EOF'\nx: 'y'\nEOF", repo, set()),
+            ("log to a path in a variable, run in a repo",
+             f"L={outside}/logs; R={repo}\n{{ git -C $R status; }} > $L/x.log 2>&1", repo,
+             set()),
+            ("stdin script, relative path, after a cd out of the repo",
+             f"cd {outside} && python3 - <<'EOF'\nopen(\"n.md\",\"w\").write(\"x\")\nEOF",
+             repo, set()),
+            ("stdin script, relative path, after a cd into the repo",
+             f"cd {repo}/sub && python3 - <<'EOF'\nopen(\"n.go\",\"w\").write(\"x\")\nEOF",
+             outside, {"python"}),
+            ("redirect outside every repo", f"go -C {repo} test ./... > {outside}/t.log 2>&1",
+             outside, set()),
+            ("relative redirect after env -C", f"env -C {repo} make > {outside}/m.log",
+             outside, set()),
+            ("stderr to null from a repo", "ls 2>/dev/null", repo, set()),
+            ("sed without -i in a repo", f"sed 's/a/b/' {repo}/f", outside, set()),
+            ("cp into a repo", f"cp {outside}/a {repo}/f", outside, set()),
+            ("mv into a repo", f"mv {outside}/a {repo}/f", outside, set()),
+            ("git commit from a message file",
+             f"git -C {repo} commit -F {outside}/msg.txt", outside, set()),
+            # inline Python
+            ("stdin script rewriting a repo file",
+             f"python3 - <<'EOF'\np=\"{repo}/api.go\"\ns=open(p).read()\n"
+             "open(p,\"w\").write(s)\nEOF", outside, {"python"}),
+            ("stdin script, relative path, run in a repo",
+             "python3 - <<'EOF'\np=\"x_test.go\"\ns=open(p).read()\n"
+             "open(p, 'w').write(s)\nEOF", repo, {"python"}),
+            ("-c script appending to a repo file",
+             f"python3 -c 'open(\"{repo}/f\", \"a\").write(\"x\")'", outside, {"python"}),
+            ("write_text on a repo path",
+             f"python3 - <<'EOF'\nfrom pathlib import Path\nPath(\"{repo}/f\")"
+             ".write_text(\"x\")\nEOF", outside, {"python"}),
+            ("open with mode keyword",
+             f"python3 -c 'open(\"{repo}/f\", mode=\"w\")'", outside, {"python"}),
+            ("stdin script writing outside every repo",
+             f"python3 - <<'EOF'\nopen(\"{outside}/f\",\"w\").write(\"x\")\nEOF", repo, set()),
+            ("stdin script reading a repo file, writing outside, run in a repo",
+             f"python3 - <<'EOF'\ns=open(\"{repo}/api.go\").read()\n"
+             f"open(\"{outside}/out.txt\",\"w\").write(s)\nEOF", repo, set()),
+            ("stdin script writing to an assigned path outside, run in a repo",
+             f"python3 - <<'EOF'\nsrc=\"{repo}/api.go\"\nout=\"{outside}/out.txt\"\n"
+             "open(out,\"w\").write(open(src).read())\nEOF", repo, set()),
+            ("stdin script writing to an assigned repo path",
+             f"python3 - <<'EOF'\np=\"{repo}/api.go\"\ns=open(p).read()\n"
+             "with open(p, \"w\") as f:\n    f.write(s)\nEOF", outside, {"python"}),
+            ("write to a path the code builds, beside an unrelated string, in a repo",
+             "python3 - <<'EOF'\nimport os\nx=\"/x\"\n"
+             "open(os.environ[\"T\"],\"w\").write(x)\nEOF", repo, {"python"}),
+            ("write to a path the code builds, run outside every repo",
+             "python3 - <<'EOF'\nimport os\nopen(os.environ[\"T\"],\"w\").write(\"x\")\nEOF",
+             outside, set()),
+            ("write_text on a name assigned a repo Path",
+             f"python3 - <<'EOF'\nfrom pathlib import Path\np = Path(\"{repo}/f\")\n"
+             "p.write_text(\"x\")\nEOF", outside, {"python"}),
+            ("stdin script that only reads, in a repo",
+             "python3 - <<'EOF'\nprint(open(\"x.go\").read())\nEOF", repo, set()),
+            ("-c script that only prints, in a repo", "python3 -c 'print(1)'", repo, set()),
+            ("relative write, run outside every repo",
+             "python3 -c 'open(\"f\",\"w\")'", outside, set()),
+            ("a script file run by its path", f"python3 {outside}/fix.py {repo}/f", repo,
+             set()),
+            ("python -m in a repo", "python3 -m pytest -q", repo, set()),
+            ("heredoc to another program naming open()",
+             f"cat <<'EOF'\nopen(\"{repo}/f\",\"w\")\nEOF", outside, set()),
+            # both at once
+            ("inline Python and a redirect",
+             f"python3 -c 'open(\"{repo}/f\",\"w\")' > {repo}/log", outside,
+             {"shell", "python"}),
+            # plain reads
+            ("plain read", f"git -C {repo} log --oneline -3", outside, set()),
+            ("pipe", f"grep -rn x {repo} | head", outside, set()),
+        ]
+        for label, command, cwd, want in cases:
+            check(label, reasons(command, cwd), want)
+
+        check("other tools pass", decide({"tool_name": "Read", "tool_input": {}}, config), None)
+        with open(config, "w") as f:
+            json.dump({"hooks": {HOOK: False}}, f)
+        check("switched off", reasons(f"echo x > {repo}/f"), set())
+        with open(config, "w") as f:
+            f.write("{not json")
+        got = decide({"tool_name": "Bash", "tool_input": {"command": "ls"}}, config)
+        check("broken config fails closed", (got[0], got[1].startswith(HOOK)), (DENY, True))
+
+    out = output({"tool_name": "Bash", "tool_input": {}},
+                 lambda p: decide(p, "/nonexistent/config.json"), HOOK)["hookSpecificOutput"]
+    check("malformed Bash call fails closed",
+          (out["permissionDecision"], out["permissionDecisionReason"].startswith(HOOK)),
+          (DENY, True))
+    print(f"\n{total - failures}/{total} passed")
+    return failures == 0
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--selftest"]:
+        sys.exit(0 if selftest() else 1)
+    if not decide_cli(sys.argv[1:], decide_command):
+        run_hook(decide, HOOK)

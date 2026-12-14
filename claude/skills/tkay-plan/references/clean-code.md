@@ -1272,6 +1272,107 @@ implementation; no plausible bug that breaks it means it is noise. Delete
 either. A few sharp tests beat many shallow ones - "Effort must be
 proportional to the change" applies to tests too.
 
+## An assertion that holds for a wrong answer checks nothing
+
+**Assert exactly what the caller relies on.** An assertion loose enough to
+hold for a wrong answer lets through the bug it was written for. Exact
+means the fields the contract names, not the whole object: the snapshot
+smell above still holds.
+
+- truthiness or a size where the value is known: `assert result`,
+  `assert len(rows) > 0`
+- "it did not raise" as the whole test, when the call returns or changes
+  something a caller reads
+- an error matched by its base class and nothing else:
+  `pytest.raises(Exception)` with no `match=`, a Go `err != nil` where the
+  contract is `errors.Is(err, ErrNotFound)`
+- the value a mock was told to return, read back through the code under
+  test - it proves the mock works
+- a membership check where the order or the count is the contract
+
+```python
+# ❌ passes when the parser fills one field and drops the rest
+assert parse(line)
+
+# ✅ fails on any field the parser gets wrong
+assert parse(line) == Record(pod="a", status=Status.FAILED, latency_ms=12)
+```
+
+## Each test shows one behaviour and nothing else
+
+**A reader sees what a test proves from the test alone**, with nothing in
+it to read past.
+
+- **Cases that differ only in their data are one table**: pytest
+  `parametrize`, a Go table with a `t.Run` per row, `rstest` cases in Rust.
+  Copied test bodies drift: a fix lands in some copies and not the rest.
+- **Setup holds only what the assertion depends on.** A fixture that builds
+  the whole world for every test hides which part matters. Defaults come
+  from a builder or a factory, and the test spells out only the values it
+  is about.
+- **A helper builds the inputs or runs the steps, never hides the
+  assertion.** A test whose body is one `check_case(...)` call says nothing
+  about what broke when it goes red.
+- **One test per behaviour, not per function.** Two tests that fail on the
+  same bug and pass on the same fix are one test too many.
+
+```python
+# ❌ one body three times; a fix to one copy misses the others
+def test_timeout_is_transient(): ...
+def test_reset_is_transient(): ...
+def test_dns_failure_is_transient(): ...
+
+# ✅ one behaviour, its cases in a table
+@pytest.mark.parametrize(
+    "error", [TimeoutError(), ConnectionResetError(), socket.gaierror()]
+)
+def test_network_errors_are_transient(error):
+    assert classify(error) is Outcome.TRANSIENT
+```
+
+## The same code gives the same result
+
+**A test passes or fails on the code alone**: on any machine, in any
+order, alone or in the suite. A test that sometimes goes red on correct
+code teaches everyone to rerun red, and the real failure hides among the
+reruns. It is fixed or deleted, never retried.
+
+- **No sleep to wait for something.** Wait on the thing itself - a future,
+  a queue item, an event, a poll with a deadline that fails loudly. In
+  asyncio, await the task or an `asyncio.Event`; an `asyncio.sleep` only
+  hopes the other coroutine has run.
+- **The clock is a dependency**, injected or frozen - `time-machine` or
+  `freezegun` in Python, a fake clock in Go, tokio's paused time in Rust -
+  never read live and compared against.
+- **Randomness is seeded**, and the seed is printed on a failure so the
+  case replays. Property-based tools do both already.
+- **No test depends on another having run.** Each builds its own state and
+  leaves none behind: no module-level mutable state, a temporary directory
+  from the framework (`tmp_path`, `t.TempDir()`), no fixed port or path
+  that two tests share.
+- **A retry on a test is the flake written down.** Find the race and fix
+  the code or the test.
+
+## The repo's idiom first, then the language's
+
+**A new test reads like the tests beside it.** Before the first test in a
+repo, read its existing ones - their layout, runner, fixtures, helpers and
+names - and follow them, even where you would choose otherwise. A better
+pattern is proposed on its own, never brought in by one new test. With no
+tests to follow, the language's idiom:
+
+- **Python**: pytest with plain `assert`, which prints both sides on a
+  failure; fixtures for setup, `parametrize` for cases,
+  `pytest.raises(..., match=...)` for errors; async tests through the
+  async plugin the repo uses.
+- **Go**: the standard `testing` package; table-driven tests with a `t.Run`
+  per case; `t.Helper()` in a helper, so a failure points at the test's
+  line; `t.Cleanup` and `t.TempDir()`; a test of the exported API alone in
+  the `_test` package, which keeps it black box.
+- **Rust**: unit tests in a `#[cfg(test)] mod tests` beside the code, tests
+  of the public API under `tests/`, and `assert_eq!` over
+  `assert!(a == b)`, so a failure prints both sides.
+
 ---
 
 # Enums over strings

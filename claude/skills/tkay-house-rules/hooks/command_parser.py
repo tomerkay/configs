@@ -2417,24 +2417,50 @@ PATH_WRITERS = {"mkdir", "touch", "tee", "truncate", "rm"}
 IN_PLACE_EDITORS = {"sed", "gsed", "perl", "ruby"}
 
 
+# The writer file_writes names for a redirect, which no program makes.
+REDIRECT = ">"
+
+
+class UnsplittableLine(ValueError):
+    """A line of the command the lexer cannot split, so its writes are unknown."""
+
+    def __init__(self, line):
+        super().__init__(line)
+        self.line = line
+
+
 def changes_file(command, matches, name, cwd):
-    """True when a redirect, or a writer the command names, changes a file `matches` takes:
-    the target of a cp, mv, ln, install or rsync, and the file each source lands as when
-    that target is a folder; the sources of an mv; the of= of a dd; the path of a tee,
-    touch, truncate or rm; or a file an in-place editor rewrites. A copy from one only reads
-    it. A relative folder target counts from where the writer runs: the line's working
-    directory, which follows every cd the line's own shell runs, never one a child wrapper
-    runs, and is unknown after one that may not stick, then moved by any env -C ahead of the
-    writer. A line the lexer cannot split changes one when it holds `name`."""
+    """True when a write file_writes finds changes a file `matches` takes. A line the lexer
+    cannot split changes one when it holds `name`."""
+    try:
+        return any(matches(path) for path, _, _ in file_writes(command, cwd))
+    except UnsplittableLine as exc:
+        return name in exc.line
+
+
+def file_writes(command, cwd):
+    """(path, folder, writer) for each file a redirect, or a writer the command names,
+    changes, line by line: the target of a cp, mv, ln, install or rsync, and the file each
+    source lands as when that target is a folder; the sources of an mv; the of= of a dd;
+    the path of a tee, touch, truncate or rm; or a file an in-place editor rewrites. A copy
+    from one only reads it. writer is REDIRECT or the program's name; path is as written,
+    and folder is where a relative one counts from, or None when only the shell knows.
+
+    That folder is the line's working directory, which follows every cd the line's own
+    shell runs, never one a child wrapper runs, and is unknown after one that may not
+    stick, then for a writer moved by any env -C ahead of it; a redirect counts from the
+    shell's own. A line the lexer cannot split raises UnsplittableLine once the lines
+    before it are read."""
     here = cwd
     for line in command_lines(command):
         try:
-            segments, targets, apart, _ = parse_line(line)
+            segments, targets, apart, target_at = parse_line(line)
         except ValueError:
-            return name in line
-        if any(matches(t) for t in targets):
-            return True
+            raise UnsplittableLine(line) from None
+        # The shell's working directory as each segment starts, and after the last.
+        heres, writes = [], []
         for words, moves in zip(segments, cd_sticks(segments, apart)):
+            heres.append(here)
             raw, at = words, env_chdir(here, words)
             words = strip_prefix(words)
             if not words:
@@ -2465,9 +2491,11 @@ def changes_file(command, matches, name, cwd):
                 paths = positionals(args)
             else:
                 continue
-            if any(matches(p) for p in paths):
-                return True
-    return False
+            writes += [(p, at, prog) for p in paths]
+        heres.append(here)
+        for target, k in zip(targets, target_at):
+            yield target, heres[k], REDIRECT
+        yield from writes
 
 
 def config_file_matcher(config_path):
