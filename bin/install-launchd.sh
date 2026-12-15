@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Register sync-configs.sh with launchd so it runs at 12:00 and 18:00 while
+# Register sync-configs.sh with launchd so it runs at 12:00 and 17:00 while
 # this user is logged in. Re-running replaces the agent. See README.md.
 
 set -euo pipefail
@@ -24,7 +24,7 @@ cat >"$PLIST" <<PLIST
     <key>StartCalendarInterval</key>
     <array>
       <dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>0</integer></dict>
-      <dict><key>Hour</key><integer>18</integer><key>Minute</key><integer>0</integer></dict>
+      <dict><key>Hour</key><integer>17</integer><key>Minute</key><integer>0</integer></dict>
     </array>
     <key>StandardErrorPath</key><string>$REPO/sync-configs.log</string>
 </dict>
