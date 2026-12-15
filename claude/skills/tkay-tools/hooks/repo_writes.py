@@ -325,6 +325,46 @@ def selftest():
             ("python -m in a repo", "python3 -m pytest -q", repo, set()),
             ("heredoc to another program naming open()",
              f"cat <<'EOF'\nopen(\"{repo}/f\",\"w\")\nEOF", outside, set()),
+            # writes the check does not see: each passes, and the docstring says so
+            ("unseen: Path.open on a repo path",
+             f"python3 - <<'EOF'\nfrom pathlib import Path\n"
+             f"Path(\"{repo}/f\").open(\"w\").write(\"x\")\nEOF", outside, set()),
+            ("unseen: open() on a path a nested call builds",
+             f"python3 - <<'EOF'\nimport os\n"
+             f"open(os.path.join(\"{repo}\", \"f\"), \"w\").write(\"x\")\nEOF", outside,
+             set()),
+            ("unseen: a redirect inside bash -c, in a repo", "bash -c 'echo x > f'", repo,
+             set()),
+            # a path the code's text gives in a spelling the patterns miss: the run's
+            # folder decides, so each passes outside a repo and is denied inside one
+            ("spelling: a comment after the assigned path",
+             f"python3 - <<'EOF'\np = \"{repo}/f\"  # the file\n"
+             "open(p, \"w\").write(\"x\")\nEOF", outside, set()),
+            ("spelling: the path assigned on the -c line",
+             f"python3 -c 'p=\"{repo}/f\"; open(p,\"w\")'", outside, set()),
+            ("spelling: a pathlib.Path assignment",
+             f"python3 - <<'EOF'\nimport pathlib\np = pathlib.Path(\"{repo}/f\")\n"
+             "p.write_text(\"x\")\nEOF", outside, set()),
+            ("spelling: Path(name).write_text",
+             f"python3 - <<'EOF'\nfrom pathlib import Path\np = \"{repo}/f\"\n"
+             "Path(p).write_text(\"x\")\nEOF", outside, set()),
+            ("spelling: a loop over the path",
+             f"python3 - <<'EOF'\nfor p in [\"{repo}/f\"]:\n"
+             "    open(p, \"w\").write(\"x\")\nEOF", outside, set()),
+            ("spelling: a comma in the path",
+             f"python3 -c 'open(\"{repo}/a,b\", \"w\")'", outside, set()),
+            ("spelling: open with keyword arguments",
+             f"python3 -c 'open(file=\"{repo}/f\", mode=\"w\")'", outside, set()),
+            ("spelling: a loop over the path, run in a repo",
+             "python3 - <<'EOF'\nfor p in [\"f\"]:\n    open(p, \"w\").write(\"x\")\nEOF",
+             repo, {"python"}),
+            # targets only the shell knows are not judged
+            ("skipped: a redirect to a path holding a variable, in a repo",
+             "echo x > \"$OUT/f\"", repo, set()),
+            ("skipped: a relative redirect after a cd only the shell knows, in a repo",
+             "cd \"$X\" && echo y > f", repo, set()),
+            ("skipped: a relative inline write after a cd only the shell knows, in a repo",
+             "cd \"$X\" && python3 -c 'open(\"f\",\"w\")'", repo, set()),
             # both at once
             ("inline Python and a redirect",
              f"python3 -c 'open(\"{repo}/f\",\"w\")' > {repo}/log", outside,

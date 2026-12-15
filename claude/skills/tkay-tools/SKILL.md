@@ -22,6 +22,7 @@ description: How tool calls run - shell commands, file reads and MCP tools alike
 | I ask for a goal that builds something and name no plan file | `references/plain-goal.md` and `references/goal-run.md` |
 | a command would `cd` into another directory | `references/working-directory.md` |
 | writing the description on a command's permission prompt, or a run's report | `references/human-readable.md` |
+| I ask whether we are done, what is left, or whether I can exit | `references/prompt-log.md` |
 
 **Read the reference before the call that needs it.** Never answer from
 memory of a reference you have not read this session.
@@ -41,6 +42,9 @@ does, and `--selftest` runs its cases where it has one.
   writing - with a reason that says to use the Edit or Write tool. A deny
   goes back to the session; the prompt such a write draws waits for me,
   and stops a goal nobody is watching.
+- **`hooks/prompt_log.py`** records each permission prompt a session is
+  about to show, one line per prompt in a file of the session's own; it
+  answers none. `references/prompt-log.md` says when the session reads it.
 - **`python3 hooks/decide.py [--open] <command>`** prints what the Bash
   hooks of every `tkay-` skill in the folder this one sits in would decide
   for a command, without running it.

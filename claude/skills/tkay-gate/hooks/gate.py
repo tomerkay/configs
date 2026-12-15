@@ -175,6 +175,15 @@ def writes_outside_roots(here, args):
     return True
 
 
+def saved_outside_repos(here, target):
+    """True when a file a program saves, as its text names it, lands in a gate scratch root
+    or outside the repo roots: a literal path, resolved against a known directory."""
+    path = path_from(here, target)
+    if path is None or SHELL_EXPANSION_CHARS & set(path):
+        return False
+    return inside_gate_scratch(path) or not inside_roots(path)
+
+
 def outside_repos(path):
     """True when path is a literal file in no git work tree.
 
@@ -889,6 +898,11 @@ def gate_blockers(command, cwd, run_time_dir=None):
                     split_globals(args, KUBECTL_GLOBAL_VALUE_FLAGS)[0])[:1] == ["krew"]:
                 continue
             if prog == "claude" and claude_plugin_user_scope(args):
+                continue
+            # An HTTP client saves only the files its flags name, so a word the shell builds
+            # elsewhere in it - a credential, a URL - points at no file.
+            saved = command_parser.local_file_targets(prog, args)
+            if saved and all(saved_outside_repos(here, t) for t in saved):
                 continue
             # go generate and go work sync write where directives and the workspace say, so
             # go keeps the rules above.
@@ -1941,6 +1955,18 @@ def run_selftest(fixtures):
         (False, "Bash", "xh -a u:p http://user@host/x", None),
         (False, "Bash", "xh -a u:p http://host/x k=v", None),
         (False, "Bash", "xh --verify no 'host/x?y=1'", None),
+        # An HTTP client saves only the files its flags name: a word the shell builds
+        # elsewhere in it, such as a credential, points at no file.
+        (False, "Bash", f'xh -a "u:$(cat /c/t)" GET https://h/x -o {scratch}d/p.json', None),
+        (False, "Bash", f'curl -u "u:$(cat /c/t)" https://h/x -o {scratch}d/p.json', None),
+        (False, "Bash", f'xh -a "u:$(cat /c/t)" GET https://h/x -o {rx}/p.json', DENY),
+        (False, "Bash", 'xh -a "u:$(cat /c/t)" GET https://h/x -o "$OUT"', DENY),
+        (False, "Bash", f'xh -a "u:$(cat /c/t)" GET https://h/x -o {scratch}d/p.json '
+                        f'--session {rx}/s.json', DENY),
+        (False, "Bash", f'cd {rx} && xh -a "u:$(cat /c/t)" -d https://h/x', DENY),
+        (False, "Bash", f'cd {rx} && curl -u "u:$(cat /c/t)" -O https://h/x', DENY),
+        # A write to loopback changes a local service, wherever its reply is saved.
+        (False, "Bash", f"xh POST localhost:8081/x name=x -o {scratch}d/p.json", DENY),
         (False, "Bash", "kubectl get pods --context X -n 123 > /private/tmp/claude/p", None),
         (False, "Bash", "bash -lc 'touch /etc/x'", DENY),
         (False, "Bash", f"bash {scratch}check.sh", None),

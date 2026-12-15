@@ -64,3 +64,26 @@ and is the one I skip.
 
 **A file or a link I am meant to open is named at the end of the reply
 too**, above the steps to run, as `deliverables.md` says.
+
+## A command I am to run
+
+Three recommendations, not rules, for a command a reply hands me to run:
+
+- **It is written as `! <command>`.** The `!` runs it in this session,
+  so its output lands in the conversation and you read the result
+  yourself, with nothing for me to copy back. A command meant for
+  another machine or another terminal stays bare.
+- **It is the real command, never a template.** Every path, host, name
+  and flag is the one it needs here, found by a read before the reply,
+  so it runs as pasted. A `<placeholder>` stays only for a value no read
+  of yours can find, and the reply then says which value it is and
+  where I find it: a template run as pasted fails, and one I fill in by
+  hand is one more step to get wrong.
+- **When you could run it yourself, you offer to.** A command that
+  waits on my go-ahead, and that nothing stops you from running, is put
+  to me as a ❓ proposal that you run it, with its `!` form in the steps
+  above: a yes has you run it, and a paste runs it with you watching. A
+  command you cannot run - one a sandbox, a permission rule or a hook
+  refuses you, or one a rule leaves to me alone - gets the `!` form
+  only, with one line saying why. A read you can run is run, never
+  offered.

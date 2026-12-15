@@ -1125,6 +1125,37 @@ read picks the level it needs.
   says the same of a client-side check: it is for the person, and the
   server checks regardless
   (https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html).
+- **A warning is one of two kinds, and the UI and the API agree on
+  which.** This is a recommendation, weighed against the other
+  constraints of the change, not a rule. The person acting keeps the
+  power to go ahead, and the warning makes them carry the responsibility
+  for it: with great power comes great responsibility.
+  - **A warning that something breaks is a confirmation and a named API
+    field.** Breaking is losing something someone was promised or cannot
+    get back, or stopping something that works: until a person starts it
+    again, or long enough to drop what it was doing, even when the system
+    brings it back by itself. The UI asks for a tick, a typed name or a second button, and
+    the API refuses the action without the field. A confirmation that
+    lives only in the page is skipped by every script, tool or other
+    client that calls the API.
+  - **The other way round, a field the API refuses without is a
+    confirmation in every UI that offers the action**, so the person sees
+    the stop before the click instead of an error after it.
+  - **A warning that is worth knowing but breaks nothing is shown, never
+    asked**: a cost, a slowdown or a side effect that loses nothing,
+    drops nothing in flight and stops nothing. The UI shows it and the API returns it with the
+    answer, and neither asks for a tick or a field: a stop where nothing
+    breaks is ticked unread, and teaches people to tick the ones that
+    matter unread too.
+  - **The confirmation is asked only in the run that breaks something.**
+    One check decides whether this run breaks, and the UI and the API
+    both ask on its answer, so the ordinary run of the same action goes
+    through with no tick. A tick asked on every run is ticked unread,
+    including the rare run it was for.
+  - **Breaking callers weighs heavily against a new confirmation.** A new
+    refusal turns calls that worked into errors, so on an API that
+    customers or other teams call, the pairing may lose to keeping them
+    working, or wait for a version they can move to.
 - **Stale is a fidelity, with a bound.** A reader that accepts a stale
   answer reads a cached copy with a TTL named for that reader - Cosmos DB
   calls the level [bounded staleness](https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels).

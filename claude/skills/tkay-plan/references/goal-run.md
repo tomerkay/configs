@@ -74,6 +74,11 @@ and the goal's checker both read it first.
    step that runs its tests read, or the suite started and its first
    lines checked. A claim about where a script runs its tests is never
    written into the goal unchecked.
+   **A suite started for that check is started as the run will start
+   it**: inside the sandbox, where the harness sandboxes shell commands.
+   A step that fails there because of the sandbox - a socket it cannot
+   reach, a path it may not write - is written into the goal as one to
+   run outside it, so the run does not find that out at night.
 2. **For a nightly goal, every step that would stop for a permission
    prompt** - a command a permission rule or a hook asks about, a write
    the sandbox denies, a step only I can take. Each is reshaped so it does not ask, or, when it is the
@@ -324,7 +329,13 @@ harness's cap on a `/goal` condition.
   at once, with its scenario, options and recommendation. A failure in
   code the branch's commits never touched is reported, never fixed: it
   goes in the report as likely there before the branch, waiting on me,
-  with no attempt spent on it. A failure the run cannot trace to the
+  with no attempt spent on it. **A check that fails there - a lint, a
+  build, a check command - is run on the default branch's copy of those
+  files in the same pass that finds it**, the copies read with `git
+  show` into the run's scratch, never by switching the branch, and the
+  report shows both failures side by side: "likely there before the
+  branch" is a claim until the default branch shows the same failure. A
+  failure the run cannot trace to the
   code gets no fix commit: it is rerun once at the same commit with
   nothing changed, and goes in the report as "passed on rerun, no change"
   or as waiting on me. **A rerun that can show nothing new is not run to

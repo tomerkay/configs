@@ -2606,18 +2606,24 @@ def url_is_loopback(url):
             or bool(re.fullmatch(r"127\.\d+\.\d+\.\d+", host)))
 
 
+def http_request(prog, args):
+    """The method and URL an HTTP client sends, or None for another program and for an
+    `xh --offline`, which sends nothing."""
+    if prog == "curl":
+        return curl_request(args)
+    if prog in ("xh", "http", "https"):
+        return None if has_flag(args, "--offline") else xh_request(args)
+    if prog == "wget":
+        return wget_request(args)
+    return None
+
+
 def remote_http_write(prog, args):
     """The URL of an HTTP write this invocation sends to a host that is not loopback, or None."""
-    if prog == "curl":
-        method, url = curl_request(args)
-    elif prog in ("xh", "http", "https"):
-        if has_flag(args, "--offline"):
-            return None
-        method, url = xh_request(args)
-    elif prog == "wget":
-        method, url = wget_request(args)
-    else:
+    request = http_request(prog, args)
+    if request is None:
         return None
+    method, url = request
     if method in SAFE_HTTP_METHODS or url_is_loopback(url):
         return None
     return url or "a URL the hook cannot read"
@@ -2889,6 +2895,30 @@ def writes_local_file(prog, args):
             for a in args)
         return not to_stdout and not has_flag(args, "--spider")
     return False
+
+
+def local_file_targets(prog, args):
+    """The files an HTTP client saves where it runs, as its flags name them, when saving
+    them is all it changes on this machine. None for a program that is no HTTP client this
+    reads, a request to loopback that is not a read, which changes a local service, and a
+    client that saves a file named by the server rather than the text: curl's -O, xh's
+    --download without -o."""
+    request = http_request(prog, args)
+    if request is None or (request[0] not in SAFE_HTTP_METHODS and url_is_loopback(request[1])):
+        return None
+    args = unbundled(prog, args)
+    side_files = [t for t in side_file_targets(prog, args) if t not in SIDE_FILE_SINKS]
+    if prog == "curl":
+        if has_flag(args, "-O", "--remote-name", "--remote-name-all"):
+            return None
+        return side_files + [t for t in curl_output_targets(args) if t not in STDOUT_SINKS]
+    if prog in ("xh", "http", "https"):
+        # xh and httpie spell the output flags as curl does.
+        outputs = curl_output_targets(args)
+        if has_flag(args, "-d", "--download") and not outputs:
+            return None
+        return side_files + outputs
+    return None
 
 
 def changes_only_outside_repos(prog, args):

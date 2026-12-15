@@ -81,18 +81,9 @@ never on the line.
 ```
 
 A proposal's Full Assessment nests under its line, and none of it goes on
-the line itself:
-
-```
-❓ **Q1** **<the decision>**: <the question>?
-  - **Call:** ✅ Do it
-  - **Effect:** <what a yes changes, in one clause>
-  - **Profile:** **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** easy
-  - **Why Yes?**
-    - **1.** <an advantage of making the change>
-  - **Why Not?**
-    - **1.** <a drawback, a cost or a risk of making it>
-```
+the line itself. Its shape and every rule it follows are `assessment.md`'s,
+which does not come in with this skill: read it before the first proposal
+of a session, and again after a context summary.
 
 **The nest has no copy above it.** What it cannot carry - the lean of a
 ⚖️ Close call, why the proposal comes before an Equivalent proposal, an
