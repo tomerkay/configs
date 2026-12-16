@@ -392,6 +392,10 @@ import saves nothing, and give the size an instructions file aims for.
   each reference and when to read it. The few that every use of the skill
   needs are pulled in by a line of its own that prints the file from the
   skill's folder, so they arrive with the skill and wait on no read.
+  **Before committing a change to a skill, run
+  `sh .claude/check-references.sh` from this repo's root**: it lists each
+  reference file its skill's `SKILL.md` does not name and each broken
+  link inside a skill, and exits with an error when it lists one.
 - **A skill every session relies on has a row in the root router.** With
   no row and no import, its rules never arrive.
 - **A file the root imports may still be named by its skill**, for a
@@ -399,7 +403,7 @@ import saves nothing, and give the size an instructions file aims for.
   only for a file whose import the first bullet earns.
 - **A link is not a second way in.** A file two skills need is still
   shared by link, as the section above says: the link is how the second
-  skill loads it.
+  skill loads it, and its `SKILL.md` names it in a row of its own.
 - **A file is printed with its skill, or its read forced, only when
   skipping it measurably worsens the work.** A reference going unread is
   not the failure: a session often follows a rule it never opened, from

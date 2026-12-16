@@ -22,6 +22,7 @@ task-specific standards.
 | Writing any line into a repo - code, a chart, config, a doc, a test - that could carry a copy, a specific value or a person's setup | `references/copied-stale-and-personal.md` |
 | Writing code, or a CR asked for, in a session that may already hold the other | `references/separate-sessions.md` |
 | Running a test on code you wrote, or handing that code to a review | `references/test-record.md` — **before the first test run** |
+| Starting a review of this session's work in a fresh agent, or writing the prompt file for one in a fresh session | `references/fresh-agent-review.md` — **before the agent starts or the file is written** |
 
 **If you are unsure whether a row applies, read it.** Loading a reference I did
 not need costs seconds. Skipping one costs me a bad review or a false commit

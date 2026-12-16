@@ -25,6 +25,17 @@ this session reviewed one or loaded a standard for reviewing plans, and
 when a plan review does because this session
 wrote the plan or has this skill loaded, whatever skill writes the review.
 
+**Each of these is read at its own moment:**
+
+| Before | Read |
+|---|---|
+| the security check of a design | `references/security.md` |
+| cutting a full plan into its commit sections | `references/commit-boundaries.md` |
+| starting a plan review in a fresh agent, or writing the prompt file for one in a fresh session | `references/fresh-agent-review.md` |
+| writing a goal whose run tests the work it builds | `references/test-record.md` |
+| writing a goal whose run starts something that outlives a command | `references/left-running.md` |
+| writing a nightly goal, which runs with nobody there to answer | `references/unwatched-goal.md` |
+
 ## Three modes: a brainstorm plan, a shape plan, a full plan
 
 **A plan is brainstormed until I ask for a shape plan or a full plan in those words**,

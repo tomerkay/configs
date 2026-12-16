@@ -49,11 +49,14 @@ skill's own `references/` so it works installed alone:
 | `references/questions.md` | when a reference above names it: how a proposal or a question that stops a reply is written |
 | `references/issue-tree.md` | when a reference above names it: the closing a session gives once nothing is open |
 | `references/reading-list.md` | when a reference above names it: how a reply to a message about several things opens |
+| `references/fresh-agent-review.md` | read by the session that hands a review to a fresh agent or a fresh session, before it does: how that agent is started, and the prompt it gets |
 | `references/deliverables.md` | how a reply names the review's file, and why the file holds no path of its own |
 
 Read every one before the first finding, but for a row that names the
-reviews it is for, which is read only before those, and a row read when a
-reference names it, which is read then. **Never answer from memory of a
+reviews it is for, which is read only before those, a row read when a
+reference names it, which is read then, and a row that names the moment it
+is for, which is read by the session at that moment and never by the
+review. **Never answer from memory of a
 reference you have not read this session.**
 
 Two hooks check the shape of every assessment and table a review carries.

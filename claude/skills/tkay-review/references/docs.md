@@ -24,6 +24,10 @@ standard for reviewing docs, and when a doc
 review does because this session wrote the doc or has this skill loaded,
 whatever skill writes the review.
 
+**A doc review in a fresh agent is started from a fixed prompt**: read
+`references/fresh-agent-review.md` before starting that agent, or before
+writing the prompt file for a review in a fresh session.
+
 ## Where a fact goes
 
 Four homes, tried in this order. The first that fits is where the fact is
@@ -185,6 +189,23 @@ leaves the shared rules with no owner: each skill depends on the other, so
 neither installs or changes alone, and a change to one side lands in the
 other unseen. A cycle is the sign the shared files belong together in one
 of the skills; move them there before adding the link.
+
+**Every reference file is named in its skill's `SKILL.md`, with the moment
+to read it**, as the
+[skill authoring guidance](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
+asks: one step from `SKILL.md`, never reached only through another
+reference. A session follows a line of `SKILL.md` far more often than a
+file name it meets in the middle of another file, so a file only another
+reference names mostly goes unread.
+
+- **One reference may still cite another by name**, to say whose rule
+  something is. That citation is never the only way to the file.
+- **The line is added in the change that creates the need for it**: when
+  a file is split in two, and when a file is linked in from another
+  skill, in every skill that carries it.
+- **Not a hard rule, but leaving a file behind another reference takes a
+  very good reason**, written in `SKILL.md` beside the line of the
+  reference that leads to it.
 
 **A skill names its files so the path holds wherever it is installed.** It
 runs from whatever repo the session opened and may sit in a plugin cache, so

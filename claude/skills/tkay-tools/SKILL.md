@@ -21,6 +21,8 @@ description: How tool calls run - shell commands, file reads and MCP tools alike
 | a `/goal` is set, or its Stop hook fires | `references/goals.md` |
 | a nightly goal runs, with nobody there to answer | `references/unwatched-goal.md` |
 | I ask for a goal that builds something and name no plan file | `references/plain-goal.md` and `references/goal-run.md` |
+| a goal's run tests the work it builds, or hands it to a review | `references/test-record.md` |
+| a review starts in a fresh agent, as a goal run starts one for its own work | `references/fresh-agent-review.md` |
 | a command would `cd` into another directory | `references/working-directory.md` |
 | writing the description on a command's permission prompt, or a run's report | `references/human-readable.md` |
 | I ask whether we are done, what is left, or whether I can exit | `references/prompt-log.md` |
