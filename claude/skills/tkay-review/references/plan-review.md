@@ -84,6 +84,25 @@ plan's call:
   - one written as unpinned or unchecked, or proved by a run or a read,
     where a test could pin or prove it;
   - a test or a check no commit section lists.
+- **Every invariant's list of paths, and every new record's life**, as
+  `plan-shape.md` asks: the reviewer runs the plan's search again, and
+  one of its own for the same decision under other names. Each of these
+  is a 🟠:
+  - an invariant with no list of the paths that can break it, or a list
+    with no search beside it;
+  - a path the search finds that the list leaves out, or gives neither an
+    enforcement nor a reason;
+  - a new record whose delete, or the delete of what it refers to, the
+    plan leaves silent.
+
+  A shape plan is checked for the list of paths under its invariants and
+  for each new record's life, since its contract heading asks for both.
+- **The suites the plan names**: a plan that names no suite that already
+  exercises what it changes, or names a long one with no time budget, is
+  a 🟡.
+- **Every new refusal**: one the plan did not read against rollback,
+  delete, scale-down and turning the feature off, as the operability
+  questions of `plan-shape.md` ask, is a 🟠.
 - **Every new responsibility**: has its owner, state, interface and
   departures, as "Responsibilities" in `clean-code.md` gives them - a shape
   plan's bullets give the owner, the state and any departure - with its

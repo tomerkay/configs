@@ -52,6 +52,11 @@ named and visible, the new bug is neither.
   change a reader verifies at a glance. One that needs a new mechanism, a new
   code path or a restructure, or that touches code the finding never named,
   is shown and waits.
+- **A fix that gives a piece of state a second writer, or adds state of
+  its own, is a new mechanism, however small its diff and whoever wrote
+  it out** - the reviewer included. What it shows includes who writes the
+  state today, who would after the fix, and what happens when the two
+  write from reads taken at different moments.
 - **Every fix answers two questions as it is made: does it do what it claims,
   and did it break anything around it?** Trace what it touches - its callers,
   the paths beside it, the rest of the branch - and run what can be run.

@@ -62,6 +62,11 @@ and `.git`, with every `/` in it as `%2F`.
   one thread per inline finding, and a "Review complete" summary in a
   thread of its own with no position, whose details list the findings
   together.
+  **The threads are read again before every answer about them** - how
+  many there are, which are open, what one says. An MR moves while a
+  session works, and an answer from an earlier read reports the MR as it
+  was. The case that taught it: a reviewer's comments reported from a
+  read made before most of them arrived.
 - The MR's pipelines: `projects/<project>/merge_requests/<iid>/pipelines`.
   The one the MR has to pass runs on `refs/merge-requests/<iid>/merge`,
   the merged result, so its sha is not the branch tip's.

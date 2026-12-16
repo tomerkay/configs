@@ -86,7 +86,8 @@ rabbit holes - never a list where every idea stands unchallenged.
   4. "Responsibilities" in `references/clean-code.md`, for each new
      responsibility on the architecture chosen: its owner, state, interface and
      departures are items of the brainstorm.
-  5. What must always be true.
+  5. What must always be true, and for each such invariant the paths that
+     can break it, as the contract of `references/plan-shape.md` asks.
   6. The questions of "Check security", "Check high availability" and "Check
      operability" in `references/plan-shape.md`, asked of what we are
      brainstorming.
@@ -121,7 +122,9 @@ rabbit holes - never a list where every idea stands unchallenged.
      asks, and the non-goals.
   5. **The contract** - only what the plan adds, changes or removes, plus the
      invariants the change rests on, and the test that pins each, by a name that
-     states the behaviour. The existing API that stays as it is goes unmentioned,
+     states the behaviour. Under each invariant go the paths that can break it,
+     with the search that found them, and beside them each new stored record's
+     life. The existing API that stays as it is goes unmentioned,
      and the tests are named, never written.
   6. **High availability**, 7. **Security** and 8. **Operability** - the answers
      to the questions those sections of `references/plan-shape.md` ask, "not

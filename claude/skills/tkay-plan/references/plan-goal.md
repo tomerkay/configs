@@ -14,7 +14,10 @@ but for that stop: nobody is there to answer it.
 1. **The plan's commit sections are the work**, in order.
 2. **Hunt for holes while I am awake.** A fresh subagent invokes this skill
    first and reads the plan against the code, looking for what "Executing a
-   plan" stops for. It gets the plan and the repo, and nothing of this
+   plan" stops for. It also runs again, against the code, the search the
+   plan names under each invariant of its contract, and one of its own
+   for the same decision under other names: a path the plan's list leaves
+   out is a hole. It gets the plan and the repo, and nothing of this
    session's reasoning. What it finds is put to me before the goal, and the
    goal comes once each is settled.
 

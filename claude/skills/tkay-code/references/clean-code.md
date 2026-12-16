@@ -241,6 +241,12 @@ Everything past that point takes the typed value and never re-checks it.
   was checked. A function that returns a parsed type answers that for good.
 - **This is where defensive code belongs** (see "Where defensive code belongs"
   under YAGNI), and the reason the code inside needs none.
+- **A value another program parses is written in a format both sides
+  already have a parser for** - JSON, or whatever the two share - never
+  one made for the occasion out of separators and positions. A hand-made
+  format has no escaping, no way to add a field and no error for a
+  malformed value: its reader splits the text and takes whatever comes
+  out.
 
 ---
 

@@ -101,7 +101,9 @@ it, whatever the code inside looks like. Everything else in the plan is how that
 promise is kept. It is never folded into the fix, never below the divider, and
 never left for the code to tell.
 
-Three parts, each its own subsection:
+Four parts, each its own subsection - the three of the interface, and the
+stored records the plan adds, which are no interface but hold what the
+invariants speak of:
 
 - **The API**: every way in and out that someone outside depends on - an
   endpoint, a function, a CLI, a CRD, a message, a metric another team alerts on.
@@ -112,6 +114,26 @@ Three parts, each its own subsection:
   never reaches a pod outside its tenant", "every failure reason is counted from
   zero". Constraints sit beside them: limits, ordering, idempotency, timing bounds.
   Each one names what enforces it - a type, a check at the boundary, a test.
+  - **Every path that can break an invariant is listed under it.** An
+    invariant is a claim about every path, and a design tends to enforce
+    it on the one path the plan is about. Under each invariant, list every
+    code path that takes the kind of decision it constrains - every place
+    that places, counts, admits, routes or deletes what the invariant
+    speaks of - found by searching the code for that decision, never from
+    memory, with the search named beside the list. Each path gets one
+    line: where the invariant is enforced on it, or "not needed, because
+    <reason>". A path with neither is a hole in the design. The case that
+    taught it: a rule that a workload runs only on the nodes its owner may
+    use, enforced where a deployment is created and where it is scaled,
+    and missed by every other place that asked "is there room for one
+    more?" - a staged rollout, the capacity check of a new request, a
+    move between sites.
+- **New stored records**: each stored object the plan adds - a row, a
+  label, an entry in another system - is walked through its life. The
+  plan says what happens when it is created, changed and deleted, and
+  when each thing it refers to is deleted or renamed first. A record that
+  outlives what it points at is a leak, or a wrong answer waiting for its
+  reader. "Nothing, because <reason>" is an answer; silence is not.
 - **The black-box tests**: the tests that pin the contract through the public
   interface alone - an input, and what a caller observes. Every API behaviour and
   every invariant names the test that pins it, by a name that states the
@@ -121,6 +143,15 @@ Three parts, each its own subsection:
   out of production, faults at the network or process level, deterministic
   simulation - depends on the language and the component, so the plan lays out
   the ones that fit, with their cost here, and the choice is mine.
+  - **The suites that already exercise what the plan changes are named
+    too**, picked from every test entrypoint the repo has - its manual and
+    scheduled CI jobs included. Each must have passed on the branch's
+    final code before the branch is called ready for a person's review or
+    a merge; when in the work it runs is left to whoever runs it. A suite
+    named in a plan I agreed is one I named: it runs without a second
+    question. One that takes longer than about half an hour is scoped to
+    the tests that touch what the branch changes, and the plan gives it a
+    time budget.
 
 **The contract is written and agreed before the internals.** A design that cannot
 state its invariants is not ready to be designed further, and the tests can be
@@ -204,6 +235,12 @@ the design and of the component it lands in, and write each answer into the fix 
   what need not hold together, puts what must into one transaction of one
   store or records the intent and reconciles it across systems, and names
   any rollback it cannot avoid.
+- **What happens between a write and the moment it takes effect
+  elsewhere?** When a change must reach a second loop, cache or system
+  before it holds - a setting one component saves and another applies -
+  the plan says how long that can take, what each side decides from the
+  old value meanwhile, and what a decision made in that window leaves
+  behind once the new value arrives.
 - **Does a rollout or a node drain keep it serving?** More than one replica, a
   PodDisruptionBudget, readiness that gates traffic.
 
@@ -246,6 +283,11 @@ answer into the fix - "not needed, because <reason>" included:
   one region first - and what is watched before the next step.
 - **How is it turned off?** A flag, a config value or a rollback to the previous
   release, and whether turning it off takes a deploy.
+- **Does a new refusal block a way out?** Every check the design adds that
+  can refuse an action is read against each action that gets a system out
+  of a bad state - a rollback, a delete, a scale-down, turning the feature
+  off. A recovery action is never refused by the state it would repair;
+  where the check must still run for one, the plan says why.
 - **What does a rollback leave behind?** State, a schema, a wire format or a stored
   object the old version cannot read, and what keeps the old and new versions
   working side by side during a rollout.

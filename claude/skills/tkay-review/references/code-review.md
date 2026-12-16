@@ -1331,6 +1331,9 @@ Each category below has a **default severity** - deviate only with a stated reas
    - Are there function calls with wrong parameters?
    - Any nil pointer risks?
    - Race conditions or concurrency issues?
+   - **What the diff does not touch**: a diff shows what changed, never what should have. For each rule the change adds - a check, a refusal, a count, a filter - search the code for every other place that takes the same kind of decision, and read each against the rule. A place the rule should bind and the diff left alone is a finding on the commit that adds the rule: 🔴 when you can show that path breaking it, 🟠 when you can only name the path. The rule is the branch's, so the finding is the branch's own, never tagged pre-existing. The review names the search it ran, and a search that found no such place is said so under ✅ Correct.
+   - **Every new refusal against every way out**: a check the change adds that can refuse an action is read against rollback, delete, scale-down and turning the feature off. One that refuses the action that would repair the state it objects to is 🔴 when you can show the refusal, 🟠 when you can only name it.
+   - **Every record the change adds, through its life**: what becomes of it when the thing it refers to is deleted, and what a reader decides from it between a write and the moment that write reaches the reader.
 
 3. **Security** [default: 🟠, a leak or bypass you can show: 🔴]
    - **Ask every question in `security.md`** of the diff and of the component it lands in.
@@ -1633,7 +1636,9 @@ in HEAD (grepped).
 **Every fix is written out under its finding and never applied**: the diff
 you would apply, the new commit message, the split. Whether a finding is
 fixed now, ticketed or shipped knowingly is my call, and the fix itself is
-made outside the review, as `SKILL.md` says. A fix shown under a finding
+made outside the review, as `SKILL.md` says. A fix that gives a piece of
+state a second writer, or adds state, is written out with who writes it
+today, who would after, and what happens when both write. A fix shown under a finding
 carries that finding's tags, never an assessment.
 
 ### Bottom Line
