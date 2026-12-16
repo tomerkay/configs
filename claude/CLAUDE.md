@@ -146,7 +146,8 @@ as `! <command>` straight away and do not attempt it.
 ## I decide when the branch moves
 
 The rules of `tkay-house-rules`'s `branches.md` hold whether the gate is
-open or not.
+open or not, and so do those of its `rewrites.md`, read before the first
+command of a rewrite I asked for.
 
 # The skill router - load the skill before you start, not after
 
@@ -172,6 +173,7 @@ action of that kind.**
 | a goal on a plan file - "give me a goal on <path>.md" or one picked from the plan's offer, nightly only when I say "nightly goal" or pick it | `tkay-plan` |
 | my talk turns to work that needs a design, and I asked for no plan - a feature, a migration, a change to how something pages, a process | an offer, not the skill: a 🧠 line above the proposal sums up what a brainstorm brings, read from the checks listed in `tkay-plan`'s `SKILL.md`; `tkay-plan` only on my yes |
 | a goal that builds something and names no plan file - "give me a goal for <what to build>", nightly only when I say "nightly goal" | `tkay-tools` |
+| any command that reaches a cluster, a read included - before the first one | `tkay-cluster` |
 | `helm install`/`upgrade` on an existing release, or a field-manager conflict | `tkay-cluster`, plus `atero-skills:cluster-ops` |
 | take down / drain / remove everything I own in a namespace | `tkay-cluster`, plus `atero-skills:cluster-ops` |
 | create a cell, or move a node into or out of one | `tkay-cluster`, plus `atero-skills:cluster-ops` |
@@ -298,58 +300,27 @@ line with `LFG!` in it.
 
 # How a command gets to run
 
-Three layers decide every tool call, in this order of precedence, and each
-is owned by someone different:
-
-1. **The org's managed policy** (`/Library/Application Support/ClaudeCode/
-   managed-settings.json`): its `permissions.deny` blocks and its
-   `permissions.ask` prompts in every mode, whatever any allow rule or hook
-   says. It also decides which commands run outside the sandbox. Not mine to
-   change; a prompt it raises is not yours to work around.
-2. **The hooks of my `tkay-*` skills**, each with a job of its own:
-   - **The gate:** the `tkay-gate` skill's `gate.py` denies a change to a
-     git repo before `LFG!`, by the config `~/.config/tkay-gate.json`.
-   - **Every state, whatever the gate:** the `tkay-house-rules` skill's
-     `guards.py` denies a push, a commit on the default branch of a repo
-     not worked on it by design, a write under `/tmp` that I did not name,
-     an `rm` chained with other work, and an `rm` of the harness scratch
-     under `/tmp/claude`, which is per session and left behind anyway -
-     denied before the policy can prompt on it - and asks before a new
-     worktree.
-   - **The words rule:** that skill's `words.py` asks for every command in
-     "Some commands need my words and the prompt, every time", by the
-     config `~/.config/tkay-house-rules.json`.
-   - **Pins:** the `tkay-cluster` skill's `pin_guard.py` denies a kubectl,
-     oc, stern, helm or helmfile command that misses its context or
-     namespace, in every state; a tool it does not know passes unchecked.
-
-   None says anything for a read, and each can add a deny or an ask; none
-   changes a call's input. Where several answer, the stricter answer
-   stands, and two asks raise one prompt.
-3. **My permission mode**: whatever the first two leave alone goes to the
-   mode - the classifier in auto, a prompt in manual. That is what "my
-   permission mode takes over" after `LFG!` means.
-
-An allow rule in my settings only matters at layer 3: it skips the classifier
-or the prompt for what it names, never overrides a managed ask rule, and
-never silences the hook. A rule matches a command prefix and nothing else,
-which is why the pin section demands verb-first, flat commands.
-
-**A read runs without a prompt** because the hook says nothing about it and
-the mode passes it: the read-only kubectl/helm verbs, and every MCP read tool
-under both server-name forms the claude.ai connectors show up as, in every
-repo. A read that is denied, or prompts for a reason other than a managed ask
-rule, is a classifier gap, not a reason to ask: it is bycatch.
+**Three layers decide every tool call: my org's managed policy, the hooks
+of my `tkay-*` skills, and my permission mode.** A deny or a prompt from
+the policy or a hook is never worked around. A read that is denied, or
+prompts for a reason other than a managed ask rule, is a classifier gap,
+not a reason to ask: it is bycatch. What each layer and each hook does is
+`personal/command-layers.md`'s: read it when a call is refused or prompts
+with no obvious reason, and before proposing an allow rule.
 
 # Always pin the context and the namespace
 
-Every cluster command pins both, as the `tkay-cluster` skill says:
-
-@~/.claude/skills/tkay-cluster/references/pinning.md
+**Every command that reaches a cluster spells out its context, and its
+namespace for anything namespaced, in the command itself**, a read
+included. The flags per tool, the loopholes that are not loopholes and
+what to do when I named no cluster are the `tkay-cluster` skill's
+`pinning.md`, which the skill router loads before the first cluster
+command, and that skill's hook denies a command that misses a flag.
 
 # My workloads run in my cell, not someone else's - and what a cell is
 
-@~/.claude/skills/tkay-cluster/references/cells.md
+**Every workload I deploy lands in my cell**, as the `tkay-cluster`
+skill's `cells.md` says: read it before any install or upgrade.
 
 @~/.claude/skills/tkay-house-rules/SKILL.md
 

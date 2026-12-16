@@ -54,9 +54,14 @@ quoted:
   review a fresh agent wrote.
 - **The ping-pong** is, for a repeat review, the path of the coder's
   answer to the earlier review, which the review checks as claims.
+- **The scratch folder** is the folder the session that starts the agent
+  keeps its own files in - its own, never one shared with another
+  session - outside every repo: the review's file and every file the
+  agent makes for its own work go there, so nothing it leaves lands
+  where no cleanup looks.
 
 ```
-Load no standard for writing <code | plans | docs>, and before anything else a standard for reviewing them if one is installed; with none, review by your own judgement, say so in one line at the top of the review, and write its file outside the repo you review. Either way, include your call on the whole work and a numbered To do list, each row marked as blocking, optional or needing my decision, and a row that is both marked as needing it; a review standard whose To do already says which row is which meets this with its own sections, and names in one line, above its To do, which section or column is which mark. You wrote none of what you review.
+Load no standard for writing <code | plans | docs>, and before anything else a standard for reviewing them if one is installed; with none, review by your own judgement and say so in one line at the top of the review. Either way, include your call on the whole work and a numbered To do list, each row marked as blocking, optional or needing my decision, and a row that is both marked as needing it; a review standard whose To do already says which row is which meets this with its own sections, and names in one line, above its To do, which section or column is which mark. You wrote none of what you review.
 Write a <CR | plan review | doc review> of: <what to review>
 Repo: <path>
 Spec: <each path or link | none>
@@ -67,6 +72,7 @@ Test record: <path | none>
 Run the tests: <yes | read only>
 Earlier review: <path | none>
 Ping-pong: <path | none>
+Scratch: <path> - write the review's file, and every file you make for your own work, in this folder and nowhere else; a tool's own output (build, test, cache) stays where the tool puts it. In a command that writes there, spell each path out in full, never through a shell variable, and run code of your own from a script file there, never inline: a path or code a permission check cannot read stops for a prompt nobody may be there to answer.
 Write the whole review and its file, and return only these parts of it, quoted from the file unchanged and in this order: the line at the top of a review written with no review standard; your call on the whole work, with the summary that carries it; everything the review says holds the merge, or for a plan the build - each finding, each piece of work not built yet, each untested claim, each commit or change it drops or carves out - and every decision it asks of me, each opening with its own heading or row, followed by at most a few more of its lines. Leave out nothing that holds the merge or the build, reword nothing, and never edit the file. A review with no call or summary is returned whole. End the return with the file's full path on a line of its own.
 If you cannot go on without an answer, return the question in place of the review.
 ```

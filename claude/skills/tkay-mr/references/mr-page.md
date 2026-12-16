@@ -75,4 +75,10 @@ and write them in one call from a file, with `glab mr update <iid> --title
 overwritten without asking**: show me its current title and description
 next to the new ones and let me choose. A title that GitLab or GitHub
 filled in from the first commit is not one of those: replace it without
-asking. Finish with the MR link.
+asking. Neither is a description that is word for word the body of the
+branch's first commit, both trimmed of trailing whitespace: that is the
+host's fill, and the text is still in the commit. `git log --reverse
+--format=%b <target>..HEAD` prints the bodies oldest first, and the first
+one is the body to compare. A description a person wrote or edited,
+however short, and one that differs from that body in any way, is still
+asked about. Finish with the MR link.

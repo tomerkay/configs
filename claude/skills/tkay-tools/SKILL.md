@@ -17,6 +17,7 @@ description: How tool calls run - shell commands, file reads and MCP tools alike
 | JSON goes into jq | `references/jq.md` |
 | a Go CLI fails TLS with `OSStatus -26276` inside the sandbox | `references/go-tls-in-sandbox.md` |
 | a git command that may reach the remote or a path the sandbox blocks | `references/git-in-sandbox.md` |
+| a `claude` call from the session's own shell, or a command that sits silent inside the sandbox | `references/claude-in-sandbox.md` |
 | a `/goal` is set, or its Stop hook fires | `references/goals.md` |
 | a nightly goal runs, with nobody there to answer | `references/unwatched-goal.md` |
 | I ask for a goal that builds something and name no plan file | `references/plain-goal.md` and `references/goal-run.md` |

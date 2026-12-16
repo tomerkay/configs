@@ -291,7 +291,8 @@ harness's cap on a `/goal` condition.
   ones the goal names; the test record is the run's; it runs the tests,
   unless I asked for a goal whose CRs only read the code, which the
   goal's "What it does" list then says; its ping-pong is none, since
-  each fix commit carries its own message; and its last line is the rule
+  each fix commit carries its own message; its scratch folder is the
+  run's own scratch directory; and its last line is the rule
   above for every subagent the run starts. It returns the path of its
   CR file. **The run reads a CR's To do by its marks**: a row marked as
   blocking, optional or needing me, or in the section the CR's own line

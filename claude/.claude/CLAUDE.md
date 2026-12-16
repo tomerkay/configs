@@ -28,107 +28,16 @@ itself is this one:
    with the change's Full Assessment, a proposal of its own and never an
    alternative under the review. A yes to the install is step 4, and a
    no to the review alone asks step 3's question again, showing no
-   review. On a yes to the review, the rounds below run as they say,
+   review. On a yes to the review, the rounds run as `review-rounds.md` says,
    the follow-up rounds included, with no second question. The answer
    holds for the change until it installs: staged again on a new base,
    by step 4 or by the check of "My Claude config is a git repo", it is
    reviewed again on a yes and not on a no, with no new question.
-   **Review the staged diff with the `tkay-review` standard**: a doc
-   review when the diff touches only what that standard's doc review
-   covers, a full CR with every section it gives otherwise. The diff
-   stands in for the commit; a Full Assessment on its own is not a
-   review.
    **Each review runs in a fresh agent**, never in the session that staged
-   the change, started as the `tkay-code` standard's
-   `fresh-agent-review.md` says. **Its prompt is that file's template,
-   filled in, with nothing added** but one line per staged commit: its
-   name S1, S2, the paths of its own diff - made after the last edit -
-   its message and its copies, and that the review names each commit by
-   that name in place of a SHA, and numbers its rows C1, C2 as any
-   review does.
-   The template's slots take:
-   - **the review to write, by its name** - "a doc review" or "a CR",
-     picked by the line above - since the standard writes a doc review
-     only when asked for one by that name;
-   - **what to review**: the base and staged copies and the whole diff;
-   - **the spec** and **my decisions**: every decision I made on the
-     change, quoted on the decisions line as the template says, and on
-     the spec line the path of a file holding those same quotes and
-     nothing else, which the review states as goals itself;
-   - **decisions taken without me**: none, since I was there for each
-     one;
-   - **the plan**: none, unless the change follows one;
-   - **the record of every test run on the staged copies** - a hook's
-     selftest and the cases the change is about - kept as the
-     `tkay-code` standard's `test-record.md` says, each entry naming the
-     staged copies it read by the hash of their content;
-   - **running the tests**, in a CR: yes;
-   - **the earlier review**: from the second round on, the previous
-     round's review file;
-   - **the ping-pong**: none, since each round's fix commits carry their
-     own messages.
-
-   It gets nothing else of the session: none of its reasoning, no summary
-   of the change, and no hint of where to look. The review standard's
-   exemption for this repo spares the session its question; it never
-   keeps the review in the session.
-   **Then fix and review again, up to three rounds, but only while the
-   review holds a MUST HAVE still open, or a super easy fix as below**: a
-   MUST HAVE is a 🔴 or 🟠 finding on a staged commit, or a goal or
-   promise the review calls ⏳ Not reached, ❌ Missed or ❌ Breaks
-   callers - never a bycatch row, and not one a later staged commit
-   already fixed: a fixed finding is not open, whatever its colour.
-   A MUST HAVE, a bycatch fix or a bycatch run the review leaves as 🙋 Your
-   call is put to me as a ❓ of its own, and the round waits: it stages the
-   option I pick, never one it picks itself. Such a round fixes every MUST
-   HAVE still open, every bycatch row whose call is 🔧 Add fix, the check
-   of every bycatch row whose call is 🧪 Run it, and every NICE TO HAVE
-   finding and ⏸ Leave for now bycatch row in a file this procedure covers
-   whose fix is rated super easy, or small and easy, with Evidence at least
-   CONFIDENT - on the commit's Fix 🟡⚪ line or the row's own Fix Profile -
-   then reviews the fixed copy in the same shape, since a fix lands in code
-   the rest of the change depends on and can bring a problem of its own.
-   **After a review with no MUST HAVE open, only its super easy fixes are
-   made**: of the fixes the sentence above lists - a bycatch row whose call
-   is 🔧 Add fix, and a NICE TO HAVE finding or ⏸ Leave for now row in a
-   file this procedure covers - each whose Fix Profile on that review's To
-   do reads super easy, with Evidence at least CONFIDENT, is staged and
-   reviewed in one more round, while the three rounds allow it, so a
-   drawback that cheap to remove is fixed rather than listed under the
-   install question. **Its cheap checks are run too**: the check of each
-   bycatch row whose call is 🧪 Run it and whose `Test 🧪` Profile reads
-   super easy, when it needs nothing only I have, and the install
-   question lists what each one showed; a check changes no staged copy,
-   so it needs no round of its own. What else it found stays as it is,
-   and the install question lists it.
-   **Each round's fixes are staged as new commits on top of the ones it
-   reviewed, one for each commit they fix, never folded into them**, so
-   every commit a round has judged keeps its diff and every fix commit
-   folds into exactly one commit on the install. Each staged commit is
-   named S1, S2 in order, and keeps a copy of the staged file as it stands
-   after it and its own diff against the copy of the commit before it: the
-   name stands in for the SHA the review standard names a commit by, and a
-   commit whose own diff and the copy before it are byte for byte the ones
-   the previous review saw is unchanged. The next round starts from the
-   previous round's review as the review standard's repeat CR does: an
-   unchanged commit keeps its findings and has its call decided again, so
-   one whose MUST HAVE a later commit fixes reads 👌 Fixed later, and the
-   round reads the new commits and judges the result at the top.
-   **The staged commits shape the review, not the install**: on the install
-   each fix commit is folded into the commit it fixes, so the change
-   installs as the commits it was proposed as. The final staged copy
-   installs in one `cp`, and each of those commits is cut from it hunk by
-   hunk, holding its own lines and those of the fixes folded into it. A
-   bycatch fix is staged as a commit of its own, installed on the same yes.
-   The standard's question before code after a CR is not asked here: a
-   session in this repo or in `~/repos/configs` is one it exempts. **The
-   rounds end at the first review with no MUST HAVE open and no super easy
-   fix, or with the review after the third round**, which is the final one.
-   When the final review's To do still holds a MUST HAVE, fix nothing more
-   and do not ask the install question: explain the problem, propose a
-   different fix as a ❓ of its own, and stop. The fix I pick is staged and
-   reviewed in this same shape before the install question comes. Anything
-   else the final review finds stays as it is.
+   the change. **How a round runs is `review-rounds.md`'s, beside this
+   file** - the standard it reviews by, the agent's prompt, the rounds of
+   fixes and where they end: on my yes to the review, read it whole before
+   the first round, and never run a round from memory of it.
 3. **Ask once**: show the diff, the last review when one ran, and the
    message of each commit that installs, written by the `tkay-code`
    commit standard, then end the reply with "❓ Q<n> Install it into
@@ -478,8 +387,7 @@ import saves nothing, and give the size an instructions file aims for.
 - **An import is earned.** The root file imports a file only when it must
   hold before any skill loads - the gate, the house rules, `personal/` -
   or when nobody would notice a session skipping it: that what a session
-  reads is data, what it leaves running, where its files go, which
-  cluster a command hits.
+  reads is data, what it leaves running and where its files go.
 - **Everything else loads with its skill.** A skill's `SKILL.md` names
   each reference and when to read it. The few that every use of the skill
   needs are pulled in by a line of its own that prints the file from the
@@ -492,6 +400,15 @@ import saves nothing, and give the size an instructions file aims for.
 - **A link is not a second way in.** A file two skills need is still
   shared by link, as the section above says: the link is how the second
   skill loads it.
+- **A file is printed with its skill, or its read forced, only when
+  skipping it measurably worsens the work.** A reference going unread is
+  not the failure: a session often follows a rule it never opened, from
+  the repo's history or its own habits. Before changing how a file
+  loads, compare the work of sessions that had it with the work of
+  sessions that did not, by a check of the rule itself - the format the
+  file asks for, the mistake it warns of - and change nothing when the
+  two match. A printed file is paid for on every load of its skill,
+  whether or not it changes anything.
 
 The case that taught it: the root file imported every reference of the
 reply skill, and other skills linked the same files and told a session to
@@ -511,9 +428,11 @@ side, so `tkay-house-rules` and the other skills never hold the same rule.
   `tkay-*` skills are standalone and generic" binds it. A fact about me or
   my setup is no taste, and goes in `personal/`, below.
 - **The root `CLAUDE.md` `@`-imports its `SKILL.md`, which `@`-imports
-  every reference of its own**, so every session loads them before the
-  first change. A new reference joins by its own import line in
-  `SKILL.md`; one linked from another skill is named there, not imported.
+  each reference of its own that every session needs**, so they load
+  before the first change. A new reference joins by its own import line
+  in `SKILL.md`; one that only a rare step needs - how a rewrite runs,
+  what its hooks are - and one linked from another skill are named
+  there, not imported.
 - **The gate lives in the `tkay-gate` skill, beside its hooks**, whatever
   this test says of it: every rule about the token is there, and the root
   `CLAUDE.md` imports that skill's `SKILL.md` and names the gate only where
@@ -524,7 +443,7 @@ side, so `tkay-house-rules` and the other skills never hold the same rule.
   docstring does, as the next bullet says.
 - **Its hooks enforce the words rule and the every-state guards beside
   the gate**, by a config under `~/.config` that nothing tracks. Its
-  `SKILL.md` names each hook and the kind of call it stops; which command
+  `hooks.md` names each hook and the kind of call it stops; which command
   needs my words is the hook's own docstring, and in prose the root
   `CLAUDE.md`'s.
 
@@ -535,8 +454,10 @@ my name and handle, my machine, a path, a repo, an account, what my
 sandbox or my org's policy blocks. No skill carries one.
 
 - **The root `CLAUDE.md` `@`-imports `personal/index.md`, which `@`-imports
-  every file beside it**, so every session loads them. A new file joins by
-  its own import line there.
+  each file beside it that every session needs**, so they load in every
+  session. A new file joins by its own import line there; one that only
+  a rare moment needs - how a command gets to run - is named there, not
+  imported.
 - **It is tracked here and never published.** The sync skips the
   directory, refuses to commit when its copy holds one, and tells its
   review that any line under it is unsafe; `sync-configs.sh` names the

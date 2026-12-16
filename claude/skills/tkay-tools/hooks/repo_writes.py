@@ -16,9 +16,10 @@ It refuses:
 2. Inline Python - `python3 -c <code>`, or a script read from standard input - whose code
    writes a file inside a repo. The check reads the code's text: `open(..., "w")` and its
    other write modes, `write_text` and `write_bytes`, each judged by the path it takes -
-   the string it names, or the strings assigned to the name it is given. A call whose
-   path the text does not give counts when the run starts inside a repo. A write made
-   another way passes unseen, as does a script file run by its path.
+   the string it names, the strings assigned to the name it is given, or the command-line
+   argument a `sys.argv[N]` names. A call whose path neither the text nor the command
+   line gives - an argument holding a `$` among them - counts when the run starts inside
+   a repo. A write made another way passes unseen, as does a script file run by its path.
 
 It never changes a call's input. A config that fails to load denies every call, as does
 a crash.
@@ -50,7 +51,8 @@ SHELL_WRITE_REASON = (
 INLINE_PYTHON_REASON = (
     "Inline Python that opens a file inside a git repo for writing draws a permission "
     "prompt. Change the file with the Edit tool, one Edit call per change, or write it "
-    "with the Write tool; inline Python that only reads and prints is fine.")
+    "with the Write tool; inline Python that only reads and prints is fine. Output meant "
+    "for a file outside every repo: print it, and redirect the output there.")
 
 # The writers of file_writes that are shell writes: a copy, a move or a delete into a repo
 # is how work installs.
@@ -60,10 +62,13 @@ PYTHON_WRITE_RE = re.compile(
     r"""\bopen\s*\([^)]*,\s*(?:mode\s*=\s*)?["'](?:[wax]|r\+)|\.write_(?:text|bytes)\s*\(""")
 # The same open(), when its first argument is one plain word or string: that argument.
 OPEN_TARGET_RE = re.compile(r"""\bopen\s*\(\s*([^,()]+?)\s*,""")
-# What a pathlib writer is called on, when it is a name or a Path of one string.
-RECEIVER_RE = re.compile(r"""(Path\(\s*["'][^"'\n]+["']\s*\)|[A-Za-z_]\w*)\s*$""")
+# What a pathlib writer is called on, when it is a name or a Path of one string or of
+# one sys.argv item.
+RECEIVER_RE = re.compile(
+    r"""(Path\(\s*(?:["'][^"'\n]+["']|sys\.argv\[\d+\])\s*\)|[A-Za-z_]\w*)\s*$""")
 STRING_RE = re.compile(r"""(?:Path\(\s*)?["']([^"'\n{}]+)["'](?:\s*\))?""")
 NAME_RE = re.compile(r"[A-Za-z_]\w*")
+ARGV_RE = re.compile(r"(?:Path\(\s*)?sys\.argv\[(\d+)\](?:\s*\))?")
 
 
 def inside_repo(path, folder):
@@ -104,11 +109,12 @@ def shell_writes_into_repo(command, cwd):
 
 
 def inline_python_runs(command, cwd):
-    """(code, folder) for every inline Python run in the command: each `-c` argument, and,
-    when one reads its script from standard input, every heredoc body. folder is where the
-    run starts, following each cd the command's own shell runs, or None when only the
-    shell knows."""
-    runs, stdin_folders = [], []
+    """(code, folder, argv) for every inline Python run in the command: each `-c`
+    argument, and, when one reads its script from standard input, every heredoc body,
+    once for each such run. folder is where the run starts, following each cd the
+    command's own shell runs, or None when only the shell knows. argv is the run's
+    sys.argv as the command line spells it."""
+    runs, stdin_runs = [], []
     here = cwd
     for prog, args, moves in invocations_with_moves(command):
         if prog in CHDIR_PROGRAMS:
@@ -117,23 +123,28 @@ def inline_python_runs(command, cwd):
             continue
         if not PYTHON_RE.fullmatch(prog) or python_run(args) is not None:
             continue
-        inline = [args[i + 1] for i, a in enumerate(args[:-1])
+        inline = [i + 1 for i, a in enumerate(args[:-1])
                   if a.startswith("-") and not a.startswith("--") and a.endswith("c")]
-        runs += [(code, here) for code in inline]
+        runs += [(args[i], here, ["-c"] + args[i + 1:]) for i in inline]
         if not inline:
-            stdin_folders.append(here)
-    if stdin_folders:
+            argv = ["-"] + args[args.index("-") + 1:] if "-" in args else [""]
+            stdin_runs.append((here, argv))
+    if stdin_runs:
+        # Which heredoc feeds which run is the shell's to know: each body is judged
+        # against every stdin run, so a write any of them could make counts.
         bodies = []
         top_level_segments(command, bodies)
-        runs += [(command[start:end], stdin_folders[0]) for start, end in bodies]
+        runs += [(command[start:end], folder, argv)
+                 for start, end in bodies for folder, argv in stdin_runs]
     return runs
 
 
-def written_paths(code):
-    """For each write call in the code, the paths it may write, as the code's text gives
-    them: the string the call names, or every string assigned to the name it takes. None
-    for a call whose path the text does not give - one built by a call, an expression
-    or an f-string."""
+def written_paths(code, argv):
+    """For each write call in the code, the paths it may write, as the code's text and
+    the command line give them: the string the call names, every string assigned to the
+    name it takes, or the argument a `sys.argv[N]` names. None for a call whose path
+    neither gives - one built by a call, an expression or an f-string, or an argument
+    only the shell knows."""
     for write in PYTHON_WRITE_RE.finditer(code):
         if write.group().startswith("."):
             found = RECEIVER_RE.search(code, 0, write.start())
@@ -141,8 +152,13 @@ def written_paths(code):
             found = OPEN_TARGET_RE.match(code, write.start())
         target = found.group(1) if found else ""
         string = STRING_RE.fullmatch(target)
+        argv_match = ARGV_RE.fullmatch(target)
         if string:
             yield [string.group(1)]
+        elif argv_match:
+            n = int(argv_match.group(1))
+            known = n < len(argv) and not SHELL_EXPANSION_CHARS & set(argv[n])
+            yield [argv[n]] if known else None
         elif NAME_RE.fullmatch(target):
             assigned = re.findall(
                 rf"""(?m)^\s*{target}\s*=\s*(?:Path\(\s*)?["']([^"'\n{{}}]+)["']\s*\)?\s*$""",
@@ -154,11 +170,11 @@ def written_paths(code):
 
 def inline_python_writes_into_repo(command, cwd):
     """True when inline Python in the command writes a file inside a repo: a write call
-    whose path lies in one, or, for a call whose path the code's text does not give, a
-    run that starts inside one. A relative path counts from where the run starts, and is
-    not judged when only the shell knows where that is."""
-    for code, folder in inline_python_runs(command, cwd):
-        for paths in written_paths(code):
+    whose path lies in one, or, for a call whose path neither the code's text nor the
+    command line gives, a run that starts inside one. A relative path counts from where
+    the run starts, and is not judged when only the shell knows where that is."""
+    for code, folder, argv in inline_python_runs(command, cwd):
+        for paths in written_paths(code, argv):
             if paths is None:
                 paths = ["x"]
             for path in paths:
@@ -315,6 +331,30 @@ def selftest():
             ("write_text on a name assigned a repo Path",
              f"python3 - <<'EOF'\nfrom pathlib import Path\np = Path(\"{repo}/f\")\n"
              "p.write_text(\"x\")\nEOF", outside, {"python"}),
+            ("-c script writing to an argument outside, run in a repo",
+             f"python3 -c 'import sys; open(sys.argv[1], \"w\").write(\"x\")' {outside}/o.yaml",
+             repo, set()),
+            ("-c script writing to its second argument, inside a repo",
+             f"python3 -c 'import sys; open(sys.argv[2], \"w\")' {outside}/a {repo}/f",
+             outside, {"python"}),
+            ("stdin script writing to an argument outside, run in a repo",
+             f"python3 - {outside}/o <<'EOF'\nimport sys\nopen(sys.argv[1],\"w\").write(\"x\")\n"
+             "EOF", repo, set()),
+            ("two stdin scripts, the second writing to an argument inside a repo",
+             f"python3 - {outside}/a <<'EOF'\nimport sys\nopen(sys.argv[1],\"w\")\nEOF\n"
+             f"python3 - {repo}/f <<'EOF'\nimport sys\nopen(sys.argv[1],\"w\")\nEOF",
+             outside, {"python"}),
+            ("write_text on a Path of an argument inside a repo",
+             f"python3 -c 'import sys; from pathlib import Path; "
+             f"Path(sys.argv[1]).write_text(\"x\")' {repo}/f", outside, {"python"}),
+            ("an argument only the shell knows, run in a repo",
+             "python3 -c 'import sys; open(sys.argv[1], \"w\")' \"$OUT/f\"", repo, {"python"}),
+            ("an argument only the shell knows, run outside every repo",
+             "python3 -c 'import sys; open(sys.argv[1], \"w\")' \"$OUT/f\"", outside, set()),
+            ("an argument index past the command line, run in a repo",
+             "python3 -c 'import sys; open(sys.argv[3], \"w\")' a", repo, {"python"}),
+            ("printed output redirected outside every repo, run in a repo",
+             f"python3 -c 'print(1)' > {outside}/g.yaml", repo, set()),
             ("stdin script that only reads, in a repo",
              "python3 - <<'EOF'\nprint(open(\"x.go\").read())\nEOF", repo, set()),
             ("-c script that only prints, in a repo", "python3 -c 'print(1)'", repo, set()),

@@ -261,6 +261,15 @@ or the Profile: under a ❌ call, Why Yes holds the case you argue against.
   spends no tokens says nothing about them**: Why Not holds drawbacks,
   and a cost that is not there is none.
 
+- **A change to how a tool is set up is checked against that tool's own
+  documentation, and what it finds is a point.** When a proposal changes
+  a skill, an instructions file, a hook or a setting of the tool the
+  session runs in, read what the tool's maker documents for it before
+  the assessment. Following the documented way is a Why Yes point, and
+  departing from it a Why Not point, each with a link to the page. When
+  the documentation is silent, one line above the assessment says so, so
+  I can tell a checked silence from a check that was never made.
+
 - **Every Why Not point passes these tests before it is written**, and a point
   that fails one is cut, not softened:
   1. **Is it the change working?** Its effect, the way it goes live, and
