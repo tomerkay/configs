@@ -178,7 +178,7 @@ action of that kind.**
 | take down / drain / remove everything I own in a namespace | `tkay-cluster`, plus `atero-skills:cluster-ops` |
 | create a cell, or move a node into or out of one | `tkay-cluster`, plus `atero-skills:cluster-ops` |
 | build, edit, fetch or publish a Grafana dashboard, panel or template variable | `atero-skills:grafana-dashboards`, plus `dashboarding` when building or debugging the JSON |
-| an alert, or a link to a Slack alert thread, handed to me - before the first read | the loop's `CLAUDE.md`, the one `personal/alerts-loop.md` names |
+| an alert, or a link to a Slack alert thread, handed to me - before the first read | the on-call kit's `CLAUDE.md`, the one `personal/on-call-kit.md` names |
 | investigate a fired alert | `atero-skills:investigate-alert` |
 
 `tkay-code` and `tkay-review` then route to their own reference file for the

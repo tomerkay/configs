@@ -8,12 +8,16 @@ any other is a live one.
 
 ## Before the goal is written
 
-**Hunt the request for open decisions while I am awake.** A fresh subagent
-reads the request against the code and lists every decision it leaves open
-that would change what a user or a caller observes - an API, an output, a
-default, a stored format. It gets the request and the repo, and nothing of
-this session's reasoning. Each decision is put to me as a question, and my
-answer goes into the goal as a "settled: <decision>" clause.
+**Hunt the request for open decisions while I am awake, when I took the
+hunt** - it is one of the slow checks `goal-run.md` puts to me. Declined,
+an open decision the run meets is taken as "What the run adds" says, and
+one it never reaches stays open and unseen, decided silently by the code
+around it. A fresh subagent reads the request against the code and lists
+every decision it leaves open that would change what a user or a caller
+observes - an API, an output, a default, a stored format. It gets the
+request and the repo, and nothing of this session's reasoning. Each
+decision is put to me as a question, and my answer goes into the goal as
+a "settled: <decision>" clause.
 
 ## What the run adds
 

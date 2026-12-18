@@ -42,6 +42,38 @@ and the goal's checker both read it first.
 
 ## Before the goal is handed over
 
+**Three of these checks are slow, and each is mine to take or leave, for
+a nightly goal and a live one alike**: the hunt - a fresh subagent
+reading the plan or the request against the code for what it leaves
+open, as the work's own file gives it - the start of each suite in
+step 1, and the fresh subagent's read of the written goal in step 8.
+Right after the quick checks - steps 3 to 7 - and before any slow one
+starts, each is put to me as a yes or no of its own, all three in one
+reply, each with:
+
+- **what it covers**;
+- **what goes wrong without it**: for a nightly goal, what the night
+  loses; for a live goal, what the run stops and asks me instead;
+- **what it costs to run**: what it starts - for the hunt, a fresh
+  subagent reading the work against the code; for the suite starts, each
+  suite up to its first lines, never its whole run; for the read, a
+  fresh subagent reading the written goal - and how long this session
+  measured the same kind of check to take when it last ran one, or
+  "time not known" when it ran none. Never a guessed time;
+- **a recommended yes or no**, with its one reason.
+
+Every other check here runs without asking. A check I decline is not
+run, and the goal's Drawbacks name it with what it leaves uncovered.
+
+**The checks that do not wait on each other run side by side**: step 1's
+inventory and, for a nightly goal, step 2's search start while the
+question waits, and the hunt joins them on my yes, each in a subagent of
+its own or in the session itself. What they find reaches me in one
+reply. The suite starts follow the inventory, and step 8's read comes
+last, since it reads the written goal. An answer of mine that changes
+which paths the work touches sends the inventory back over those paths,
+and the suite starts that rested on them begin again.
+
 1. **The test commands**: the repo's own check commands and the tests the
    work names, with every package or file named one by one.
    **The suites are the relevant ones, picked from an inventory**: every
@@ -71,9 +103,10 @@ and the goal's checker both read it first.
    I am asked for one before handover. Each runs in its checkout by the
    tool's own directory flag, or `env -C <checkout>` for a script
    that has none, and is shown to test the branch before handover - the
-   step that runs its tests read, or the suite started and its first
-   lines checked. A claim about where a script runs its tests is never
-   written into the goal unchecked.
+   suite started and its first lines checked when I took the suite
+   starts, the step that runs its tests read when I declined them. A
+   claim about where a script runs its tests is never written into the
+   goal unchecked.
    **A suite started for that check is started as the run will start
    it**: inside the sandbox, where the harness sandboxes shell commands.
    A step that fails there because of the sandbox - a socket it cannot
@@ -112,30 +145,34 @@ and the goal's checker both read it first.
    file the run loads. With it off, the run stops at the context limit
    and waits for a `/compact` nobody types. When it is off, turning it on
    is a step only I can take, listed before the `/goal` line.
-8. **A fresh subagent reads the written goal** before it is handed over,
-   with the repo and nothing of the session's reasoning: the suite list
-   against the inventory, each command against the checkout and branch
-   it must act on, the stop condition against what each phase is for,
-   and every subagent prompt for the lines that say nobody can answer
-   it and which stop it does not answer. It also writes the last-reply
-   line for every way the goal lets a suite or the last CR end, and an
-   end with no line the checker would accept is a hole in the goal. What
-   it finds is fixed in the goal, or put to me.
+8. **The session that writes the goal writes into it the last-reply
+   line for every way the goal lets a suite or the last CR end**, whether
+   or not I took the read below: an end with no line the checker would
+   accept is a hole in the goal.
+   **A fresh subagent reads the written goal** before it is handed over,
+   when I took this read, with the repo and nothing of the session's
+   reasoning: the suite list against the inventory, each command
+   against the checkout and branch it must act on, the stop condition
+   against what each phase is for, every subagent prompt for the lines
+   that say nobody can answer it and which stop it does not answer, and
+   each last-reply line against the stop condition. What it finds is
+   fixed in the goal, or put to me.
 
 **A nightly goal is written only once nothing is left that would stop it
 reaching its end without me.** Before writing it, look for every such
-stop - a step only I can take, a command that would prompt, a hole in the
-plan or the request that would stop the run or send it the wrong way -
-and put each to me, all in one reply. My answers go into the goal, and a
-step only I can take is named in it as mine, to run before the run
-starts. Every other gap stays the run's to decide and record.
+stop - a step only I can take, a command that would prompt, and, when I
+took the hunt, a hole in the plan or the request that would stop the run
+or send it the wrong way - and put each to me, all in one reply. My
+answers go into the goal, and a step only I can take is named in it as
+mine, to run before the run starts. Every other gap stays the run's to
+decide and record.
 
-Ask me only for that and for what none of this answers - the repo, the
-files that must never be staged, and, when step 4 cannot settle it, the
-branch - besides the suite list, the run time of a suite that has none
-known, or the budget of a narrowed suite whose per-test timings the CI
-does not keep, a connection step 6 finds down,
-automatic compaction step 7 finds off, and what step 8 puts to me.
+Ask me only for that, for the three slow checks and for what none of
+this answers - the repo, the files that must never be staged, and, when
+step 4 cannot settle it, the branch - besides the suite list, the run
+time of a suite that has none known, or the budget of a narrowed suite
+whose per-test timings the CI does not keep, a connection step 6 finds
+down, automatic compaction step 7 finds off, and what step 8 puts to me.
 
 **The goal is written into a markdown file in a scratch directory that
 outlives the session, and the reply never prints it** - I open the file
@@ -194,7 +231,8 @@ taught it, a goal that sent itself to a new session:
   off against the rules of these files one by one before handover, so a
   rule the run needs and the goal left out shows as a missing line.
 - **Drawbacks:** two or three one-line bullets on where it may stall, what
-  it will not catch and what it decides without me.
+  it will not catch and what it decides without me, then one for each
+  slow check I declined, with what it leaves uncovered.
 
 **The reply says in one line what the goal builds and names the goal
 file as `deliverables.md` says.** The `/goal` line names the plan or the

@@ -108,6 +108,17 @@ never puts the review rules into this session.
   for, verbatim, or to act on a row the return left out; its context
   holds the return, not the whole review.
 
+  **A note of the session's never argues away, by assertion, a way the
+  work can go wrong that the return names** - as a finding, a cost or a
+  doubt, whatever weight the review gave it. The note on it is the
+  trace that settles it, written out step by step so I can check it, or
+  a test that fails when the hazard is real; with neither, the note
+  says the hazard is open. "I traced this before" is the reasoning that
+  wrote the work, which is the one thing the review is there to check.
+  The case that taught it: a reviewer named a race on a value another
+  process rewrites, and the session's note said it had traced it; the
+  trace had covered some orders of events.
+
   A question the agent hands back in place of its review is put to me
   as any question of the session's own is, and my answer goes back to the
   same agent, which carries on with what it has read. A review a goal

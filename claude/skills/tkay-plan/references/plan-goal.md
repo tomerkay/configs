@@ -12,12 +12,16 @@ but for that stop: nobody is there to answer it.
 ## Before the goal is written
 
 1. **The plan's commit sections are the work**, in order.
-2. **Hunt for holes while I am awake.** A fresh subagent invokes this skill
-   first and reads the plan against the code, looking for what "Executing a
-   plan" stops for. It also runs again, against the code, the search the
-   plan names under each invariant of its contract, and one of its own
-   for the same decision under other names: a path the plan's list leaves
-   out is a hole. It gets the plan and the repo, and nothing of this
+2. **Hunt for holes while I am awake, when I took the hunt** - it is one
+   of the slow checks `goal-run.md` puts to me. Declined, a hole the run
+   meets is taken as "What the run adds" says, and one it never meets -
+   a path the plan's list leaves out, which nobody builds - stays
+   unseen. A fresh subagent invokes this skill first and reads the plan
+   against the code, looking for what "Executing a plan" stops for. It
+   also runs again, against the code, the search the plan names under
+   each invariant of its contract, and one of its own for the same
+   decision under other names: a path the plan's list leaves out is a
+   hole. It gets the plan and the repo, and nothing of this
    session's reasoning. What it finds is put to me before the goal, and the
    goal comes once each is settled.
 

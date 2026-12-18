@@ -230,6 +230,41 @@ return errors.Join(settleErr, fileErr)
 
 ---
 
+# A check that reads state another process writes
+
+**A check that reads state another process writes, and then acts, is
+judged by what can happen between its read and the effect of the act.** A
+wait, a gate or a compare before acting holds only when nothing changes
+what it read before the act takes effect. Before a change adds, loosens
+or removes such a check, list every writer of each value it reads - for a
+check that is removed, of each value it used to read - and say for each
+what it writes when its own read was taken before the check's: a loop
+still finishing a pass it computed from older state is the writer most
+often forgotten.
+
+- **The check is sound when every such write leaves the act right**, or
+  when a repair comes back for it, as "Self healing" says. A write that
+  can leave the act wrong for good means the check may not rest on that
+  value, however short the window.
+- **A value derived from everything around it is the worse one to rest
+  on.** A default, a summary or a count is rewritten whenever any of what
+  it is derived from changes, by a writer that never saw the thing the
+  check is for. A value that only a pass that saw the thing can write is
+  better, and still gets the list: its writer can finish after the act.
+
+The case that taught it: before it installed a service, a deploy waited
+until a background job had written that service's own placement setting.
+The wait was loosened to go on when the shared default setting already
+gave the same placement. A run of the background job that had read the
+database before the service existed then rewrote the shared default
+after the wait passed, and the service started with the wrong placement,
+which nothing changed afterwards.
+
+In a review, a check added, loosened or removed with no such list of its
+writers is a finding.
+
+---
+
 # Parse at the boundary
 
 Raw input - a request body, a config file, an API response, an environment

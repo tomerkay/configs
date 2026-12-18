@@ -37,8 +37,13 @@ not having them.
 
 **A change is structural when it adds a module, a responsibility, state that
 outlives a call, or an interface between two components.** A change inside
-what exists - a condition, a value, a function body - is not. When unsure
-which it is, treat it as structural.
+what exists - a condition, a value, a function body - is not, with one
+exception: a change that adds, loosens or removes a check on state
+another process writes - a wait, a gate, a compare before acting - is
+structural however small its diff, and what it states is the list of
+writers that "A check that reads state another process writes" in
+`references/clean-code.md` asks for. When unsure which it is, treat it as
+structural.
 
 **Before the first line of a structural change that follows no agreed plan,
 state its responsibilities in chat**, as "Responsibilities" in

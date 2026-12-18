@@ -2415,6 +2415,35 @@ COPY_VALUE_FLAGS = {
 # Writers whose every positional is a path they create, change or delete.
 PATH_WRITERS = {"mkdir", "touch", "tee", "truncate", "rm"}
 IN_PLACE_EDITORS = {"sed", "gsed", "perl", "ruby"}
+# Per editor, the flag whose next argument is code: -e, alone or closing a cluster of that
+# editor's switches that take no value. Perl's -E is its -e; ruby's -E names an encoding.
+_SED_CODE_FLAG_RE = re.compile(r"-[nrEsuza]*e|--expression")
+EDITOR_CODE_FLAG_RE = {"sed": _SED_CODE_FLAG_RE, "gsed": _SED_CODE_FLAG_RE,
+                       "perl": re.compile(r"-[pnlaw]*[eE]"),
+                       "ruby": re.compile(r"-[pnlaw]*e")}
+# The letters of the sed flags that name its script: -e, -f, --expression, --file.
+SED_SCRIPT_FLAG_LETTERS = set("ef")
+
+
+def in_place_edited(prog, args):
+    """The arguments of an in-place editor that can be a file it rewrites: its positionals,
+    less each one that is certainly something else - an empty argument, which is BSD sed's
+    way to keep no backup; the code after a code flag; and sed's script, its first
+    positional when no flag can name one. An argument in doubt stays, so the list never
+    misses a file."""
+    paths, is_code, flag_may_name_script = [], False, False
+    for arg in args:
+        if is_code:
+            is_code = False
+        elif arg.startswith("-"):
+            is_code = bool(EDITOR_CODE_FLAG_RE[prog].fullmatch(arg))
+            if not arg.startswith("--in-place") and SED_SCRIPT_FLAG_LETTERS & set(arg):
+                flag_may_name_script = True
+        elif arg:
+            paths.append(arg)
+    if prog in ("sed", "gsed") and not flag_may_name_script:
+        return paths[1:]
+    return paths
 
 
 # The writer file_writes names for a redirect, which no program makes.
@@ -2488,7 +2517,7 @@ def file_writes(command, cwd):
             elif prog in PATH_WRITERS:
                 paths = rm_paths(args) if prog == "rm" else positionals(args)
             elif prog in IN_PLACE_EDITORS and edits_in_place(args):
-                paths = positionals(args)
+                paths = in_place_edited(prog, args)
             else:
                 continue
             writes += [(p, at, prog) for p in paths]

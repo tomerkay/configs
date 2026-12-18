@@ -60,6 +60,19 @@ was written too early. The check is not a review.
 it costs, read from the code, before any design is drawn. When leaving it is
 cheap and the change is not, the call says so and no design is polished.
 
+**A proposal that removes or loosens a safeguard is checked against what
+the safeguard stops** - a wait, a refusal, a lock, a confirmation, a
+review step. Each is there because some case goes wrong without it.
+Before the assessment, name that case, list every way it could still
+arise once the safeguard is loosened, and settle each one: a trace
+written out, a test or a run. The list goes in the text above the
+question, where I can check it. A way that only a run you cannot make
+would settle is a Why Not point that names the run and what it costs, as
+the fifth test below asks, and the Evidence is no higher than LIKELY
+while one is open. A judgement of a change that already exists, such as
+a code review, does not use a Why Not point for it: the way is a hazard,
+and the review's own rules say where it goes.
+
 ## The Full Assessment
 
 ```
