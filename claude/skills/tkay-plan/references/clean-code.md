@@ -731,6 +731,17 @@ every copy.
   startup loudly, reporting every missing key at once, not one per redeploy. An
   empty environment variable reads as unset; an empty-string default is still a
   default. "Knobs" says which values are settings at all.
+- **As a rule of thumb, a setting reaches a program as a flag or a config
+  key, and a secret through the environment.** A program stops at a flag it
+  does not know, so a misspelled name is caught at startup. It ignores an
+  environment variable it does not know, so it runs without the value and
+  nothing says so. A secret is the exception, since a flag puts it in the
+  process list. A service that takes every setting from the environment is
+  as safe when it refuses to start on a variable that is missing or does
+  not parse. Either style holds when it is strict and the only one in the
+  service. Avoid one value that two programs of a deployment read in two
+  ways, and a variable chosen because an older program would ignore it:
+  that is the same looseness that hides a typo.
 - **Fixing drift means deleting the copy, not updating it.** When a change
   makes you edit the same value in a second file, stop - the second copy is the
   bug. Replace it with a pointer to the source in that same commit.

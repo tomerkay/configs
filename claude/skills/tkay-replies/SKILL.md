@@ -1,6 +1,6 @@
 ---
 name: tkay-replies
-description: "The shape of a reply in chat - how an answer is held to the truth, the assessment a proposal or a judgement carries, proposals and questions that stop the reply as numbered ❓ lines, the reading list that opens a reply to a message that could be misread, the issue tree, the bycatch list, numbered lists and tables, bracketed copy-paste blocks, before-and-after snippets, the TL;DR that closes a reply, the line that closes it while your work still runs, the warning before token-heavy work, and the human-readable prose every text a person reads is held to. Use before the first reply of a session, and whenever a reply proposes a change or gives an assessment of a change, an option or an idea, stops for an answer, answers a message that could be misread, shows where we stand, reports something found on the way, hands over something to copy, names a file or a link it made for me to open, shows how a change or a thing will look, answers a request for work that would spend tokens in bulk, ends while work of yours still runs, or is more than a single short answer - and whenever writing prose a person reads anywhere else: a commit message, a plan, a doc, an MR, a chat post."
+description: "The shape of a reply in chat - how an answer is held to the truth, the assessment a proposal or a judgement carries, proposals and questions that stop the reply as numbered ❓ lines, the reading list that opens a reply to a message that could be misread, the issue tree, the bycatch list, numbered lists and tables, bracketed copy-paste blocks, before-and-after snippets, the TL;DR that closes a reply, the line that closes it while your work still runs, the closing lines that show where the session stands, the warning before token-heavy work, and the human-readable prose every text a person reads is held to. Use before the first reply of a session, and whenever a reply proposes a change or gives an assessment of a change, an option or an idea, stops for an answer, answers a message that could be misread, shows where we stand, reports something found on the way, hands over something to copy, names a file or a link it made for me to open, shows how a change or a thing will look, answers a request for work that would spend tokens in bulk, ends while work of yours still runs, or is more than a single short answer - and whenever writing prose a person reads anywhere else: a commit message, a plan, a doc, an MR, a chat post."
 hooks:
   Stop:
     - hooks:
@@ -40,9 +40,10 @@ drawn from code illustrates a rule and never narrows it.
 | is anything but a fact, a yes or a no, or a single short paragraph | `references/tldr.md`, already below |
 | answers a request for work that would spend tokens in bulk | `references/token-warnings.md` |
 | ends while work of yours still runs and will wake you when it ends | `references/still-working.md` |
+| ends - what its last lines show of where the session stands | `references/closing.md`, already below |
 
 **Read the reference before the reply that needs it.** Never answer from
-memory of a reference you have not read this session. The five marked
+memory of a reference you have not read this session. The six marked
 "already below" come in with this skill, at its end, and need no read of
 their own.
 
@@ -81,9 +82,9 @@ post or a file, whose own conventions hold. The one exception is
 `references/human-readable.md`, which binds every text it names, wherever
 it lands.
 
-## The five every reply needs
+## The six every reply needs
 
-These five come in with this skill, so a reply never waits on a read of
+These six come in with this skill, so a reply never waits on a read of
 them:
 
 !`cat "${CLAUDE_SKILL_DIR}/references/answers.md"`
@@ -95,3 +96,5 @@ them:
 !`cat "${CLAUDE_SKILL_DIR}/references/numbered-lists.md"`
 
 !`cat "${CLAUDE_SKILL_DIR}/references/tldr.md"`
+
+!`cat "${CLAUDE_SKILL_DIR}/references/closing.md"`
