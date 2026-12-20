@@ -12,8 +12,9 @@ A reply usually ends in one of four ways:
 - **Work of yours is still running**: the line `still-working.md` gives.
 - **Something is still open, nothing blocks it, and which thing comes
   next is mine to say**: a ❓ question that names the next open item and
-  asks which to take up next. A question carries no assessment; when the
-  item is a change, it is proposed, with its assessment, once I answer.
+  asks which to take up next. My answer picks an order and changes
+  nothing, so it is a question and carries no assessment; when the item
+  is a change, it is proposed, with its assessment, once I answer.
   With several open, it names the one you would take first and says in a
   clause what else waits, so the pick stays mine. When the next step is
   plainly yours to take - the next part of work I already asked for, or
@@ -25,8 +26,13 @@ A reply usually ends in one of four ways:
 
 - a follow-up or a clarification inside an item we are still talking
   through, where the move is plainly mine and the same as before;
-- a reply another rule ends on a fixed last line;
-- any closing that would only ask whether there is anything else.
+- a reply another rule ends on a fixed last line, such as a review,
+  whose own rules end it; the still-working line is no such case, since
+  it is one of the four endings;
+- a bare "anything else?", which is never a closing.
+
+**When two endings apply, the still-working line comes last**, below the
+❓ block, as `still-working.md` says.
 
 The case that taught it: a reply reported a change as installed while
 two other matters I had raised were still open, and ended on its list of

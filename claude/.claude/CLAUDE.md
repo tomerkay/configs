@@ -394,8 +394,14 @@ import saves nothing, and give the size an instructions file aims for.
   skill's folder, so they arrive with the skill and wait on no read.
   **Before committing a change to a skill, run
   `sh .claude/check-references.sh` from this repo's root**: it lists each
-  reference file its skill's `SKILL.md` does not name and each broken
-  link inside a skill, and exits with an error when it lists one.
+  reference file its skill's `SKILL.md` does not name, each broken link
+  inside a skill and each `SKILL.md` or reference too long to be read
+  whole, and exits with an error when it lists one.
+  **Before a staged skill file is copied into place, run it with the
+  staged copies as its arguments**: it then checks only their size, so a
+  file that is too long is refused while nothing has changed. It never
+  shortens a file: what to cut, or how to split it by the moment each
+  part is needed, is decided by hand.
 - **A skill every session relies on has a row in the root router.** With
   no row and no import, its rules never arrive.
 - **A file the root imports may still be named by its skill**, for a

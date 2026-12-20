@@ -106,7 +106,9 @@ and the suite starts that rested on them begin again.
    suite started and its first lines checked when I took the suite
    starts, the step that runs its tests read when I declined them. A
    claim about where a script runs its tests is never written into the
-   goal unchecked.
+   goal unchecked. Declined, the starts leave unseen a suite that fails
+   only inside the sandbox: the run meets it, and that suite's result
+   waits on me.
    **A suite started for that check is started as the run will start
    it**: inside the sandbox, where the harness sandboxes shell commands.
    A step that fails there because of the sandbox - a socket it cannot
@@ -156,7 +158,9 @@ and the suite starts that rested on them begin again.
    against what each phase is for, every subagent prompt for the lines
    that say nobody can answer it and which stop it does not answer, and
    each last-reply line against the stop condition. What it finds is
-   fixed in the goal, or put to me.
+   fixed in the goal, or put to me. Declined, the read leaves unseen a
+   wrong suite list, a command aimed at the wrong checkout or a stop
+   condition its last-reply lines do not meet: the run meets each.
 
 **A nightly goal is written only once nothing is left that would stop it
 reaching its end without me.** Before writing it, look for every such

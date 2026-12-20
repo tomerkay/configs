@@ -5,10 +5,6 @@ me. Read this file before writing code, before the first finding of a code
 review, and again whenever you are unsure whether a specific comment,
 mechanism, default or config key is acceptable.
 
-The file runs from design down to single lines: Responsibilities first, then
-the rules a structure keeps, then the rules that hold at both levels, then
-the rules for lines.
-
 ---
 
 # Responsibilities
@@ -79,38 +75,15 @@ what it learns, and the fewer callers a change inside it reaches - the deep
 module of John Ousterhout's
 [A Philosophy of Software Design](https://web.stanford.edu/~ouster/cgi-bin/aposd.php).
 
-- **A decision the module can make is made inside it, once.** Handed out as
-  a parameter, a flag or a required order of calls, it is made again by
-  every caller, and one of them gets it wrong.
-- **Nothing of the inside shows in the interface.** A return type of the
-  library underneath, a field callers reach through, an error only this
-  storage could raise: each ties every caller to a choice the module was
-  there to hide, and changing that choice then means changing them all.
-- **A pass-through is not a module.** A layer whose methods only forward to
-  the next one, or a wrapper that only renames, gives the caller an
-  interface to learn and nothing for it. The test is to delete it: when
-  neither the callers nor their tests get harder to write, it goes.
-- **Depth is shaped for the callers that exist.** It is how a module the
-  change already needs is cut, never a reason to add one: an interface with
-  one implementation, or a helper for a caller that might come, is still
-  "Over-engineering".
-
-```python
-# ❌ every caller knows the order, and what to undo when a step fails
-conn = pool.acquire()
-conn.begin()
-try:
-    conn.execute(query)
-    conn.commit()
-except Exception:
-    conn.rollback()
-    raise
-finally:
-    pool.release(conn)
-
-# ✅ one call; the order and the cleanup live behind it
-store.run_in_transaction(query)
-```
+- **A decision the module can make is made inside it, once**, never handed
+  out as a parameter, a flag or a required order of calls.
+- **Nothing of the inside shows in the interface**: no type of the library
+  underneath, no field callers reach through, no error only this storage
+  could raise.
+- **A pass-through is not a module.** Delete it: when neither the callers
+  nor their tests get harder to write, it goes.
+- **Depth is shaped for the callers that exist**, never a reason to add a
+  module: an interface with one implementation is still "Over-engineering".
 
 ---
 
@@ -143,12 +116,6 @@ the one that reaches production:
 cannot reach it, or the line follows it, or it breaks loudly at the point
 of the change - a `required` key, a lookup by name, a test that calls the
 real thing. Loud at the change is solid; loud far away is fragile.
-
-The test, for a value, a rule, a comment, a line of logic or a module
-boundary: name the change elsewhere that would affect it, then say what
-happens. Nothing, it follows, or it breaks where the change is made:
-solid. It breaks somewhere else, or it stays and lies: fragile, and it is
-rewritten before it is written.
 
 **A path is fragile to where it is run from.** A path relative to the
 current directory holds only for a script always run from its own repo;
@@ -203,30 +170,6 @@ only the failed step retries, at the cost of a longer event history
 
 In a review, a function that makes two writes to two places and returns
 one error is a finding.
-
-**Worked example.** The verdict loop under "Every bad path is counted,
-then logged" settled verdicts and filed new requests in one transaction.
-A verdict is settled whether or not the next request files, and filing
-reads nothing the settle writes, so a request that failed to file rolled
-back verdicts with nothing wrong with them, and the next pass settled them
-again:
-
-```go
-// ❌ one result for two independent jobs
-err := dbh.Transaction(func(tx *gorm.DB) error {
-	if err := settleAll(tx, verdicts); err != nil {
-		return err
-	}
-	return fileRequests(tx, requests)
-})
-```
-
-```go
-// ✅ each job commits and fails on its own
-settleErr := dbh.Transaction(func(tx *gorm.DB) error { return settleAll(tx, verdicts) })
-fileErr := dbh.Transaction(func(tx *gorm.DB) error { return fileRequests(tx, requests) })
-return errors.Join(settleErr, fileErr)
-```
 
 ---
 
@@ -287,14 +230,11 @@ Everything past that point takes the typed value and never re-checks it.
 
 # Asyncio
 
-- **Every task has an owner.** The result of `asyncio.create_task` is kept and
-  awaited, or held by a `TaskGroup` or a set the owner drains. The event loop
-  keeps only a weak reference, so an unreferenced task can be garbage-collected
-  mid-execution, and an exception it raised surfaces only as a stray
-  "never retrieved" log line, if at all.
-- **Nothing blocks the event loop.** A blocking call - sync I/O, a sync HTTP
-  client, `time.sleep`, heavy CPU work - stalls every coroutine on the loop.
-  Use the async equivalent, or `asyncio.to_thread` for what has none.
+- **Every task has an owner.** The result of `asyncio.create_task` is kept
+  and awaited, or held by a `TaskGroup`: the loop keeps only a weak
+  reference, so an unowned task can vanish mid-run, its exception with it.
+- **Nothing blocks the event loop**: no sync I/O, `time.sleep` or heavy CPU
+  work on it. Use the async equivalent, or `asyncio.to_thread`.
 - **A value read before an `await` may be stale after it.** Every other task
   on the loop ran in between, so a check and the write it guards sit in one
   stretch with no `await` between them, or the check runs again after the
@@ -613,20 +553,6 @@ and dead code is deleted.**
 **The usual shapes:**
 
 1. **Dynamic config handling when config is read-once at startup:**
-   ```python
-   # ❌ dead code - the validator restarts on config changes
-   if len(window) != window_size:
-       # Window size changed - resize the deque
-       new_window = deque(window, maxlen=window_size)
-       self._recent_results[pod_name] = new_window
-   ```
-   **Why it's wrong:**
-   - Config is read once at __init__
-   - Helm upgrades restart pods (clearing in-memory state)
-   - No hot-reload support
-   - This code path never executes
-
-   **Right approach:** Just create deque with current windowSize. No resize logic needed.
 
 2. **Handling state transitions that can't occur**
 
@@ -639,14 +565,6 @@ and dead code is deleted.**
   temporary unavailability): the call fails, counted and logged. A retry is
   on the suspects' list above
 - Type safety at system boundaries
-
-**The YAGNI test:**
-1. Can this scenario actually occur in production?
-2. If yes, how? Trace the execution path.
-3. If it requires conditions that never happen (hot reload when there's no hot reload), it is dead code.
-
-**Code review checkpoint:**
-When reviewing code, flag any logic that handles scenarios impossible under current system constraints. Dead code wastes reader time and creates false complexity.
 
 ## Fail fast: rule the state out, then refuse what remains
 
@@ -680,44 +598,8 @@ never happen in practice gets no recovery path of its own. In order:
   does to the state meanwhile, and how much code the refusal adds. It
   fits when that path does no harm a counter cannot catch in time, and
   not when it corrupts data or breaks an invariant others rely on.
-
-  ```go
-  // a fallback a hand edit of the row alone reaches: watched instead of
-  // replaced by a skip, since per-side placement of one endpoint is
-  // harmless for the time an alert takes to fire
-  for _, ep := range endpoints {
-      ratio, whole := ep.wholeBundles()
-      if !whole {
-          perSidePlaced.WithLabelValues(ReasonNotWholeBundles).Inc()
-          log.Warn().Str("endpoint", ep.ID).Str("target", ep.Target.String()).
-              Msg("target is not whole bundles of the ratio, placed per side")
-          placePerSide(ep)
-          continue
-      }
-      placeBundles(ep, ratio)
-  }
-  ```
 - **A Python `assert` is never the refusal**: `-O` strips it
   (https://docs.python.org/3/using/cmdline.html#cmdoption-O). Raise.
-
-```python
-# ❌ the loop meets a pod record with no node, which its writer never
-#    produces, and gets a recovery of its own
-for pod in pods:
-    if pod.node is None:
-        node = self._guess_node(pod)
-        if node is None:
-            self._requeue(pod, delay=self._backoff.next())
-        ...
-
-# ✅ the boundary refuses the record, counted; the loop's type has no
-#    pod without a node, so the loop checks nothing
-def parse_pod(raw: dict) -> Pod:
-    if raw.get("node") is None:
-        bad_records.labels(reason=BadRecord.POD_WITHOUT_NODE).inc()
-        raise BadRecordError(raw["name"])
-    return Pod(name=raw["name"], node=raw["node"])
-```
 
 ---
 
@@ -774,23 +656,12 @@ every copy.
   - **In a UI** the same holds: the page that shows a limit links to the
     page that changes it, with the row already chosen, instead of growing a
     second dialog that offers the fix in place.
-- **This rule is the commonest case of "SOLID vs fragile".** A second copy
-  is a line that a change to the first leaves standing and false, the silent
-  form of fragility. That section's test decides the cases this one does not
-  name - a count, a path, an example, a rule written in two places - and
-  explains the copy above that cannot drift: it is solid, because the only
-  change that could break it is the migration that rewrites it.
 
 What that looks like in practice:
 
-- **No config defaults in a binary:** every setting read from the chart, and a
-  startup that fails listing every missing key at once.
 - **Every value explicit in values.yaml**, so one file shows the complete
   configuration of the thing, and templates guard each key with `required` so
   a nulled key fails the render, not the pod.
-
-Docs fall under the same rule: a README or `CLAUDE.md` names the key and the
-file that owns it, and never restates the value.
 
 ---
 
@@ -884,31 +755,6 @@ if dep.frozenReason != "" {
 }
 ```
 
-**The same flaw in a row.** The loop held its first split of an endpoint
-while a deploy ran, and took "the endpoint has no target row" to mean "it
-was never split". But a pass that skips an endpoint still writes that row,
-to carry the endpoint's status, so after one skipped pass the next one
-split it in the middle of the deploy:
-
-```go
-// ❌ the target row is also written by a pass that splits nothing
-_, exists := targets[id]
-if !exists && deployInFlight(e) {
-	waitForTheDeploy(e)
-}
-```
-
-Only a split writes a deployment's share row, so the share rows are the
-record of that one fact:
-
-```go
-// ✅ "never split" read from the record only a split writes
-neverSplit := !slices.ContainsFunc(e.members, func(d *member) bool { return d.hasShareRow })
-if neverSplit && deployInFlight(e) {
-	waitForTheDeploy(e)
-}
-```
-
 ---
 
 ## A script's name and its log
@@ -926,28 +772,12 @@ already says, is noise.** Every needless comment costs the reader time; the
 log message, the function name or the variable name carries the intent.
 
 Comments that go:
-- `# Validate config: gateway requires management URL` right before code that logs "GATEWAY_ENABLED=true but GATEWAY_MANAGEMENT_URL is empty"
-- `# Check if pod is ready` right before `if pod.status == "Ready":`
-- `# Loop through results` right before `for result in results:`
-- `# Return the value` right before `return value`
-- `# Set flag to false` right before `flag = False`
-- `# healthPath validation (exists when checkHealth is true after merge)` - states the obvious about code structure
-- `# Get configured text endpoint path (default: /v1/chat/completions)` right before `text_path = model_config["textPath"]`
-- `# textPrompts required when checkText is true` right before validating textPrompts
-- `# Validate each prompt item has required fields` right before a loop that validates prompt items
-- `# Cross-validation: checkHealth: false + healthCheckOnly: true is contradictory` right before error saying "checkHealth: false and healthCheckOnly: true is contradictory"
-- `# Failed - log error and fail immediately` right before logging error and returning False
-- `# Auto-correct short form` right before code that auto-corrects and logs "auto-corrected X to Y"
-- Any comment that duplicates what an error message, log line, or function name already says
 - Any comment that describes WHAT the next line does instead of WHY
 - Section header comments like `# Step 1:`, `# Step 2:` unless the steps are non-obvious and need context
 
-**The comments that stay:**
-1. **WHY comments**: Explain non-obvious reasoning, design decisions, or business logic
-   - Example: `# Use cached state on FETCH_ERROR to avoid marking all pods as healthy during transient gateway issues`
-2. **GOTCHA comments**: Warn about subtle bugs or edge cases
-   - Example: `# IMPORTANT: must call record_metric BEFORE logging to ensure metrics are recorded even if logging fails`
-3. **TODO/FIXME with ticket reference**: `# TODO(JIRA-123): Optimize this query`
+**The comments that stay**: a WHY (non-obvious reasoning or a design
+decision), a GOTCHA (a subtle bug or an edge case), and a TODO or FIXME
+with a ticket reference.
 
 **A doubt resolves toward deleting the comment.** If the code is unclear, improve the code (better naming, structure) rather than add a comment.
 
@@ -956,12 +786,6 @@ Comments that go:
 **A comment must make sense to someone who reads the file cold, having never seen our discussion.** If a comment only exists because of something that happened in our conversation — a code review finding, a rejected alternative, a bug I introduced and fixed, a design I argued for — it does NOT belong in the code. Answer me in chat; leave the file clean.
 
 **What goes — arguing a case, defending a choice, or narrating history:**
-- `# Named rather than a bare tuple because three of the five are int/float: transposing the epoch count with the idle seconds would type-check and quietly report...` — defending a design against an alternative that was never in the file
-- `# Fixed rather than configurable: nothing has asked to tune it` — justifying a decision to a reviewer
-- `# Gated here rather than relying on X, which happens to be true today but is a coincidence` — arguing against a rejected approach
-- `# so they cannot drift apart the way three parallel lists could` — referencing code that no longer exists
-- `# without this, a skipped write would still log as published` — describing the bug I just fixed
-- `# this is my addition` or `# this is the part you were referring to` — pointing at the request instead of writing code that stands on its own
 - Anything containing "rather than", "instead of", "we could have", "previously", "this used to", "deliberately not", or a justification for why the code isn't something else
 
 **The test:** delete every trace of our conversation from your memory, then read the comment. If it now reads as a defence of a decision, or refers to code/bugs/alternatives that aren't in the file, it goes.
@@ -978,16 +802,10 @@ Comments that go:
 first pass.** Clever code is paid for by every reader, every change and every
 bisect, and buys nothing when the plain version is as correct and fast enough.
 
-- **Plain is the obvious control flow and the idioms every reader knows, not
-  the fewest lines.** A two-level loop with a named variable at each level
-  beats a comprehension with two `for` clauses, a `reduce` over a lambda or a
-  chain of iterator adaptors a reader has to unpick.
-- **A known idiom is already plain**: a one-level comprehension, `any()` /
-  `all()`, `dict.get` with a default, `?` in Rust. Unrolling it into a
-  hand-written loop is not simpler.
-- **Past two levels, nesting is the spaghetti "One reason to change" names**:
-  the inner level becomes a named function, and early returns flatten the
-  branches.
+- **Plain is the obvious control flow and the idioms every reader knows,
+  not the fewest lines**: a two-level loop with named variables beats a
+  nested comprehension or a `reduce` over a lambda, and a known idiom -
+  `any()`, `dict.get` with a default, `?` in Rust - is already plain.
 
 ---
 
@@ -1062,9 +880,6 @@ counter is what lets someone write the alert the day it matters.
   fallback or default used in place of the real value; a retry; input dropped,
   truncated or skipped; a limit hit; stale data served. A recovery is still a
   bad path - one that fires constantly is an outage nobody sees.
-- **Only paths that can occur.** A state the system rules out gets no handler
-  and no counter - see "Metrics or logs for states that cannot occur" under
-  "Over-engineering".
 - **Every bad path is counted, then logged.** Each one increments a counter,
   then logs one line with the context needed to debug it (pod name, pod IP,
   model name, whatever identifies the thing that went wrong). Metric first, so
@@ -1103,57 +918,6 @@ counter is what lets someone write the alert the day it matters.
   cut - it is the signal at any volume. The log line is what gets raised: see
   the rate-limiting bullet in "Over-engineering", raise it with me, build
   nothing.
-
-**Worked example.** One pass of a loop settled its verdicts and filed new
-requests in one transaction, counting each verdict as it settled it:
-
-```go
-// ❌ counted inside the transaction, and the "changed" result thrown away
-err := dbh.Transaction(func(tx *gorm.DB) error {
-	for _, v := range verdicts {
-		if _, err := settle(tx, v); err != nil {
-			return err
-		}
-		verdictsTotal.WithLabelValues(v.Status).Inc()
-		log.Warn().Str("verdict", v.Status).Msg("request failed")
-	}
-	return fileRequests(tx, requests) // fails: the verdicts roll back
-})
-```
-
-A request that failed to file rolled the pass back, the next pass settled
-the same verdict and counted it again, and the alert on failed verdicts
-saw two failures for one. The counting moves after the commit, and counts
-only a settle that changed a row:
-
-```go
-// ✅ collected inside, counted and logged once it commits
-var settled []Verdict
-err := dbh.Transaction(func(tx *gorm.DB) error {
-	for _, v := range verdicts {
-		changed, err := settle(tx, v)
-		if err != nil {
-			return err
-		}
-		if changed {
-			settled = append(settled, v)
-		}
-	}
-	return fileRequests(tx, requests)
-})
-if err != nil {
-	passRollbacksTotal.Inc()
-	log.Error().Err(err).Msg("verdict pass rolled back")
-	return err
-}
-for _, v := range settled {
-	verdictsTotal.WithLabelValues(v.Status).Inc()
-	log.Warn().Str("verdict", v.Status).Msg("request failed")
-}
-```
-
-Counting after the commit fixes the count; two independent jobs sharing
-one transaction is a bug of its own - see "One result, all or nothing".
 
 ---
 
@@ -1222,25 +986,6 @@ read picks the level it needs.
 - **A fresh full answer is a cost named per reader**: a quota before a
   charge, ownership before a write, the leader before an action. Those
   read live, and the WHY says why.
-
-The Kubernetes API is the worked example. A GET or LIST picks its freshness
-with `resourceVersion`: unset is a quorum read, `"0"` is served from the
-apiserver's cache
-([semantics for get and list](https://kubernetes.io/docs/reference/using-api/api-concepts/#semantics-for-get-and-list)).
-A controller reads from an informer cache, never the apiserver, and the
-write still carries the version it read, so the apiserver refuses it when
-the object has moved.
-
-```python
-# a hint: the board's node count may be seconds old, so it reads the cache
-nodes = core.list_node(resource_version="0")
-
-# the action: a fresh read, and the write carries the version it read -
-# the apiserver answers 409 Conflict if the node changed in between
-node = core.read_node(name)
-node.spec.unschedulable = True
-core.replace_node(name, node)
-```
 
 ---
 
@@ -1348,13 +1093,6 @@ known out there:
   or a library already guarantees
 - a test written to raise coverage
 
-**The test for a test:** would it fail if the behaviour broke, and would it
-still pass after a refactor that keeps the behaviour? Both must be yes. A
-behaviour-preserving refactor that breaks it means it is coupled to the
-implementation; no plausible bug that breaks it means it is noise. Delete
-either. A few sharp tests beat many shallow ones - "Effort must be
-proportional to the change" applies to tests too.
-
 ## An assertion that holds for a wrong answer checks nothing
 
 **Assert exactly what the caller relies on.** An assertion loose enough to
@@ -1372,14 +1110,6 @@ smell above still holds.
 - the value a mock was told to return, read back through the code under
   test - it proves the mock works
 - a membership check where the order or the count is the contract
-
-```python
-# ❌ passes when the parser fills one field and drops the rest
-assert parse(line)
-
-# ✅ fails on any field the parser gets wrong
-assert parse(line) == Record(pod="a", status=Status.FAILED, latency_ms=12)
-```
 
 ## Each test shows one behaviour and nothing else
 
@@ -1399,20 +1129,6 @@ it to read past.
 - **One test per behaviour, not per function.** Two tests that fail on the
   same bug and pass on the same fix are one test too many.
 
-```python
-# ❌ one body three times; a fix to one copy misses the others
-def test_timeout_is_transient(): ...
-def test_reset_is_transient(): ...
-def test_dns_failure_is_transient(): ...
-
-# ✅ one behaviour, its cases in a table
-@pytest.mark.parametrize(
-    "error", [TimeoutError(), ConnectionResetError(), socket.gaierror()]
-)
-def test_network_errors_are_transient(error):
-    assert classify(error) is Outcome.TRANSIENT
-```
-
 ## The same code gives the same result
 
 **A test passes or fails on the code alone**: on any machine, in any
@@ -1420,19 +1136,12 @@ order, alone or in the suite. A test that sometimes goes red on correct
 code teaches everyone to rerun red, and the real failure hides among the
 reruns. It is fixed or deleted, never retried.
 
-- **No sleep to wait for something.** Wait on the thing itself - a future,
-  a queue item, an event, a poll with a deadline that fails loudly. In
-  asyncio, await the task or an `asyncio.Event`; an `asyncio.sleep` only
-  hopes the other coroutine has run.
-- **The clock is a dependency**, injected or frozen - `time-machine` or
-  `freezegun` in Python, a fake clock in Go, tokio's paused time in Rust -
-  never read live and compared against.
-- **Randomness is seeded**, and the seed is printed on a failure so the
-  case replays. Property-based tools do both already.
-- **No test depends on another having run.** Each builds its own state and
-  leaves none behind: no module-level mutable state, a temporary directory
-  from the framework (`tmp_path`, `t.TempDir()`), no fixed port or path
-  that two tests share.
+- **Wait on the thing itself, never a sleep**: a future, an event, a poll
+  with a deadline that fails loudly.
+- **The clock is injected or frozen, and randomness is seeded**, with the
+  seed printed on a failure so the case replays.
+- **No test depends on another having run**: each builds its own state, in
+  a temporary directory from the framework, and shares no port or path.
 - **A retry on a test is the flake written down.** Find the race and fix
   the code or the test.
 
@@ -1444,17 +1153,12 @@ names - and follow them, even where you would choose otherwise. A better
 pattern is proposed on its own, never brought in by one new test. With no
 tests to follow, the language's idiom:
 
-- **Python**: pytest with plain `assert`, which prints both sides on a
-  failure; fixtures for setup, `parametrize` for cases,
-  `pytest.raises(..., match=...)` for errors; async tests through the
-  async plugin the repo uses.
-- **Go**: the standard `testing` package; table-driven tests with a `t.Run`
-  per case; `t.Helper()` in a helper, so a failure points at the test's
-  line; `t.Cleanup` and `t.TempDir()`; a test of the exported API alone in
-  the `_test` package, which keeps it black box.
-- **Rust**: unit tests in a `#[cfg(test)] mod tests` beside the code, tests
-  of the public API under `tests/`, and `assert_eq!` over
-  `assert!(a == b)`, so a failure prints both sides.
+- **Python**: pytest with plain `assert`, fixtures, `parametrize` and
+  `pytest.raises(..., match=...)`.
+- **Go**: `testing` with table-driven `t.Run` cases, `t.Helper()`,
+  `t.Cleanup`, `t.TempDir()`, and the `_test` package for the exported API.
+- **Rust**: `#[cfg(test)] mod tests` beside the code, `tests/` for the
+  public API, and `assert_eq!` over `assert!(a == b)`.
 
 ---
 

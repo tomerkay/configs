@@ -35,8 +35,8 @@ are still talking about the same item - a follow-up, a
 clarification, another round on it - the reply has no tree.
 
 **The reply that leaves nothing open - every item of the tree closed, or
-the work of a session that kept no tree finished, no work of yours still
-running, and no hard-blocking row we never talked about, as the check
+a reply that finishes work I asked for in a session that kept no tree,
+no work of yours still running, and no hard-blocking row we never talked about, as the check
 below defines it - ends with one plain line,
 "All issues were settled. Are we done? Say yes and I'll check for
 anything still open, running or left to clean up."**, the question I
@@ -46,8 +46,8 @@ comes now, and the line names what the check looks for to someone who
 does not know it exists. A plain line, never a ❓: the reply stops for nothing. It is the
 reply's last line, below its TL;DR and any steps to run. A reply that
 asks a ❓ leaves it to the next reply that asks none, since that question
-is still open. It comes once each time nothing is left open, and never
-after a plain answer that opened nothing.
+is still open. It comes once each time nothing is left open. An answer
+to a question, which finishes no work, gets none.
 
 **When I ask whether we are done, the answer is checked, never given from
 memory**: every proposal or question with no answer, every step staged or

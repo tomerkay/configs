@@ -190,6 +190,15 @@ neither installs or changes alone, and a change to one side lands in the
 other unseen. A cycle is the sign the shared files belong together in one
 of the skills; move them there before adding the link.
 
+**A skill's file is short enough to be read whole in one call.** A file
+read returns a long file in pages, and a session that got the first page
+follows only the rules on it, with nothing to show the rest is missing.
+`SKILL.md` and every reference stay under what one read returns. A file
+that outgrows it loses examples and restatements first, and is then split
+by the moment each part is needed, each part named in `SKILL.md`. Where
+the catalog has a check that fails on an oversized file, that check holds
+the number.
+
 **Every reference file is named in its skill's `SKILL.md`, with the moment
 to read it**, as the
 [skill authoring guidance](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)

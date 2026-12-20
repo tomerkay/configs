@@ -6,12 +6,14 @@ design doc, a `SKILL.md`, a skill's reference - on a branch or staged for
 one.
 
 **It is the CR with one cut, and nothing added**: everything
-`code-review.md` gives, but for every section "The CR's sections" tags
-*judges running code*, and the rules that judge only code -
-`clean-code.md` and `security.md`, which a doc review does not read. Every
-other section, the doc checks of "Docs in the change" and the Summary with
-its section calls included, is written as `code-review.md` gives it, so a
-section the CR gains or loses is gained or lost here too.
+`code-review.md` and the two files that complete it,
+`code-review-grading.md` and `code-review-cases.md`, give, but for every
+section "The CR's sections" in `code-review.md` tags *judges running
+code*, and the rules that judge only code - `clean-code.md` and
+`security.md`, which a doc review does not read. Every other section, the
+doc checks of "Docs in the change" in `code-review-grading.md` and the
+Summary with its section calls included, is written as those three files
+give it, so a section the CR gains or loses is gained or lost here too.
 
 ## Docs only, or it is a CR
 
@@ -29,5 +31,6 @@ for is a CR, whatever the branch holds.
 **Its title names the repo and the branch**, `# Repo <repo> branch
 <branch> doc review`, the repo named as `code-review.md` names it in a CR's
 title. A staged diff stands in for its commit. Its findings come from the
-doc checks and the commit checks of `code-review.md`, since the rules the cut leaves out are
-not read.
+doc checks and the commit checks of `code-review-grading.md` and
+`code-review.md`, since the
+rules the cut leaves out are not read.

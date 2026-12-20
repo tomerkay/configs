@@ -10,11 +10,11 @@ what to check, and a call that ends it, as Kubernetes runs its
 [production readiness review](https://github.com/kubernetes/community/blob/master/sig-architecture/production-readiness.md).
 
 `plan-shape.md`, beside this file, is the shape a full plan is held to; a
-shape plan is held to the headings it was sent under. The colours, the 🧪
-UNTESTED finding, the FINDINGS line, the MUST HAVE and NICE TO HAVE
-sections, the blockers, the Design, bycatch and To do tables and "Rules
-that keep the tags honest" are `code-review.md`'s, and hold here as written
-there; this file says what changes when the thing judged is a plan instead
+shape plan is held to the headings it was sent under. The FINDINGS line,
+the MUST HAVE and NICE TO HAVE sections, the blockers and the Design,
+bycatch and To do tables are `code-review.md`'s, and the colours, the 🧪
+UNTESTED finding and "Rules that keep the tags honest" are
+`code-review-grading.md`'s; all hold here as written there, and this file says what changes when the thing judged is a plan instead
 of a branch.
 
 ## A plan in another shape
@@ -130,8 +130,8 @@ and tests - is no finding; its headings are checked for what they do say.
 
 A claim the reviewer cannot check itself - a query against a system it
 cannot reach, a behaviour only a prototype shows - is 🧪 UNTESTED, with the
-three lines `code-review.md` gives every 🧪. A doubt it can name is a 🟠 RISK
-(UNVERIFIED), as there.
+three lines `code-review-grading.md` gives every 🧪. A doubt it can name is
+a 🟠 RISK (UNVERIFIED), as there.
 
 ## What each colour means in a plan
 
@@ -184,8 +184,7 @@ title names it:
    Full Assessment in the frame of `assessment.md` - the plan's call as the
    Call, a **Plan** Profile, the plan as it stands with Evidence that its
    design does what it claims, and the Fix Profiles and the `Test 🧪`
-   Profile `code-review.md` gives a commit; and last, the line naming the
-   review's file.
+   Profile `code-review.md` gives a commit.
 
 The In short table:
 
