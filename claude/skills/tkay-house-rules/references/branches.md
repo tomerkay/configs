@@ -62,31 +62,27 @@ remote squashes and amends exactly like one that is not, and "it's already
 pushed" is never a reason to make a new commit instead of amending, or to
 leave a bad message standing.
 
-## A revert keeps what the change taught
-
-**A bare `git revert` is a last resort - a rule of thumb, never a ban.** A pure
-revert puts the code back and drops the one thing the history just learned:
-why the change did not work. The next reader finds a change and its undoing
-with nothing between them, and tries the change again.
-
-- **There is usually a better commit than a pure revert**: one that takes the
-  change back and carries the lesson with it, such as a fix forward or a
-  narrower version of the change. Look for it before reaching for `git revert`.
-- **Where the lesson goes depends on the change.** The commit body is the
-  usual home: the failure the change caused or the case it missed, and what a
-  retry would have to handle. A comment, a test or a doc fits when the next
-  person editing that spot would walk into the same trap. Whatever it is, it
-  states the lesson and does not retell the history, which goes stale.
-- **A pure revert is fine when nothing was learned**: a commit made by mistake,
-  or a change taken back only for its timing.
-
 ## A rewrite below HEAD
 
-**A rewrite I asked for is scoped and run as `rewrites.md` says: read it
-before the first command of one.** It holds what to ask me first, the
-backup and the check that proves the rewrite, the scripted rebase and the
-build of each commit it replays. Nothing rewrites on a code review's
-recommendation alone, however clear the squash.
+**A rewrite I asked for is scoped by me**, and nothing rewrites on a code
+review's recommendation alone, however clear the squash:
+
+- **Before a rebase I asked for, ask me whether it may reword, squash and
+  split.** My answer scopes that one rebase; with no answer it is a plain
+  replay.
+- **Reword is free only for a commit whose SHA changes anyway in that
+  rebase.** Onto a new base that is every commit; in a squash of the third
+  commit it is the third and everything above it, and the commits below keep
+  their SHAs, so rewording one of them is a rewrite of its own and needs my
+  word.
+- **Squash and split only on my yes** to that question, or my words naming
+  them. What folds into what is decided by `commit-boundaries.md`'s test of which
+  commit a change belongs in, following a code review of the branch as it
+  stands when there is one, and shown to me before the rebase starts.
+
+**How it runs is `rewrites.md`'s: read it before the first command of
+one.** It holds the backup, the scripted rebase and the checks that
+prove the rewrite.
 
 **A branch someone else also pushes to or builds on keeps what is already on
 its remote**: rewriting it breaks their copy, so ask before touching any

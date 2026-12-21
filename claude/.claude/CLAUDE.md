@@ -198,10 +198,6 @@ and judge each new commit or uncommitted change against the proposal:
   was yes, before the step goes on.
 - **It does not**: name it as unrelated in that same line, and go on.
 
-The install's comparison of the live file with the base, in "A staged
-change, installed on one question", still runs: it catches a change to
-the file itself, and this check catches the rest, and earlier.
-
 **No change to a tracked file is ever left uncommitted.** Every edit,
 deletion, rename and move is committed in the same turn as the change,
 whatever task it came up in. A deletion is the dangerous one: git lists a
@@ -299,9 +295,6 @@ alike.
 - **It is timed on the largest real input it will meet**, and the time is
   given with the diff. One that cannot stay that cheap is not built: say
   so, and propose another route.
-
-The case that taught it: a hook designed to find the session's title in the
-transcript on every prompt, which took seconds on the largest transcript.
 
 ## My `tkay-*` skills are standalone and generic
 
@@ -419,11 +412,6 @@ import saves nothing, and give the size an instructions file aims for.
   file asks for, the mistake it warns of - and change nothing when the
   two match. A printed file is paid for on every load of its skill,
   whether or not it changes anything.
-
-The case that taught it: the root file imported every reference of the
-reply skill, and other skills linked the same files and told a session to
-read them, so one rule file was loaded at the start and opened again
-later.
 
 ## `tkay-house-rules` holds my taste
 

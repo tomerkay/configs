@@ -1,6 +1,6 @@
 ---
 name: tkay-plan
-description: The shape for a plan document - problem first, a design grounded in ready-made software or a known architecture, one section per commit, reference material below a divider - and what to stop for while implementing one. Use when asked for a plan, a shape plan, a design doc or an implementation write-up, to update, re-check or keep alive one, when implementing an agreed plan, and when asked for a goal on a plan file. A plan is brainstormed first - talked through, nothing built - becomes a shape plan in chat when one is asked for in those words, and a document only when a full plan is asked for in those words - picking either from the offer made once a stage is finished counts as asking. When the talk turns to work that needs a design and no plan was asked for, ask first whether to brainstorm it, with a short summary of what a brainstorm brings, written from the list of its checks in this file. It asks before writing a plan in a session that reviewed one or loaded a standard for reviewing plans, and before a plan review in a session that wrote the plan or loaded a standard for writing plans.
+description: The shape for a plan document - problem first, a design grounded in ready-made software or a known architecture, a commit guide of one section per commit, reference material below a divider - and what to stop for while implementing one. Use when asked for a plan, a shape plan, a design doc or an implementation write-up, to update, re-check or keep alive one, when implementing an agreed plan, and when asked for a goal on a plan file. A plan is brainstormed first - talked through, nothing built - becomes a shape plan in chat when one is asked for in those words, and a document only when a full plan is asked for in those words - picking either from the offer made once a stage is finished counts as asking. When the talk turns to work that needs a design and no plan was asked for, ask first whether to brainstorm it, with a short summary of what a brainstorm brings, written from the list of its checks in this file. It asks before writing a plan in a session that reviewed one or loaded a standard for reviewing plans, and before a plan review in a session that wrote the plan or loaded a standard for writing plans.
 ---
 
 # Writing Plans
@@ -30,7 +30,8 @@ wrote the plan or has this skill loaded, whatever skill writes the review.
 | Before | Read |
 |---|---|
 | the security check of a design | `references/security.md` |
-| cutting a full plan into its commit sections | `references/commit-boundaries.md` |
+| cutting a full plan into its commit sections, or writing a goal whose run commits the work | `references/commit-boundaries.md` and, for a goal, `references/commits.md` |
+| writing a goal whose run fixes what a CR found | `references/fixing-review-findings.md` |
 | starting a plan review in a fresh agent, or writing the prompt file for one in a fresh session | `references/fresh-agent-review.md` |
 | writing a goal whose run tests the work it builds | `references/test-record.md` |
 | writing a goal whose run starts something that outlives a command | `references/left-running.md` |
@@ -175,8 +176,8 @@ stage, and again only when the stage reopens and is finished again.
     There is no plan file to keep in step, so each decision made on the way is
     named in the reply that makes it, and a hole in the design still stops for
     me, as "Executing a plan" says;
-  - building it here, from a full plan: the commit sections carried out one at a
-    time in this session, as "Executing a plan" says;
+  - building it here, from a full plan: the commit guide's sections carried out
+    one at a time in this session, as "Executing a plan" says;
   - a live goal: a run with me there, which asks me whenever it needs me;
   - a nightly goal: a run with nobody there, with everything that would stop it
     settled before it is written, and each choice it makes alone recorded in the
@@ -206,7 +207,9 @@ included:
 - the plan grows sections nobody will read before the code exists
 
 Name the question, the experiment that answers it - a throwaway prototype, a test, a
-run on a dev cluster - and roughly how long it takes. The experiment is a spike: its
+run on a dev cluster - how big it is, small, medium, large or huge, and how long
+the same kind of experiment took when this session last ran one, or "time not
+known" when it ran none: never a guessed time. The experiment is a spike: its
 code is thrown away and what it shows goes back into the plan; a spike can also pick
 between candidate architectures. Once the architecture is chosen and the questions
 left are all of that kind, offer the next stage, as "Offering the next stage" gives;
@@ -241,6 +244,14 @@ edits the plan (below):
   carries it, so a reviewer checks every one against the architecture, and you name it
   in your next message. It is never a stop.
 
+**The commit guide is a recommendation, never an order to follow at any cost.**
+When the code shows a better sequence or cut - a section that cannot stand on its
+own, a step that only makes sense after a later one, two that are one change -
+reorder, merge or split the commits not yet made, so each still stands alone with
+its tests passing, and record it under "Decided while executing". It is never a
+stop: forcing the written order onto code that does not fit it is the failure, not
+departing from it. The contract, its tests and the goals' checks still all land.
+
 A bug you can fix inside the agreed design - a wrong comparator, a missed condition, an
 off-by-one - in the code this plan's commits write is not a stop: fix it and name it in
 your next message. A bug in code the plan does not touch is a finding: report it, do not
@@ -262,7 +273,7 @@ first and follow them.
 ## Committing a plan to a repo
 
 Committed to a repo, a plan becomes a record read by someone who was not in the
-review, and `references/copied-stale-and-personal.md` binds it: a setting in force is
+review, and `references/content-hygiene.md` binds it: a setting in force is
 named by its owner, and a measurement stays only as the reason for a
 decision. Until then the plan keeps them as they are - the measurements with
 their queries, the settings in force, the branch - because whoever works from

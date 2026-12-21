@@ -1,6 +1,6 @@
 ---
 name: tkay-review
-description: The code review (CR) standard - every finding coloured by severity, MUST HAVE and NICE TO HAVE decided by the colour, the per-commit review shape, the CR's sections from the overview to the To do list, one CR across repos with each section split by repo. Use only when asked for a code review, a CR, a review of a branch, a PR, an MR or commits, a CR asked for on an MR or PR link, a CR Digest, a CR Brief or a CR Summary, a plan review of a plan, in any shape - also called a design review, a DR or a plan CR - or a doc review of a change to docs alone, markdown or plain text - never while writing code. In a session that wrote what it would review, or loaded a standard for writing it, it asks before it is opened whether to review here, in a fresh agent or in a fresh session, and once it has reviewed, it asks before that kind of work is written there.
+description: The code review (CR) standard, and the plan review and the doc review built on it. Use only when asked for a code review, a CR, a review of a branch, a PR, an MR or commits, a CR asked for on an MR or PR link, a CR Digest, a CR Brief or a CR Summary, a plan review of a plan, in any shape - also called a design review, a DR or a plan CR - or a doc review of a change to docs alone, markdown or plain text - never while writing code. In a session that wrote what it would review, or loaded a standard for writing it, it asks before it is opened whether to review here, in a fresh agent or in a fresh session, and once it has reviewed, it asks before that kind of work is written there.
 hooks:
   Stop:
     - hooks:
@@ -38,7 +38,7 @@ skill's own `references/` so it works installed alone:
 |---|---|
 | `references/code-review-grading.md` | every review, before the code is read: how a finding is graded, the rules that keep the grades honest, the checks of the docs in a change, and what to inspect |
 | `references/code-review-cases.md` | only a CR over several repos, a view of a CR, a CR asked for on a link, a repeat CR or a CR after an earlier one's fixes: what each case changes |
-| `references/separate-sessions.md` | when a review stops for a question because this session wrote the work or loaded a standard for writing it, when work stops because it wrote a review or loaded a standard for reviewing it, and the questions asked before a CR starts |
+| `references/separate-sessions.md` | when a review stops for a question because this session wrote the work or loaded a standard for writing it, when work stops because it wrote a review or loaded a standard for reviewing it, the questions asked before a CR starts, and the fresh-agent review offered once the work is finished |
 | `references/clean-code.md` | every review but a doc review: what clean code is - every code finding is a departure from it |
 | `references/security.md` | every review but a doc review: the security questions every code change is asked |
 | `references/recorded-runs.md` | every review but a doc review: which recorded runs a review reads instead of running again, and which it still runs itself |
@@ -52,7 +52,7 @@ skill's own `references/` so it works installed alone:
 | `references/bycatch.md` | the bycatch table, its calls, and which session rows it carries |
 | `references/plan-shape.md` | a plan review only: the shape it holds a plan to |
 | `references/docs.md` | where a fact goes and how a doc points, for the docs in any change |
-| `references/copied-stale-and-personal.md` | the rules asked of every line a change adds to a doc |
+| `references/content-hygiene.md` | the rules asked of every line a change adds to a doc |
 | `references/questions.md` | when a reference above names it: how a proposal or a question that stops a reply is written |
 | `references/issue-tree.md` | when a reference above names it: the closing a session gives once nothing is open |
 | `references/reading-list.md` | when a reference above names it: how a reply to a message about several things opens |

@@ -1,13 +1,13 @@
 ---
 name: tkay-docs
-description: Standards for the markdown files that live in a repo or a skill - any CLAUDE.md, a README, a design doc, a SKILL.md. Covers where a fact goes (code, skill, CLAUDE.md or README) and the tiebreak, the ban on a doc restating a value or pasting code, what a pointer may target and the one line that may repeat, the two jobs of a CLAUDE.md and the check commands it owns, the shape of a README, which copy of a skill to edit, how to write one and how two skills share code. Use before creating or editing any of them, including a doc touched on the way through a code change. It asks before writing a doc in a session that reviewed one or loaded a standard for reviewing docs, and before a doc review in a session that wrote the doc or loaded a standard for writing docs.
+description: Standards for the docs that live in a repo or a skill, markdown or plain text - any CLAUDE.md, a README, a design doc, a SKILL.md. Use before creating or editing any of them, including a doc touched on the way through a code change, and before sharing a file between two skills. It asks before writing a doc in a session that reviewed one or loaded a standard for reviewing docs, and before a doc review in a session that wrote the doc or loaded a standard for writing docs.
 ---
 
-# Writing markdown files
+# Writing docs
 
 Three rules bind every file below - nothing copied, nothing that goes stale
 silently, and nothing personal in a repo. **Read
-`references/copied-stale-and-personal.md` before writing the first line of
+`references/content-hygiene.md` before writing the first line of
 any file.**
 
 **Every line is human readable**, as `references/human-readable.md` says:

@@ -23,9 +23,6 @@ decision>` with the same number, and the shared number is the whole
 reference: the ❓ line never says "see above". Those numbered parts are
 the elaboration; no separate section repeats them.
 
-**An earlier one is referred to by its own `Q<n>`**, in any later reply, and
-a new one never reuses a number.
-
 **A question is never amended: one whose proposal changes is a new
 question with the next free number.** Another change, another call, a
 scope made narrower or wider, an alternative swapped in - each is a new
@@ -41,8 +38,7 @@ proposed as they were, stays under its `Q<n>`.
 **The ❓ line is never reworded under its number either**: asked again
 with any word of it changed - a clause dropped because it stopped being
 true included - it is a new question refining the old one, even when a
-yes would do the same thing. Only a line asked again word for word keeps
-its number.
+yes would do the same thing.
 
 **`Q<n>` in my message names a proposal or a question; `1)` does not.** An
 item of mine that says `Q1` or `q1` is the answer to Q1 and nothing else. A

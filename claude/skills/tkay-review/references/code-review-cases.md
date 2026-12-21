@@ -197,18 +197,18 @@ section is rewritten only where the call moved.
   of it or of a commit below it, a rebase that moved nothing else. Its code
   findings are carried; a message that changed is reviewed again, and its
   findings and call follow the new message.
-- **A new tree is a new commit, once HEAD's tree has changed too**: an
-  amend that changed content, a fixup folded into it or below it, a rebase
-  onto a moved base. It gets a full review, tests included unless it was
-  told to read the code only, even when its own diff reads the same as
-  before.
-- **Otherwise the interdiff is what is read.** `git range-diff <old
-  base>..<old tip> <new base>..<new tip>` pairs the two versions commit
-  by commit: a commit it marks unchanged keeps its review, one whose
-  message alone changed gets the message read, one it marks changed gets
-  the diff between its two diffs read as new code, and one with no pair
-  gets a full review. A pairing that looks wrong after a heavy rewrite is
-  not trusted: that commit is reviewed in full.
+- **Once HEAD's tree has changed too, a commit with a new tree gets a
+  full review or keeps the one it has.** `git range-diff <old base>..<old
+  tip> <new base>..<new tip>` pairs the two versions commit by commit. A
+  full review, tests included unless it was told to read the code only,
+  goes to a commit whose own diff changed, to one with no pair, to one
+  whose pairing looks wrong after a heavy rewrite, and to one whose diff
+  reads the same while the code below it moved under it: `git diff
+  --name-only <old sha>~1 <new sha>~1` names a file the commit touches,
+  whether a moved base or a changed commit below it put it there. Any
+  other paired commit keeps its review, and one whose message alone
+  changed gets the message read. When the old commits can no longer be
+  read, no commit has a pair.
 - **Only a review still in the context, or a CR file handed over, is
   carried.** One summarised away, or from another session, with no file
   handed over, has lost the findings it would carry; review that commit
@@ -225,8 +225,8 @@ section is rewritten only where the call moved.
 **"Is it fixed?", or a CR asked for after an earlier one's fixes, is a
 repeat CR that answers row by row, never a tick-off of the old findings.**
 It starts from the earlier CR's file and reads the change as "A repeat CR"
-says - a recut check when HEAD's tree is unchanged, the interdiff
-otherwise. Every line changed since is new code: a fix can carry a bug of
+says - a recut check when HEAD's tree is unchanged, the pairing of old
+and new commits otherwise. Every line changed since is new code: a fix can carry a bug of
 its own, and one it opened is a finding like any other.
 
 It is a CR in full, with one section more, right after the overview: the

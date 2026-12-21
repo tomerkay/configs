@@ -1,6 +1,6 @@
 ---
 name: tkay-code
-description: Standards for writing code - the clean-code rules for every line, commit messages and commit boundaries, and where dev versus production deployment material lives in a repo. Use whenever about to write or change code, a chart, a dashboard or config; to fix what a code review found; to commit, amend or write a commit message; to name a git branch; to write or move an installer, a topology file or values, or decide what goes under dev/ versus deploy/; or when unsure whether a comment, mechanism, default or config key is acceptable. It never reviews code, and asks before writing code in a session that reviewed code or loaded a standard for reviewing it, and before a code review in a session that wrote the code or loaded a standard for writing it.
+description: Standards for writing code and commits. Use whenever about to write or change code, a chart, a dashboard or config; to fix what a code review found; to commit, amend or write a commit message; to name a git branch; to write or move an installer, a topology file or values, or decide what goes under dev/ versus deploy/; or when unsure whether a comment, mechanism, default or config key is acceptable. It never reviews code, and asks before writing code in a session that reviewed code or loaded a standard for reviewing it, and before a code review in a session that wrote the code or loaded a standard for writing it.
 ---
 
 # Code standards
@@ -14,12 +14,13 @@ task-specific standards.
 | Task | Read first |
 |---|---|
 | Writing or amending any commit message, committing at all, or naming a branch | `references/commits.md`, `references/commit-boundaries.md` and `references/human-readable.md` — **before you type the message** |
+| Running a rewrite below HEAD that was asked for - a rebase, a squash, a reword, a split or a drop | `references/rewrites.md` — **before its first command** |
 | Fixing what a code review found - a CR, an MR's review threads, a review summary | `references/fixing-review-findings.md` and `references/ping-pong.md` — **before the first fix** |
 | Running a throwaway test, or handing a tool a file of your own, inside a repo | `references/scratch-in-a-repo.md` |
 | Ending a reply that made a file or a link for me to read, open or use - a ping-pong, a prompt file for a review | `references/deliverables.md` |
 | Writing or moving deploy tooling, a topology file or values — anything that decides what lives under `dev/` versus `deploy/` | `references/deploy-layout.md` — before creating or moving the file |
 | Writing or changing any code, a chart, a dashboard or config, or unsure whether a comment, mechanism, default or config key is acceptable | `references/clean-code.md` and `references/security.md` — **read both in full before the first line** |
-| Writing any line into a repo - code, a chart, config, a doc, a test - that could carry a copy, a specific value or a person's setup | `references/copied-stale-and-personal.md` |
+| Writing any line into a repo - code, a chart, config, a doc, a test - that could carry a copy, a specific value or a person's setup | `references/content-hygiene.md` |
 | Writing code, or a CR asked for, in a session that may already hold the other | `references/separate-sessions.md` |
 | Running a test on code you wrote, or handing that code to a review | `references/test-record.md` — **before the first test run** |
 | Starting a review of this session's work in a fresh agent, or writing the prompt file for one in a fresh session | `references/fresh-agent-review.md` — **before the agent starts or the file is written** |

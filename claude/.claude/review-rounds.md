@@ -19,6 +19,7 @@ its message and its copies, and that the review names each commit by
 that name in place of a SHA, and numbers its rows C1, C2 as any
 review does.
 The template's slots take:
+- **the review standard**: `tkay-review`;
 - **the review to write, by its name** - "a doc review" or "a CR",
   picked by the line above - since the standard writes a doc review
   only when asked for one by that name;

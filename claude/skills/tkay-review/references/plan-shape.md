@@ -26,7 +26,7 @@ Structure:
    survives a failure, and how it is watched, rolled out and turned off - see
    below
 8. **Known incidents** - see below
-9. The commits
+9. **Commit guide** - see below
 10. **Questions and answers** - see below
 11. **TBD** - see below
 12. **A divider, then reference material** - how to reproduce the numbers, decisions
@@ -355,10 +355,18 @@ number in bold as in the brainstorm, one line per item with why it matters, and 
 a rejected decision below the divider. Only then is the plan written, with every item
 in its bucket.
 
-## Divide it into commits
+## Divide it into commits: the commit guide
 
 **Read the code each commit will touch before cutting the list**, so a
 refactor it needs is found while planning, not while executing.
+
+**The section is headed "Commit guide", and its first line says it is a
+recommendation**: the order and the cut are the best guess before the code is
+written, and whoever builds it reorders, merges or splits the commits not yet
+made when the work shows a better sequence, recording each change under
+"Decided while executing". A list read as a strict order gets followed after it
+stops making sense, and the branch ends up with commits cut to fit the plan rather
+than the change.
 
 Not a pile of edits. **Read `references/commit-boundaries.md` before the first commit
 section**, and write one section per commit, cut and ordered as its section

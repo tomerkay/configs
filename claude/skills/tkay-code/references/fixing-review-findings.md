@@ -8,32 +8,37 @@ named and visible, the new bug is neither.
 ## What gets fixed
 
 - **A review with a To do list is worked from it, top to bottom**, and
-  nothing beyond it, each row as its Who says: a 🔧 Fix row is fixed, as
-  the finding it points to writes the fix out, or written as the new
-  commit it names; a 🧪 Run row is run and its result reported; a 🙋 Your
-  call row - a decision, a large run, a run that needs what only I have -
+  nothing beyond it, each row by its mark: a row marked blocking or
+  optional is fixed, as the finding it points to writes the fix out, or
+  written as the new commit it names; a row that asks for a run, not a
+  code change, is run and its result reported; a row marked as needing my
+  decision - a decision, a large run, a run that needs what only I have -
   is asked as a question, with the review's options and its
-  recommendation, and waits for my answer - never picked for me. The list
+  recommendation, and waits for my answer - never picked for me. A
+  review names in one line, above its To do, which section or column is
+  which mark; a row that is both counts as needing my decision. The list
   already holds the set the next bullet gives, with what is not built yet
   and the runs.
 - **Any other review - an MR's threads, a bot's summary - is fixed for
   what it says blocks the merge, and the cheap rest**, unless I name a
-  narrower set: every NICE TO HAVE finding whose fix is cheap; every
-  bycatch row whose call is 🔧 Add fix, fixed when its fix is at least
-  LIKELY, easy or super easy and medium or smaller, and otherwise asked as
-  "fix it now or leave it?" - a large or hard one is always mine; every
-  bycatch row whose call is 🧪 Run it, run when its check is small or
-  medium and otherwise asked as "run it now or leave it?" - a large one,
-  or one that needs what only I have, is always mine; and every ⏸ Leave
-  for now bycatch row whose fix, or for a 🧪 row whose check, is cheap.
+  narrower set: every optional finding whose fix is cheap; every finding
+  outside the change that the review offers a fix for, fixed when its fix
+  is rated at least LIKELY, easy or super easy and medium or smaller, and
+  otherwise asked as "fix it now or leave it?" - a large or hard one is
+  always mine; every finding outside the change that asks for a check,
+  run when the check is rated small or medium and otherwise asked as "run
+  it now or leave it?" - a large one, or one that needs what only I have,
+  is always mine; and every one the review leaves for later whose fix, or
+  whose check, is cheap.
   **A fix is cheap when the review rates it super easy, or small and easy,
-  with Evidence at least CONFIDENT**: a NICE TO HAVE or ⏸ Leave for now
-  fix the review only believes would work is not made untried, and not
-  asked about either. **A check is cheap when its `Test 🧪` Profile reads
-  super easy, or small and easy, and it needs nothing only I have.**
+  with evidence at least CONFIDENT**: an optional fix the review only
+  believes would work is not made untried, and not asked about either.
+  **A check is cheap when the review rates it super easy, or small and
+  easy, and it needs nothing only I have.** A fix or a check the review
+  gives no rating for is asked about, never assumed cheap.
   Anything else optional is left unfixed, listed, and fixed only when I
-  ask for it: every extra fix is one more chance at a new bug. A bycatch
-  fix is a commit of its own.
+  ask for it: every extra fix is one more chance at a new bug. A fix for a
+  finding outside the change is a commit of its own.
 - **Each finding is checked before it is fixed.** One the code shows is
   wrong, or whose fix would not close it, is left unfixed and named, with
   why.
@@ -69,7 +74,3 @@ named and visible, the new bug is neither.
   that exposed the problem.
 
 Which commit each fix belongs in is `commit-boundaries.md`'s.
-
-## The ping-pong, when the fixing is done
-
-**Once the fixes are in, write the ping-pong, as `ping-pong.md` says.**

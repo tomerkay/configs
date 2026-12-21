@@ -1,6 +1,6 @@
 ---
 name: tkay-tools
-description: How tool calls run - shell commands, file reads and MCP tools alike: every read runs without asking, a refused command is re-tested once, a long run in the background with its log and the Mac held awake, nothing the session starts left running without my knowing, a background watcher that fails on a poll it cannot read, JSON piped into jq straight from what produced it, a path preferred to a cd, what to do while a /goal runs or waits, a goal that builds something, nightly or live, and the rating and the reason every Bash description carries. Use before the first tool call of a session, when handed something to investigate, and whenever a command may run longer than a few minutes, a command or a script starts something that outlives it, a loop polls for a state, JSON goes into jq, a command would cd into another directory, a /goal is set, or I ask for a goal that builds something and name no plan file.
+description: How tool calls run - shell commands, file reads and MCP tools alike. Use before the first tool call of a session, when handed something to investigate, and whenever a command is refused, a command may run longer than a few minutes, a command or a script starts something that outlives it, a loop polls for a state, JSON goes into jq, a command would cd into another directory, a /goal is set, or I ask for a goal that builds something and name no plan file.
 ---
 
 # Tool use
@@ -9,7 +9,6 @@ description: How tool calls run - shell commands, file reads and MCP tools alike
 |---|---|
 | the first change of a task, to find the steps this session cannot run | `references/protections.md` |
 | writing a file for your own work - scratch, a script, a staged copy | `references/scratch-files.md` |
-| ending a reply that made a file or a link for me to read, open or use - a report, a goal file, a log I asked for | `references/deliverables.md` |
 | something to investigate, a question about whether to read, or a refused command | `references/reads.md` |
 | a command may run longer than a few minutes, or I ask whether a run is stuck | `references/long-runs.md` |
 | a command or a script starts something that outlives it - a cluster, a VM, a container, a background process | `references/left-running.md` |
@@ -22,6 +21,8 @@ description: How tool calls run - shell commands, file reads and MCP tools alike
 | a nightly goal runs, with nobody there to answer | `references/unwatched-goal.md` |
 | I ask for a goal that builds something and name no plan file | `references/plain-goal.md` and `references/goal-run.md` |
 | a goal's run tests the work it builds, or hands it to a review | `references/test-record.md` |
+| a goal's run commits the work it builds | `references/commit-boundaries.md` and `references/commits.md` |
+| a goal's run fixes what a CR found | `references/fixing-review-findings.md` |
 | a review starts in a fresh agent, as a goal run starts one for its own work | `references/fresh-agent-review.md` |
 | a command would `cd` into another directory | `references/working-directory.md` |
 | writing the description on a command's permission prompt, or a run's report | `references/human-readable.md` |

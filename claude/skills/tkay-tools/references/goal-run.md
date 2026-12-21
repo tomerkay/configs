@@ -120,14 +120,13 @@ and the suite starts that rested on them begin again.
    last step, the goal ends with "or stop when only <the step> is left".
    A command the work is likely to improvise that `unwatched-goal.md`
    gives no route for gets its own route written into the goal.
-   Nothing the run needs waits on a prompt in the middle of the night.
-3. **The skills the goal names come from this session's skill list**: the
-   one for writing code and fixing a review, and the one for a code review.
-   When either is not in the list, say so before the goal is written, and
-   the goal does without it: with no review skill, its CRs are written
-   by the reviewer's own judgement, as `fresh-agent-review.md` says, and
-   its report says the branch was reviewed with no review standard; with
-   no code skill, commits and fixes follow the repo's own conventions.
+3. **The rules the run needs are written into the goal, from this
+   skill's own files**: how commits are cut (`commit-boundaries.md`) and
+   worded (`commits.md`), and how a CR's To do is fixed
+   (`fixing-review-findings.md`), beside the CR's model, effort and prompt
+   that "What the run does" gives. None is read from a skill the session
+   happens to have loaded, so the run works the same whatever skills it
+   loads.
 4. **The branch**: the run works on the branch the repo's checkout is
    on. On the default branch, unless I have said the repo is worked on
    it, the goal creates a new one. When the work does not belong on the
@@ -171,12 +170,9 @@ answers go into the goal, and a step only I can take is named in it as
 mine, to run before the run starts. Every other gap stays the run's to
 decide and record.
 
-Ask me only for that, for the three slow checks and for what none of
-this answers - the repo, the files that must never be staged, and, when
-step 4 cannot settle it, the branch - besides the suite list, the run
-time of a suite that has none known, or the budget of a narrowed suite
-whose per-test timings the CI does not keep, a connection step 6 finds
-down, automatic compaction step 7 finds off, and what step 8 puts to me.
+Ask me only for that, for the three slow checks, for what a step above
+puts to me, and for what none of this answers: the repo and the files
+that must never be staged.
 
 **The goal is written into a markdown file in a scratch directory that
 outlives the session, and the reply never prints it** - I open the file
@@ -185,9 +181,8 @@ only I can take, then the `/goal` line, each in its own code block,
 numbered in the order to run; the goal's full text and the two lists
 below come after. The goal points at no file of
 any skill and writes every rule out, so the run does the same whatever
-skills it loads. A skill the run must invoke, such as the review skill, is
-still named by its name, and a plan goal still names its plan by its path:
-the plan is the work, not a pointer.
+skills it loads. A plan goal still names its plan by its path: the plan
+is the work, not a pointer.
 
 **A step listed before the `/goal` line gets a ⚠️ line**, right under
 the nightly or live line at the top of the file, and again under it in
@@ -239,7 +234,7 @@ taught it, a goal that sent itself to a new session:
   slow check I declined, with what it leaves uncovered.
 
 **The reply says in one line what the goal builds and names the goal
-file as `deliverables.md` says.** The `/goal` line names the plan or the
+file by its full path.** The `/goal` line names the plan or the
 request and the goal file for the run to read first, and states the stop
 condition in full - each of the three states a suite may end in, the
 waiting one for any recorded reason, and the last CR's two ends, its call
@@ -266,8 +261,8 @@ harness's cap on a `/goal` condition.
   marks the session as a goal run, and the report's cost line is read
   from it.
 - **One commit per piece of work**, on the branch settled before
-  the goal was handed over, in the repo's checkout, by the code skill's
-  standards and the repo's conventions.
+  the goal was handed over, in the repo's checkout, by the commit rules
+  step 3 writes into the goal and the repo's conventions.
   After each commit, build and test the packages it touched.
 - **Every test the run makes goes in its test record**, kept where
   `test-record.md` places it: each build and test after a commit, each
@@ -281,8 +276,7 @@ harness's cap on a `/goal` condition.
   branch is asked about.
 - **Git runs outside the sandbox from the first call** when the harness
   sandboxes it. Stage explicit paths only; no rebase or reset; a tracked
-  file the work deletes goes through `git rm`, never a plain `rm`; a fix to
-  an earlier commit is an amend of HEAD or a new commit on top. Never push
+  file the work deletes goes through `git rm`, never a plain `rm`. Never push
   and never open an MR.
 - **In a nightly goal, no command stops on a prompt**: the goal writes
   out `unwatched-goal.md`, with any route step 2 added.
@@ -347,16 +341,16 @@ harness's cap on a `/goal` condition.
   within a cycle build on it**: each later CR in the cycle is handed the
   cycle's previous CR file as its earlier review, and when HEAD is still
   the tip that file judged and nothing handed to it changed, no subagent
-  is spawned. The session works the CR's To do as the code skill's rules
-  for fixing a review say, each fix in a dedicated commit, but for a row
-  marked as needing me, which it takes as the next rule says. After
+  is spawned. The session works the CR's To do as the fixing rules
+  step 3 writes into the goal say, each fix in a dedicated commit, but for
+  a row marked as needing me, which it takes as the next rule says. After
   each batch of fixes, a new subagent
   reviews the branch at HEAD, until a CR leaves nothing to fix: each row
   marked as blocking fixed or waiting on me.
 - **A nightly goal never stops; it gets as close to the goal as it can.**
   A live goal asks me each of these and waits. In a nightly one, a
   choice left to me - a CR's To do row marked as needing me, a hole in
-  the plan, a gap the request leaves, a fix the code skill's rules say to
+  the plan, a gap the request leaves, a fix those fixing rules say to
   show and wait on - that one revert
   can undo is taken: the run first builds every piece of work that does
   not depend on it, then the recommended option, in commits of its own,
@@ -537,10 +531,7 @@ harness's cap on a `/goal` condition.
   - **Needs you** holds every item waiting on me, in the order to act,
     each numbered N<n> with its scenario, options and recommendation, and
     ending with the reply that settles it; one that is a row of the final
-    CR's To do names it. Last, when failed fix attempts can be folded
-    into the fixes that closed them, an optional item gives the one
-    command that folds them, naming the commits. With nothing waiting, it
-    says so in one line.
+    CR's To do names it. With nothing waiting, it says so in one line.
   - **Decided while running** holds every choice the run made alone,
     numbered D<n>: a choice left to me that it took, with the options it
     passed over and the range of commits that rests on it, every gap decided as the code
@@ -581,7 +572,6 @@ harness's cap on a `/goal` condition.
   that shows it ran on the branch, and for a suite failing as its
   baseline does, each such test with the branch's failure line beside the
   baseline's; the last CR's call, or that it could not run and why; the
-  cycle count - then the report, named
-  as `deliverables.md` says.**
+  cycle count - then the report, named by its full path.**
   It is written only once the stop holds, and the checker judges the
   `/goal` line against it.

@@ -11,11 +11,10 @@ tool or the harness writes there on its own is not yours to move.
 **A file whose loss would cost nothing is a pipe into the next command**, not
 a file.
 
-**A name you choose has no spaces**: the file and any directory you create
-for it join their words with `_`. A copy is no exception: a copy of
-`Q3 report.md` is `Q3_report.md`. The rule is for names you choose, never for
-mine: a file I tell you to edit keeps the name it has, and a path I spell out
-with spaces in it is written with those spaces.
+**A name you choose has no spaces**: neither the file nor any directory you
+create for it. The rule is for names you choose, never for mine: a file I
+tell you to edit keeps the name it has, and a path I spell out with spaces
+in it is written with those spaces.
 
 **Never redirect into a variable path** like `$TMPDIR`. The harness cannot
 resolve the variable, so `> $TMPDIR/x` prompts however harmless the command.

@@ -12,10 +12,6 @@ prompt about "when you have enough information to act, act", and every instinct 
 have to be helpful. Planning is free. Acting is gated. **When in doubt, you are
 gated.**
 
-**The first valid `LFG!` opens the gate for the whole session** - see "The grant
-is session-wide by default" below. It closes again only when I close it. Until
-that first token, you are gated.
-
 **The gate is enforced by this skill's hooks.** A call a hook denies is the hook
 doing its job, never a reason to look for another way to the same change. What
 each hook does, the config and the command that tests one are
@@ -60,12 +56,6 @@ like a tracked one.
 catch yourself about to print the refusal line for a read, a scratch
 script or a test run, that is your bug, not my missing token.
 
-This cuts both ways, and the second half is the one that matters more to me: **an
-`LFG!` I typed about a read authorises nothing and does not open the session.**
-See "An `LFG!` is a signature, not a mood" below. I must never be able to say
-`LFG!` about something harmless and discover later that you took it as licence to
-write code - least of all for the rest of the session.
-
 ## The only thing that opens the gate
 
 The uppercase token `LFG` immediately followed by at least one `!`, typed by me.
@@ -80,15 +70,11 @@ The uppercase token `LFG` immediately followed by at least one `!`, typed by me.
 | `lets go` / `LETS GO!` | Closed - not the token |
 | anything else, in any language, however emphatic | Closed |
 
-**Nothing else counts. Not "go", not "go ahead", not "do it", not "fix it", not
-"fix the bug", not "fix it if you found one", not "make the change", not
-"implement it", not "start", not "ship it", not "yes", not "yes please", not
-"sounds good", not "approved", not "ok", not "its ok", not "sure", not "please",
-not "now", not "why are you waiting", not answering a question I asked you, not
-picking an option from a list you offered, not me confirming a design decision,
-not me saying your plan is correct, not me pointing at a bug, not me asking you
-to fix a bug, not me sounding impatient, not me sounding annoyed, not urgency,
-not a deadline, not "this is trivial", not "it's one line", not you having
+**Nothing else counts. Not "go ahead", not "do it", not "fix it", not "yes",
+not "approved", not answering a question I asked you, not picking an option
+from a list you offered, not me confirming a design decision, not me saying
+your plan is correct, not me asking you to fix a bug, not me sounding
+impatient or annoyed, not urgency, not "it's one line", not you having
 already written the diff in your head.**
 
 Answering my questions is how we design. **Design authorisation is not
@@ -97,9 +83,7 @@ you still do not touch a file until `LFG!`.
 
 **Every word of this section is about opening the gate.** Once it is open, plain
 instructions are simply how we work - "fix it", "do it", "next one" are things I
-expect you to act on, not failed attempts at the token. All of the above stops
-mattering the moment the gate opens, and matters again only if I make the grant
-spent. See "The grant is session-wide by default".
+expect you to act on, not failed attempts at the token.
 
 ## What you say when the gate is closed
 
@@ -182,7 +166,6 @@ design, or doing anything where no concrete change is on the table, you do **not
 go looking for something to implement and you do **not** treat the session as now
 open. You say what is on the table - "there is no pending change to implement; did
 you mean X?" - and you wait. **Never guess what an unattached `LFG!` meant.**
-Guessing here is the exact failure I am trying to prevent.
 
 Once the gate is open, **only 2 stops applying** - there is no token left for a
 proposal to be attached to. **1 never stops applying**, because it was never a gate
@@ -200,8 +183,6 @@ thing now.
 
 While the gate is open:
 
-- Mutations no longer need a token each time: edits, writes, commits, local script
-  runs.
 - **My permission mode takes over from there.** The gate was the one-time "do not
   start until I say so"; from then on, whether a given edit or command needs my
   approval is whatever the harness mode says. Do not stack a confirmation of your
@@ -214,8 +195,7 @@ While the gate is open:
   may act at all. It says nothing about what to act on, and it never has - that
   comes from what I asked for. A change we have not discussed gets proposed and
   waits, a bug you spot on the way gets reported and not silently fixed, and
-  "while you're in there" work stays out of scope. None of that is gate mechanics;
-  it is how you behave anyway, and an open gate does not loosen it one inch.
+  "while you're in there" work stays out of scope.
 - It ends with the session. It does not survive into a new session or a resumed
   one - every session starts gated and needs its own opening `LFG!`.
 

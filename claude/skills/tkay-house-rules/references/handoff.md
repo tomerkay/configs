@@ -6,8 +6,7 @@ The scratch directory `scratch-files.md` asks for is the handoff directory.
 this session's directory under `~/.cache/claude-handoff`**: scratch,
 intermediate output, a script, a snapshot, a staged copy, a message file.
 The session directory is named `<YYYY-MM-DD>-<slug>` after the day and the
-session's work, the slug's words lowercase and joined by `-`, never by a
-space or the `_` `scratch-files.md` gives other names. The fork's
+session's work, spelled as `naming.md` says. The fork's
 subdirectory is the first 8 characters of
 the session ID in the harness's scratchpad path. A new session is one
 fork. A forked session inherits the conversation and the session

@@ -757,14 +757,6 @@ if dep.frozenReason != "" {
 
 ---
 
-## A script's name and its log
-
-**Script names join their words with `-`**, unless the repo's other scripts
-use `_`, and a script's log takes its name: `daily-updates.sh` writes
-`daily-updates.log`.
-
----
-
 # Comments in code
 
 **A comment that states the obvious, or repeats what the code or the log

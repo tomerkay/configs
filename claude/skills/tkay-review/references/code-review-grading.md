@@ -83,7 +83,7 @@ A departure from `clean-code.md` keeps the colour the checklist below gives it.
 **Every file the change touches that instructs or documents, markdown or
 plain text alike - a `CLAUDE.md`, a README, a design doc, a `SKILL.md`, a
 skill's reference - is held to `docs.md` and
-`copied-stale-and-personal.md`, beside this file.** Its findings go on the
+`content-hygiene.md`, beside this file.** Its findings go on the
 commit that carries the line, as any other finding does.
 
 **The reviewer reads a doc's diff against the whole file it lands in, and
@@ -97,7 +97,7 @@ command or the read that ran it:
 1. **Each fact sits in its one home**, by the homes `docs.md` gives,
    and reads there as that kind of file should.
 2. **Nothing copied, nothing stale, nothing personal**: the rules of
-   `copied-stale-and-personal.md`, asked of every line the diff adds.
+   `content-hygiene.md`, asked of every line the diff adds.
 3. **Every place that names what the diff renames, moves or removes is
    changed with it**: searched across the repo, and across the whole
    catalog for a skill.

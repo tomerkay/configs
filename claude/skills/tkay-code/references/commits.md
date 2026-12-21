@@ -138,37 +138,6 @@ Bycatch:
   authentication instead of crashing the handler.
   ```
 
-**New Feature (feat):**
-- ❌ `feat(billing): unblock international expansion launch` (business
-  milestone)
-- ❌ `feat(billing): add a bunch of stripe stuff` (vague)
-- ✅ `feat(billing): implement multi-currency stripe webhooks`
-  ```
-  Before: Stripe webhooks carrying a non-USD currency were dropped, so
-  those payments never reached customer balances.
-
-  Change: invoice.payment_succeeded payloads with any ISO currency code
-  are converted through the ledger service before balances update.
-
-  Why: non-USD payments land in the ledger with no manual
-  reconciliation.
-  ```
-
-**Refactor (refactor):**
-- ❌ `refactor(db): make query logic look cleaner` (subjective, opinionated)
-- ❌ `refactor(db): modify user queries` (too generic)
-- ✅ `refactor(db): extract user query pipeline to repository class`
-  ```
-  Before: HTTP controllers compiled raw SQL and hydrated users inline,
-  so testing a controller meant starting a PostgreSQL container.
-
-  Change: user queries move into a repository class under
-  /repositories, and controllers only call it.
-
-  Why: controllers are unit-tested against a mocked repository, with no
-  database.
-  ```
-
 **Two commits whose message says more:**
 - **A fix for a shipped bug**: Before names the trigger, the symptom and the
   root cause; Why says why this is the root and not the symptom, and how it
@@ -215,24 +184,8 @@ Writing or amending a commit message follows this process:
 When the actual change is: `'QPS Per GPU'` → `'Avg Achieved QPS/GPU'` (not
 removing a space!)
 
-**What passes it:**
-
-✅ **Accurate description:**
-```
-- Change "QPS Per GPU" notation to "Avg Achieved QPS/GPU" (use /GPU format)
-  not "Fix /GPU spacing" (misleading - there was no space before slash to fix)
-```
-
-**The Test:**
-
-Before finalizing any commit message, ask of each claim:
-- "Can I show the exact line in `git show HEAD` that proves this claim?"
-- "Is this claim about this commit, or something we discussed earlier?"
-- "Am I precise about which old value changed to which new value?"
-
-A claim that fails any of the three is deleted or rewritten accurately. A
-false claim in a commit message stays in history for good, so no claim goes
-in that the diff does not show.
+A false claim in a commit message stays in history for good, so no claim
+goes in that the diff does not show.
 
 ## Branch Names
 
@@ -250,6 +203,6 @@ handle given, spell it the way my own recent branches in this repo do; with
 none of those either, the local part of `git config user.email`. When the
 convention carries no person, do not add one.
 
-**The rest of the name is the change, in kebab case** - what the branch does,
+**The rest of the name is the change** - what the branch does,
 never who asked for it or what wrote it (`fix-by-claude` says nothing). A
 ticket key goes in when the convention has one and the task has one.

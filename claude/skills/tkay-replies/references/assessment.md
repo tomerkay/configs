@@ -25,9 +25,8 @@ not, or the One-line Assessment when I ask for that.
 - **The offer to stop what the session started and left running, in the
   reply that answers whether we are done**, as `issue-tree.md` says: I
   know better than any assessment whether my next step needs it.
-- **The offer to start token-heavy work I asked for**, as
-  `token-warnings.md` says: the ⚠️ line above it names the cost, and the
-  work is mine to want.
+- **The offer to start token-heavy work I asked for**: the ⚠️ line above
+  it names the cost, and the work is mine to want.
 
 **What stops for my answer is a proposal or a question, and only a
 proposal carries an assessment.** What a yes does decides which, never the
@@ -87,9 +86,8 @@ and the review's own rules say where it goes.
 
 Every line is a list item, so a terminal keeps each on its own line wherever
 the assessment stands - under a ❓ line, above a proposal, in a review.
-Every point under Why Yes or Why Not is numbered, a single one included,
-as `numbered-lists.md` says, so one is answered as "Why Not 2"; only
-"none" keeps its dash. A proposal's Full
+Every point under Why Yes or Why Not is numbered, as `numbered-lists.md`
+says. A proposal's Full
 Assessment ends with its alternatives when it has any, also siblings of
 the Call line;
 "Alternatives" below gives their shape.
@@ -140,9 +138,7 @@ sentence; nothing else in an assessment carries one. The reason goes in
 brackets right after the call, and only when the call needs one:
 `❌ Don't (breaks the retry)`.
 
-**A change** - a change proposed to me, an option, a tool or an idea. Its
-call says whether to make it and nothing else: whether the change works
-is the Evidence in its Profile.
+**A change** - a change proposed to me, an option, a tool or an idea.
 
 - **💪✅ Strongly do it** - you would make it: what it gains far outweighs
   what it costs.
@@ -196,9 +192,6 @@ case is lopsided by definition, so it is a Strongly, and a close call is
 never obvious. A skill with calls of its own says which of them take it.
 A call with a reason in brackets puts the badge after the reason.
 
-**No call carries Evidence**, whatever it judges. A call answers what to do, and Evidence rates
-a claim: that the thing a Profile describes does what it says.
-
 ## The Profile: Evidence, Size and Difficulty
 
 - **Evidence is how well a claim is backed**, wherever a claim is made: in
@@ -251,11 +244,6 @@ or the Profile: under a ❌ call, Why Yes holds the case you argue against.
 - **Nothing else goes in.** Never a restatement of the change, a drawback
   dismissed in the same line, or a cost true of every change - "the old
   behaviour stays until it is installed" is one, and earns no line.
-- **The change taking effect is never a drawback.** Its intended effect, and
-  the way every change of its kind goes live, are what the change is for. Why
-  Not holds what goes wrong, costs or is lost beyond them: a side effect
-  nobody asked for, a case the change breaks, a door it closes.
-
 - **A change that can cost tokens is checked for them, and a cost is a
   Why Not point.** It costs them in two ways:
   - **Again and again**: text added to a file loaded whole into every
@@ -345,9 +333,7 @@ it is.
   the proposal and what it gives up against it - each held to the rules of
   Why Yes and Why Not. Which field an alternative lands in is your
   judgement of it against the proposal; no count of its Gains or Losses
-  decides it, and a Better may carry the same call as the proposal. The
-  call alone is held to a rule: a Better's call is the proposal's or
-  higher, an Equivalent's matches it, a Lesser's is the proposal's or lower.
+  decides it, and a Better may carry the same call as the proposal.
 - **A proposal with no alternatives ends at its Why Not**, and a fix to
   the draft goes into the draft, never into an alternative.
 - **An addition is not an alternative.** An alternative is another way to

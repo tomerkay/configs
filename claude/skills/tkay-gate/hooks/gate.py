@@ -13,7 +13,9 @@ repo - a cluster, a remote, a registry, processes - and saves no file of its own
 the hooks that guard that state judge; opaque code - an interpreter, a container, a
 script, a test run - whose repo changes repo_watch.py reports, unless a test run's own
 flags write beside the tests; and a write that lands in a scratch root or outside every
-repo root. Every other write holds: a program the parser has never met asks instead of
+repo root. A file with more than one name counts as neither, and a hard link out of a
+repo is held: the second name is the repo file itself, and no path shows it. Every other
+write holds: a program the parser has never met asks instead of
 denying, so a read it has not met never gets the refusal line; one held only by a path
 the shell builds at run time is told to write it out; a fetch into a ref of its own is
 told to read FETCH_HEAD. A path a command assigns to a variable in its first statement,
@@ -41,6 +43,7 @@ import json
 import os
 import re
 import shlex
+import stat
 import subprocess
 import sys
 
@@ -81,6 +84,20 @@ SCRATCH_WRITERS = {"mkdir", "touch", "cp", "mv", "tee", "rm"}
 # Writers of a mode or an owner, never of content: their first positional is the mode or
 # the owner, and the paths follow it.
 MODE_WRITERS = {"chmod", "chown", "chgrp"}
+# The rsync options that reach past its target: each deletes its sources, writes a file
+# elsewhere, runs another program, writes through a link inside the target, or gives a
+# file outside the target a second name there.
+RSYNC_OPTIONS_PAST_TARGET = {
+    "--remove-source-files", "--remove-sent-files", "--log-file", "--backup-dir",
+    "--partial-dir", "--temp-dir", "--write-batch", "--only-write-batch", "--rsh",
+    "--rsync-path", "--keep-dirlinks", "--link-dest"}
+# An ln word that asks for a symlink: -s among ln's switches that take no value.
+LN_SYMBOLIC_SWITCHES_RE = re.compile(r"-[bdfFhiLnPrTvw]*s[bdfFhiLnPrTvws]*")
+# The same options in their short form: -e, -T and -K.
+RSYNC_SHORT_OPTIONS_PAST_TARGET = set("eTK")
+# An RSYNC_* variable can set one of those options - RSYNC_PARTIAL_DIR, RSYNC_RSH - and the
+# words of the rsync itself never show it.
+RSYNC_ENV_RE = re.compile(r"\bRSYNC_[A-Za-z0-9_]*=")
 # A glob can expand into a repo whatever the literal path around it says.
 GLOB_CHARS = set("*?[")
 # GOTCHA: the lexer strips quotes, so a `~` the shell leaves literal ('~', "~", \~) reaches the
@@ -140,7 +157,7 @@ def start(config_file=CONFIG):
     return config
 
 
-def inside_gate_scratch(path):
+def under_gate_scratch(path):
     """True when path is a literal absolute path under a gate scratch root. A word the
     shell expands at run time is never inside one: `$X` after a scratch root can carry
     `..` back out of it."""
@@ -149,6 +166,50 @@ def inside_gate_scratch(path):
         return False
     real = os.path.realpath(path)
     return real.startswith(GATE_SCRATCH_ROOTS) or bool(MEMORY_ROOT_RE.match(real))
+
+
+def has_second_name(path):
+    """True when path names an existing regular file with more than one hard link.
+
+    GOTCHA: a write to such a file changes it under its other name too, which may lie in a
+    repo, and nothing in the path shows it: a symlink resolves, a hard link does not.
+    The check holds for the file a command names, never for what a folder it names holds:
+    a copy into a folder, or a recursive mode change, still reaches a second name inside it.
+    """
+    if not isinstance(path, str) or not os.path.isabs(path):
+        return False
+    try:
+        status = os.stat(path)
+    except (OSError, ValueError):
+        return False
+    return stat.S_ISREG(status.st_mode) and status.st_nlink > 1
+
+
+def inside_gate_scratch(path):
+    """True when a write to path lands in a gate scratch root and nowhere else: the path
+    lies under one, and names no file that has a second name."""
+    return under_gate_scratch(path) and not has_second_name(path)
+
+
+def links_file_from_outside_scratch(here, prog, args, targets):
+    """True when an ln or a cp gives a file outside the gate scratch roots a second name: a
+    hard ln, or a cp told to link. A later write to that name changes the file itself, and
+    in the same command line the name does not exist yet when the gate decides."""
+    end = args.index("--") if "--" in args else len(args)
+    switches = [a for a in args[:end] if a.startswith("-") and not a.startswith("--")]
+    if prog == "ln":
+        # GOTCHA: only a word made of ln's valueless switches counts as -s: `-Ssuffix`
+        # holds an s and makes a hard link.
+        hard = "--symbolic" not in args[:end] and not any(
+            LN_SYMBOLIC_SWITCHES_RE.fullmatch(a) for a in switches)
+    else:
+        # GNU cp takes any prefix of a long option that names only one, so --li is --link.
+        hard = any("l" in a for a in switches) or any(
+            len(a) > 2 and "--link".startswith(a) for a in args[:end])
+    if not hard:
+        return False
+    sources = [p for p in positionals(args[:end]) + args[end + 1:] if p not in targets]
+    return not sources or not all(under_gate_scratch(path_from(here, s)) for s in sources)
 
 
 def inside_roots(path):
@@ -170,7 +231,7 @@ def writes_outside_roots(here, args):
         value = arg.partition("=")[2] if "=" in arg else arg
         if "/" in value or value.startswith(("~", ".")):
             path = resolved_dir(here, value)
-            if path is None or inside_roots(path):
+            if path is None or inside_roots(path) or has_second_name(path):
                 return False
     return True
 
@@ -181,7 +242,7 @@ def saved_outside_repos(here, target):
     path = path_from(here, target)
     if path is None or SHELL_EXPANSION_CHARS & set(path):
         return False
-    return inside_gate_scratch(path) or not inside_roots(path)
+    return inside_gate_scratch(path) or not (inside_roots(path) or has_second_name(path))
 
 
 def outside_repos(path):
@@ -198,7 +259,7 @@ def outside_repos(path):
 def inside_repo(path):
     """True when path lies in a git work tree under a repo root, outside the scratch roots,
     unless it is an ignored file the session does not trust."""
-    if (not isinstance(path, str) or not os.path.isabs(path) or inside_gate_scratch(path)
+    if (not isinstance(path, str) or not os.path.isabs(path) or under_gate_scratch(path)
             or not inside_roots(path)):
         return False
     real = os.path.realpath(path)
@@ -617,6 +678,35 @@ def patch_writes(here, args):
     return target + [reject] if target and reject else target
 
 
+def rsync_only_target(args):
+    """The one path an rsync writes to, or None when its words leave that in doubt.
+
+    GOTCHA: rsync takes an option after its operands, and has more options that take a
+    value than the parser lists, so a trailing word can be an option's value and not the
+    target. The target is certain only when no option follows the first operand, no option
+    reaches past the target, and the target names no host and holds no glob: `localhost:/repo`
+    writes a local repo through a remote shell, and a glob can expand to a link into one.
+    """
+    if "--" in args:
+        options, operands = args[:args.index("--")], args[args.index("--") + 1:]
+    else:
+        value_flags = command_parser.COPY_VALUE_FLAGS["rsync"]
+        rest = split_globals(command_parser.split_value_cluster(args, value_flags), value_flags)[0]
+        first = next((i for i, a in enumerate(rest) if not a.startswith("-")), len(rest))
+        options, operands = args, rest[first:]
+        if any(a.startswith("-") for a in operands):
+            return None
+    for option in options:
+        if option.startswith("--"):
+            if option.partition("=")[0] in RSYNC_OPTIONS_PAST_TARGET:
+                return None
+        elif option.startswith("-") and RSYNC_SHORT_OPTIONS_PAST_TARGET & set(option[1:]):
+            return None
+    if len(operands) < 2 or ":" in operands[-1] or GLOB_CHARS & set(operands[-1]):
+        return None
+    return operands[-1]
+
+
 def tar_extracts_into_scratch(here, args):
     """True when tar only extracts, and every -C / --directory lands in a gate scratch root.
 
@@ -848,17 +938,30 @@ def gate_blockers(command, cwd, run_time_dir=None):
                     paths = cp_paths(args)
                 if prog in MODE_WRITERS:
                     paths = mode_paths(args)
-                if paths and all(inside_gate_scratch(path_from(here, p)) for p in paths):
+                # An rm takes one name away and leaves the file under its other name as it was.
+                in_scratch = under_gate_scratch if prog == "rm" else inside_gate_scratch
+                links = prog == "cp" and links_file_from_outside_scratch(here, prog, args, paths)
+                if paths and not links and all(in_scratch(path_from(here, p)) for p in paths):
                     continue
                 # An rm or a mode change leaves no file behind to hold to scratch, so
-                # outside every repo it is not the gate's.
+                # outside every repo it is not the gate's - but a mode change reaches a file
+                # under every name it has.
                 if prog in MODE_WRITERS | {"rm"} and paths and all(
-                        outside_repos(path_from(here, p)) for p in paths):
+                        outside_repos(path_from(here, p)) for p in paths) and not (
+                        prog in MODE_WRITERS
+                        and any(has_second_name(path_from(here, p)) for p in paths)):
                     continue
-            # An ln only reads its targets, so a target inside a repo changes nothing there.
+            # An ln only reads its targets, so a target inside a repo changes nothing there -
+            # unless the link is a hard one, which is the target itself under a second name.
             if prog == "ln":
                 paths = ln_paths(args)
-                if paths and all(inside_gate_scratch(path_from(here, p)) for p in paths):
+                if paths and all(inside_gate_scratch(path_from(here, p)) for p in paths) \
+                        and not links_file_from_outside_scratch(here, prog, args, paths):
+                    continue
+            # An rsync only reads its sources, so a source inside a repo changes nothing there.
+            if prog == "rsync" and not RSYNC_ENV_RE.search(command):
+                target = rsync_only_target(args)
+                if target and inside_gate_scratch(path_from(here, target)):
                     continue
             if prog == "tar" and tar_extracts_into_scratch(here, args):
                 continue
@@ -997,7 +1100,8 @@ def decide_call(tool_name, tool_input, gate_open, cwd):
         return strictest(decide_bash(command, gate_open, cwd))
     if tool_name in PATH_FIELD:
         path = tool_input.get(PATH_FIELD[tool_name])
-        return (DENY, REFUSAL) if not gate_open and inside_repo(path) else None
+        held = inside_repo(path) or has_second_name(path)
+        return (DENY, REFUSAL) if not gate_open and held else None
     if tool_name == "EnterWorktree":
         return None if gate_open else (DENY, REFUSAL)
     return None
@@ -2107,6 +2211,13 @@ def run_selftest(fixtures):
     saved_roots = (GATE_SCRATCH_ROOTS, REPO_ROOTS)
     scratch_dir = os.path.join(root, "scratch")
     os.makedirs(scratch_dir)
+    # A repo file under a second name, in scratch and in a folder outside the repo roots.
+    elsewhere = os.path.join(fixtures, "elsewhere")
+    os.makedirs(elsewhere)
+    with open(os.path.join(scratch_dir, "one"), "w") as f:
+        f.write("x\n")
+    for folder in (scratch_dir, elsewhere):
+        os.link(os.path.join(on_main, "tracked.log"), os.path.join(folder, "two"))
     with open(os.path.join(scratch_dir, "p.diff"), "w") as f:
         f.write("--- f.md\n+++ f.md\n@@ -1 +1 @@\n-a\n+b\n")
     with open(os.path.join(scratch_dir, "multi.diff"), "w") as f:
@@ -2156,6 +2267,58 @@ def run_selftest(fixtures):
         ("Bash", {"command": f"ln -s {scratch_dir}/a.md {on_main}/a.md"}, DENY),
         ("Bash", {"command": f"ln -s {scratch_dir}/a.md"}, DENY),
         ("Bash", {"command": f"ln -s ../x/a.md ../x/b.md {scratch_dir}/d"}, None),
+        ("Bash", {"command": f"rsync -a {on_main}/README.md {scratch_dir}/copy/"}, None),
+        ("Bash", {"command": f"rsync -aL --files-from={scratch_dir}/list {on_main}/ {scratch_dir}/base/"},
+         None),
+        ("Bash", {"command": f"rsync -a --exclude .git --exclude out {on_main}/ {scratch_dir}/base/"},
+         None),
+        ("Bash", {"command": f"rsync -a -- {on_main}/README.md {scratch_dir}/copy/"}, None),
+        ("Bash", {"command": f"rsync -a {scratch_dir}/f.md {on_main}/f.md"}, DENY),
+        ("Bash", {"command": f"rsync -a {on_main}/README.md"}, DENY),
+        ("Bash", {"command": f"rsync -a {on_main}/README.md $OUT"}, DENY),
+        ("Bash", {"command": f"rsync -a {on_main}/README.md {scratch_dir}/copy/ --timeout 5"}, DENY),
+        ("Bash", {"command": f"cd {scratch_dir} && rsync -a f.md {on_main}/f.md --timeout 5"}, DENY),
+        ("Bash", {"command": f"cd {scratch_dir} && rsync -a f.md localhost:{on_main}/f.md"}, DENY),
+        ("Bash", {"command": f"rsync -a --remove-source-files {on_main}/README.md {scratch_dir}/copy/"},
+         DENY),
+        ("Bash", {"command": f"rsync -a --log-file={on_main}/log {on_main}/README.md {scratch_dir}/copy/"},
+         DENY),
+        ("Bash", {"command": f"rsync -a --backup-dir {on_main}/b {on_main}/README.md {scratch_dir}/copy/"},
+         DENY),
+        ("Bash", {"command": f"rsync -a -T {on_main}/tmp {on_main}/README.md {scratch_dir}/copy/"}, DENY),
+        ("Bash", {"command": f"rsync -a -e 'sh -c x' {on_main}/README.md {scratch_dir}/copy/"}, DENY),
+        ("Bash", {"command": f"rsync -aK {on_main}/README.md {scratch_dir}/copy/"}, DENY),
+        ("Bash", {"command": f"rsync -a --link-dest={on_main}/ {on_main}/ {scratch_dir}/copy/"}, DENY),
+        ("Bash", {"command": f"ln {on_main}/tracked.log {scratch_dir}/c"}, DENY),
+        ("Bash", {"command": f"ln -Ssuffix {on_main}/tracked.log {scratch_dir}/c"}, DENY),
+        ("Bash", {"command": f"ln {on_main}/tracked.log {scratch_dir}/c && echo x >> {scratch_dir}/c"},
+         DENY),
+        ("Bash", {"command": f"ln -sf {on_main}/tracked.log {scratch_dir}/c"}, None),
+        ("Bash", {"command": f"ln {scratch_dir}/one {scratch_dir}/c"}, None),
+        ("Bash", {"command": f"cp -l {on_main}/tracked.log {scratch_dir}/c"}, DENY),
+        ("Bash", {"command": f"cp -al {on_main} {scratch_dir}/c"}, DENY),
+        ("Bash", {"command": f"cp --link {on_main}/tracked.log {scratch_dir}/c"}, DENY),
+        ("Bash", {"command": f"cp --li {on_main}/tracked.log {scratch_dir}/c"}, DENY),
+        ("Bash", {"command": f"cp -L {on_main}/tracked.log {scratch_dir}/c"}, None),
+        ("Bash", {"command": f"echo x >> {scratch_dir}/two"}, DENY),
+        ("Bash", {"command": f"echo x >> {scratch_dir}/one"}, None),
+        ("Bash", {"command": f"cp {scratch_dir}/one {scratch_dir}/two"}, DENY),
+        ("Bash", {"command": f"chmod 600 {scratch_dir}/two"}, DENY),
+        ("Bash", {"command": f"chmod 600 {elsewhere}/two"}, DENY),
+        ("Bash", {"command": f"rm {scratch_dir}/two"}, None),
+        ("Bash", {"command": f"rm {elsewhere}/two"}, None),
+        ("Bash", {"command": f"cd {elsewhere} && truncate -s 0 {elsewhere}/two"}, DENY),
+        ("Bash", {"command": f"cd {elsewhere} && truncate -s 0 {elsewhere}/new"}, None),
+        ("Bash", {"command": f"xh GET https://h/x -o {elsewhere}/two"}, DENY),
+        ("Bash", {"command": f"xh GET https://h/x -o {elsewhere}/new"}, None),
+        ("Edit", {"file_path": f"{scratch_dir}/two"}, DENY),
+        ("Edit", {"file_path": f"{elsewhere}/two"}, DENY),
+        ("Edit", {"file_path": f"{scratch_dir}/one"}, None),
+        ("Bash", {"command": f"rsync -a {on_main}/README.md {scratch_dir}/*"}, DENY),
+        ("Bash", {"command": f"rsync -a {on_main}/README.md {scratch_dir}/z?"}, DENY),
+        ("Bash", {"command": f"rsync -a {on_main}/README.md {scratch_dir}/[z]z"}, DENY),
+        ("Bash", {"command": f"RSYNC_PARTIAL_DIR={on_main}/p rsync -aP {on_main}/README.md {scratch_dir}/copy/"},
+         DENY),
         ("Bash", {"command": f"sed -i '' 3s/a/b/ {on_main}/README.md"}, DENY),
         ("Bash", {"command": f"sed -i '' '3s/a/b/w {on_main}/out' {scratch_dir}/f.md"}, DENY),
         ("Bash", {"command": f"sed -i '' '3d' {scratch_dir}/f.md"}, None),

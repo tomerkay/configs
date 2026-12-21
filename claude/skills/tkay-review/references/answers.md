@@ -53,8 +53,7 @@ own code needs none: the file and the line are the citation.
 **Assume my next question is "did you check yourself?" and answer it before
 I ask.** Before an answer goes out, read again what it rests on and run what
 you can run yourself; a check is run, never listed. What the check finds is
-fixed in the answer, not reported beside it. An answer my next question
-would overturn went out too early, and each overturn costs me a round.
+fixed in the answer, not reported beside it.
 
 ## What I asked for and was not done opens the reply on a ⚠️ line
 
@@ -67,7 +66,7 @@ I asked for is a request in my message, a yes to a proposal included. A
 sentence in the prose reads as one more thing reported and is skimmed
 past, and I go on believing the thing was done. When what is left falls
 to me, the line says so, and the step itself stays at the end of the
-reply, as `copy-blocks.md` says.
+reply.
 
 ## Understand the whole picture first
 

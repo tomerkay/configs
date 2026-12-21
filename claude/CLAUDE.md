@@ -134,9 +134,7 @@ them into one script, so the prompt comes once for the run instead of once
 per command. The case that taught it: twelve screenshots uploaded as twelve
 `glab api` calls, each with its own prompt.
 
-None of them waits for `LFG!`: they need my words and the prompt with the gate
-open or closed, and an open gate unlocks none of them. "Pushes and MRs are
-mine" says which of them you never offer.
+"Pushes and MRs are mine" says which of them you never offer.
 
 **Before running one, check the org's managed policy `permissions.deny`**: a
 command it denies never runs from here, permission or not, and no other route -
@@ -146,8 +144,8 @@ as `! <command>` straight away and do not attempt it.
 ## I decide when the branch moves
 
 The rules of `tkay-house-rules`'s `branches.md` hold whether the gate is
-open or not, and so do those of its `rewrites.md`, read before the first
-command of a rewrite I asked for.
+open or not, and so do those of `tkay-code`'s `rewrites.md`, read before
+the first command of a rewrite I asked for.
 
 # The skill router - load the skill before you start, not after
 
@@ -238,24 +236,12 @@ what those tests keep here.
 The `atero-skills` plugin is edited in `~/repos/atero-skills/.claude/skills/`,
 never in the plugin cache.
 
-# Instructions for you
-
-**Never implement anything until the gate is open.** The `tkay-gate` skill
-imported at the top of this file is the rule, and its "What you say when the
-gate is closed" is the exact reply.
-
 # Every reply takes the shapes of the `tkay-replies` skill
 
-The shapes of a reply in chat - how an answer is held to the truth, the
-assessment a proposal carries, proposals and questions as numbered ❓
-lines, the reading list, the issue tree, numbered lists, bracketed copy
-blocks, the files and links it made for me, before-and-after snippets, the
-TL;DR that closes a reply, the line that closes it while your work still
-runs and the warning before token-heavy work - are the
-`tkay-replies` skill's, which owns them, and so is the human-readable prose
-every text a person reads is held to, in chat or anywhere else. The skill
-router loads it before the first reply, and it brings its own files: none
-of them is imported here.
+The shapes of a reply in chat are the `tkay-replies` skill's, which owns
+them, and so is the human-readable prose every text a person reads is held
+to, in chat or anywhere else. The skill router loads it before the first
+reply, and it brings its own files: none of them is imported here.
 
 What the gate adds to them:
 
@@ -272,7 +258,7 @@ What the gate adds to them:
 All three rules are the `tkay-code` skill's, which owns them, and bind
 every line written in every session. Each skill that writes - code, docs,
 a plan, a review - loads them through its own
-`copied-stale-and-personal.md`, so they are not imported here.
+`content-hygiene.md`, so they are not imported here.
 
 # Know what only I can run, before you start
 
@@ -284,11 +270,8 @@ a plan, a review - loads them through its own
 
 # Tool use is the `tkay-tools` skill's
 
-Reads that run without asking, long runs, what a session leaves running,
-background watchers, JSON into jq, a path preferred to a `cd`, waiting
-under a `/goal`, git the sandbox blocks and the rating every Bash
-description opens with are the `tkay-tools` skill's,
-which owns them. The skill router loads it before the first tool call,
+How tool calls run is the `tkay-tools` skill's, which owns it. The skill
+router loads it before the first tool call,
 and its table loads each file when its situation comes up. Two are
 imported here, because nobody would notice a session skipping them:
 

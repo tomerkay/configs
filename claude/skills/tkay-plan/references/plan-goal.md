@@ -11,7 +11,7 @@ but for that stop: nobody is there to answer it.
 
 ## Before the goal is written
 
-1. **The plan's commit sections are the work**, in order.
+1. **The plan's commit guide is the work**, its order a recommendation.
 2. **Hunt for holes while I am awake, when I took the hunt** - it is one
    of the slow checks `goal-run.md` puts to me. Declined, a hole the run
    meets is taken as "What the run adds" says, and one it never meets -
@@ -27,11 +27,13 @@ but for that stop: nobody is there to answer it.
 
 ## What the run adds
 
-- **Implement the commit sections in order**, each with the tests it lists.
-  A section may land as more than one commit - a refactor ahead of it, or
-  its work split in two - each a new commit on top, never a rebase, squash
-  or reorder of what is already committed; each is recorded in the plan's
-  commit sections and in "Decided while executing".
+- **Follow the commit guide as a guide**, each section with the tests it
+  lists. When the work shows its order or cut is wrong, reorder, merge or
+  split the commits not yet made as "Executing a plan" says, and never
+  force a commit to fit the written order: a section may also land as
+  more than one commit - a refactor ahead of it, or its work split in
+  two. Each departure is a decision made without asking, never a stop,
+  recorded in the plan's commit guide and in "Decided while executing".
 - **A hole "Executing a plan" would stop for is a choice left to me.**
   Write it into the plan with its scenario, options and recommendation. A
   live goal asks me and waits. A nightly goal takes it as `goal-run.md`

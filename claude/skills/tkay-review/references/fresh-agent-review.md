@@ -32,6 +32,11 @@ its own about the work would carry its reasoning to the reviewer. Every
 slot takes a path, a range of commits, a fixed word or my own words
 quoted:
 
+- **The review standard** is the name of the skill installed for reviewing
+  that kind of work, read from the session's own list of skills by its
+  description and never opened; with none installed, none. A subagent that
+  is not told a skill's name may never look for it, and a name is no
+  sentence of the session's own.
 - **What to review** is the commits, as a range; for a change not yet
   committed, the path of a file holding its diff; or the plan's path.
 - **The spec** is the path or link of each source the request names that
@@ -61,7 +66,8 @@ quoted:
   where no cleanup looks.
 
 ```
-Load no standard for writing <code | plans | docs>, and before anything else a standard for reviewing them if one is installed; with none, review by your own judgement and say so in one line at the top of the review. Either way, include your call on the whole work and a numbered To do list, each row marked as blocking, optional or needing my decision, and a row that is both marked as needing it; a review standard whose To do already says which row is which meets this with its own sections, and names in one line, above its To do, which section or column is which mark. You wrote none of what you review.
+Load no standard for writing <code | plans | docs>, and before anything else invoke the review standard named on the next line; when it names none, look through your own skills for one that reviews them, and with none there either, review by your own judgement and say so in one line at the top of the review. Either way, include your call on the whole work and a numbered To do list, each row marked as blocking, optional or needing my decision, and a row that is both marked as needing it; a review standard whose To do already says which row is which meets this with its own sections, and names in one line, above its To do, which section or column is which mark. You wrote none of what you review.
+Review standard: <the skill's name | none>
 Write a <CR | plan review | doc review> of: <what to review>
 Repo: <path>
 Spec: <each path or link | none>

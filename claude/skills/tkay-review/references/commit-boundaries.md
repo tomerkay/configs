@@ -100,6 +100,24 @@ code review recommends folding a commit that carries it elsewhere into it.
 A follow-up to a shipped-bug fix while that fix is still unmerged belongs
 in the fix the same way.
 
+## A Revert Keeps What the Change Taught
+
+**A bare `git revert` is a last resort - a rule of thumb, never a ban.** A pure
+revert puts the code back and drops the one thing the history just learned:
+why the change did not work. The next reader finds a change and its undoing
+with nothing between them, and tries the change again.
+
+- **There is usually a better commit than a pure revert**: one that takes the
+  change back and carries the lesson with it, such as a fix forward or a
+  narrower version of the change. Look for it before reaching for `git revert`.
+- **Where the lesson goes depends on the change.** The commit body is the
+  usual home: the failure the change caused or the case it missed, and what a
+  retry would have to handle. A comment, a test or a doc fits when the next
+  person editing that spot would walk into the same trap. Whatever it is, it
+  states the lesson and does not retell the history, which goes stale.
+- **A pure revert is fine when nothing was learned**: a commit made by mistake,
+  or a change taken back only for its timing.
+
 ## Documentation Sync on Every Commit
 
 **Before creating any commit, check whether the change makes the repo

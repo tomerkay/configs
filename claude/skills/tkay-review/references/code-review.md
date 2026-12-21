@@ -44,7 +44,7 @@ marked `✅ Ship it` while the branch as a whole is broken.
   assemble the change in their head - recommend `🔀 Squash into` even when no
   commit got anything wrong. A commit earns its place by making the outcome
   easier to understand or to bisect. The review recommends
-  every squash and split; the rewrite itself waits for my word.
+  every squash and split.
 
 ## The CR's sections
 
@@ -628,8 +628,7 @@ standards - its usual colour and when a break of it blocks:
   commit rules as it is: <n> commits; on its base)`. Its Work cell names
   every commit the call names, and each break stays a finding on its
   own commit, whose own call stays in the In short table. It recommends
-  the rewrite and never runs it, as "Squash when it makes the outcome
-  clearer" says. A full row, for a branch of five commits, three of them
+  the rewrite and never runs it. A full row, for a branch of five commits, three of them
   follow-ups:
 
   ```
@@ -864,10 +863,9 @@ it, so it is fixed, run or asked.
 - **A fix that needs a history rewrite is never a row.** A reword, a
   squash or a split of a commit below HEAD, or a rebase onto a moved
   base, stays where the review already says it: the commit's call, its
-  finding, and the Git row, **IM11**. The CR recommends it and never asks
-  me about it: a rewrite starts only on my words. That a branch is behind
-  its base is no finding; whether it needs a rebase to merge is said on
-  the Git row.
+  finding, and the Git row, **IM11**. The CR recommends it. That a branch
+  is behind its base is no finding; whether it needs a rebase to merge is
+  said on the Git row.
 - **Fix Profile** - the Evidence that the fix would work, and its Size and
   Difficulty; for a run, Size says how long it takes, not how hard it is.
 - **Blocker** - under Before it merges only: what the row closes, as

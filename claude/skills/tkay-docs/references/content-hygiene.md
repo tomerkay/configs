@@ -75,8 +75,8 @@ person's name, not a user label, not a namespace, not a cluster or context
 name of any cluster, not a node hostname, not a pod IP, not an image tag built
 from somebody's branch - not in a manifest, a values file, a script default, a
 README, a skill, a code comment, a test fixture or an example. Nothing that is
-tracked, in any repo, whether I asked you to write it or you are touching it on
-the way through a change. Test kits, dev overlays, recorded fixtures and
+tracked, in any repo, whether I asked you to write it or you are editing the
+line it sits in. Test kits, dev overlays, recorded fixtures and
 examples are the usual offenders: they get written against one person's
 cluster and committed as if they were general, and the next engineer's run
 lands on my node or on nothing, with the manifests looking deployed either
@@ -91,8 +91,11 @@ or cluster has, so a forgotten input fails or schedules nothing rather than
 landing on somebody else's machine. An example namespace is `$NS` or `<ns>`,
 never mine.
 
-**When you find one, remove it in that same change** and say so in one line.
-Never carry one into anything new you write.
+**One in a line the change already touches is removed in that same
+change**, said in one line: leaving it would ship it under your name.
+Never carry one into anything new you write. **One anywhere else in the
+repo is never fixed unasked**: it is reported as a find, with what it would
+misroute.
 
 A commit body that records where a change was verified is the one exception,
 for the same reason stale values are allowed there: it describes a frozen fact.
