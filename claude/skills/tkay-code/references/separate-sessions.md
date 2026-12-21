@@ -212,8 +212,13 @@ what is at hand:
   the counts:
 
   ```
-  ⚠️ Should this CR read the code only, or also run the tests? <n> of the test record's <m> runs can't be read as passing on this commit, so running means running those again. Read only, every claim that needs a run stays untested, and the merge waits on tests.
+  ⚠️ Should this CR read the code only, or also run the tests? <n> of the test record's <m> runs can't be read as passing on this commit, so running means running those again[, about <their time>]. Read only, every claim that needs a run stays untested, and the merge waits on tests.
   ```
+
+  Their time is the sum of how long each of those runs took, as the
+  record gives it, so the answer weighs what a rerun costs. When any of
+  them has no time in the record, the clause is left out: a sum that
+  misses a run would read as the whole cost.
 
 **The plan is asked about only when none was given:**
 

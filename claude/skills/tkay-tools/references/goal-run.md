@@ -42,21 +42,23 @@ and the goal's checker both read it first.
 
 ## Before the goal is handed over
 
-**Three of these checks are slow, and each is mine to take or leave, for
+**Some of these checks are slow, and each is mine to take or leave, for
 a nightly goal and a live one alike**: the hunt - a fresh subagent
 reading the plan or the request against the code for what it leaves
 open, as the work's own file gives it - the start of each suite in
-step 1, and the fresh subagent's read of the written goal in step 8.
-Right after the quick checks - steps 3 to 7 - and before any slow one
-starts, each is put to me as a yes or no of its own, all three in one
-reply, each with:
+step 1, the start of the UI in step 8 when the goal has the screenshots
+step, and the fresh subagent's read of the written goal in step 9.
+Right after the quick checks - steps 3 to 7, and the rest of step 8 -
+and before any slow one starts, each is put to me as a yes or no of its
+own, all of them in one reply, each with:
 
 - **what it covers**;
 - **what goes wrong without it**: for a nightly goal, what the night
   loses; for a live goal, what the run stops and asks me instead;
 - **what it costs to run**: what it starts - for the hunt, a fresh
   subagent reading the work against the code; for the suite starts, each
-  suite up to its first lines, never its whole run; for the read, a
+  suite up to its first lines, never its whole run; for the UI start, the
+  UI up to its first page; for the read, a
   fresh subagent reading the written goal - and how long this session
   measured the same kind of check to take when it last ran one, or
   "time not known" when it ran none. Never a guessed time;
@@ -69,7 +71,7 @@ run, and the goal's Drawbacks name it with what it leaves uncovered.
 inventory and, for a nightly goal, step 2's search start while the
 question waits, and the hunt joins them on my yes, each in a subagent of
 its own or in the session itself. What they find reaches me in one
-reply. The suite starts follow the inventory, and step 8's read comes
+reply. The suite starts follow the inventory, and step 9's read comes
 last, since it reads the written goal. An answer of mine that changes
 which paths the work touches sends the inventory back over those paths,
 and the suite starts that rested on them begin again.
@@ -124,9 +126,10 @@ and the suite starts that rested on them begin again.
    skill's own files**: how commits are cut (`commit-boundaries.md`) and
    worded (`commits.md`), and how a CR's To do is fixed
    (`fixing-review-findings.md`), beside the CR's model, effort and prompt
-   that "What the run does" gives. None is read from a skill the session
-   happens to have loaded, so the run works the same whatever skills it
-   loads.
+   that "What the run does" gives, and, for a goal with the screenshots
+   step, how they are taken (`ui-screenshots.md`). None is read from a
+   skill the session happens to have loaded, so the run works the same
+   whatever skills it loads.
 4. **The branch**: the run works on the branch the repo's checkout is
    on. On the default branch, unless I have said the repo is worked on
    it, the goal creates a new one. When the work does not belong on the
@@ -146,8 +149,27 @@ and the suite starts that rested on them begin again.
    file the run loads. With it off, the run stops at the context limit
    and waits for a `/compact` nobody types. When it is off, turning it on
    is a step only I can take, listed before the `/goal` line.
-8. **The session that writes the goal writes into it the last-reply
-   line for every way the goal lets a suite or the last CR end**, whether
+8. **When the work changes what a UI renders, the goal gets the
+   screenshots step** "What the run does" gives - a page, a component or
+   a style the plan or the request changes. No request of mine is needed
+   for it. The goal writes out how the run starts the UI against the
+   branch - the command, the data it needs, the address it opens - and
+   the states the work touches, read from the plan or the request; the
+   run reads the final diff for any it adds. A sign-in the UI needs is a
+   connection, as step 6 gives it; when a nightly goal cannot have one,
+   its screenshots wait on me and the goal's Drawbacks say so. Work that
+   changes no UI gets no screenshots step.
+   **When I took the UI start, the UI is started once before handover, as
+   the run will start it**: inside the sandbox, where the harness
+   sandboxes shell commands, up to its first page. A step that fails
+   there because of the sandbox - a port it may not listen on, a path it
+   may not write - is written into the goal as one to run outside it, so
+   the run does not find that out at night. Declined, the start is not
+   checked before handover: the run meets any failure of it first, and
+   the goal's Drawbacks say so.
+9. **The session that writes the goal writes into it the last-reply
+   line for every way the goal lets a suite, the last CR or the
+   screenshots end**, whether
    or not I took the read below: an end with no line the checker would
    accept is a hole in the goal.
    **A fresh subagent reads the written goal** before it is handed over,
@@ -170,7 +192,7 @@ answers go into the goal, and a step only I can take is named in it as
 mine, to run before the run starts. Every other gap stays the run's to
 decide and record.
 
-Ask me only for that, for the three slow checks, for what a step above
+Ask me only for that, for the slow checks, for what a step above
 puts to me, and for what none of this answers: the repo and the files
 that must never be staged.
 
@@ -238,7 +260,9 @@ file by its full path.** The `/goal` line names the plan or the
 request and the goal file for the run to read first, and states the stop
 condition in full - each of the three states a suite may end in, the
 waiting one for any recorded reason, and the last CR's two ends, its call
-or its review waiting on me - as things the conversation will show: the
+or its review waiting on me, and, in a goal with the screenshots step,
+every state screenshotted or named as not taken - as things the
+conversation will show: the
 goal's checker reads only the conversation - it never opens a file - so
 a stop it cannot see there is one it cannot judge. The line stays under the
 harness's cap on a `/goal` condition.
@@ -266,7 +290,7 @@ harness's cap on a `/goal` condition.
   After each commit, build and test the packages it touched.
 - **Every test the run makes goes in its test record**, kept where
   `test-record.md` places it: each build and test after a commit, each
-  suite and each rerun, its log opening with the tree it ran on. Each
+  suite and each rerun, its log in the shape `test-record.md` gives. Each
   CR reads its runs from there, never running one again that passed on
   the code it reviews.
 - **The branch never changes during the run.** The run proposes no
@@ -454,6 +478,23 @@ harness's cap on a `/goal` condition.
   still cannot run gets a route that starts it on
   the branch with no prompt, and only when none exists waits on me, with
   the exact command for me to run, and the run moves on.
+- **A goal with the screenshots step takes them last**, once every fix
+  and the final CR are done, on the branch's tip, so they show what would
+  merge. The run starts the UI as the goal says and takes them as
+  `ui-screenshots.md` gives - every state the branch's diff touches, each
+  captioned, what changed boxed in red, and a state it cannot reach named
+  with what reaching it takes - into a `screenshots` folder of its
+  scratch directory, then stops the UI it started - its own process, by
+  its process id, from a command run outside the sandbox where the
+  harness sandboxes shell commands, since a sandboxed command signals
+  only what it started itself - checks that it is gone, and lists one
+  that will not stop under "Left running" with its removal command. It
+  never uploads one: it writes one script, for me to run, that finds
+  the MR or PR whose source is the branch and
+  stops before any upload when there is none, uploads them all with the
+  host's own command line tool, and prints each returned link beside
+  its caption, ready for the description. A UI that will not come up is
+  retried once, then waits on me with its error.
 - **Nothing the run starts is left running without my knowing**, as
   `left-running.md` says for every session. When the run ends, what is
   still up goes in the report, each with its removal command: a live
@@ -485,6 +526,11 @@ harness's cap on a `/goal` condition.
   ## Suites
   - <each suite: passed on the branch, failed, or waiting - its log in Files;
     for a failed one, which failures are the branch's and which the baseline has>
+
+  ## Screenshots
+  - <the state it shows>: <full path>
+  - not taken: <the state> - <what reaching it takes>
+  - upload them all: <the upload script's full path>
 
   ## Left running
   - <what it is, and what started it>: <the command that removes it>
@@ -542,9 +588,14 @@ harness's cap on a `/goal` condition.
   - **Suites** gives each suite's result on the branch: passed, failing
     only as its baseline does, failed, or waiting on me, and a suite that
     passed only on a rerun says so, as does one that ran through a filter,
-    with the filter, each with the tree it ran on, as
-    its entry in the test record names it. A failed suite says which failures are the branch's and which its
+    with the filter, each with the tree it ran on and how long it
+    took, as its entry in the test record names them. A failed suite says which failures are the branch's and which its
     baseline already has, and names the baseline's commit.
+  - **Screenshots**, in a goal with the screenshots step: each
+    screenshot by its caption and full path, each state not taken with
+    what reaching it takes, and the upload script, so the MR gets them
+    the moment the run ends. A goal without the step leaves the section
+    out.
   - **Left running** lists every resource the run started that is still
     up, each with the command that removes it; with none, it says so in
     one line.
@@ -566,12 +617,16 @@ harness's cap on a `/goal` condition.
   finding asks for in one of three states: passing on the branch - at
   HEAD, or at a commit since which nothing touched its code - failing
   only where its baseline fails the same way, or waiting on me for a
-  recorded reason. **The run's last reply is the two lines under the
+  recorded reason, and, in a goal with the screenshots step, every state
+  the branch touches either screenshotted or named as not taken. **The
+  run's last reply is the two lines under the
   report's title, then one line per rule of the stop condition with what
   shows it holds - each suite, the commit it passed at and the log line
   that shows it ran on the branch, and for a suite failing as its
   baseline does, each such test with the branch's failure line beside the
   baseline's; the last CR's call, or that it could not run and why; the
-  cycle count - then the report, named by its full path.**
+  cycle count; and, in a goal with the screenshots step, how many states
+  were screenshotted, each state not taken with why, or the UI's error
+  when it never came up - then the report, named by its full path.**
   It is written only once the stop holds, and the checker judges the
   `/goal` line against it.

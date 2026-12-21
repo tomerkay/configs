@@ -38,7 +38,10 @@ itself is this one:
    file** - the standard it reviews by, the agent's prompt, the rounds of
    fixes and where they end: on my yes to the review, read it whole before
    the first round, and never run a round from memory of it.
-3. **Ask once**: show the diff, the last review when one ran, and the
+3. **Ask once**: show the diff, the last review when one ran - shown
+   as the `tkay-code` standard's `separate-sessions.md` shows a fresh
+   agent's review: its return as the agent gave it, never the whole file
+   and never a summary of the session's own - and the
    message of each commit that installs, written by the `tkay-code`
    commit standard, then end the reply with "❓ Q<n> Install it into
    `<file>` and commit?", with the change's Full Assessment nested under
@@ -252,11 +255,8 @@ of its own:
   against the staged module, since one failing to import blocks every call
   it guards: every hook of a skill that links it into its own `hooks/`
   folder, which `find ~/.claude/skills -lname '*tkay-tools/hooks/*'`
-  lists, and, until the old scripts under `~/.claude/hooks` are deleted,
-  `tool-gate.py` and `repo-watch.py`, which import the parser from its
-  live path and still run in sessions started before the gate moved.
-  None of them reaches the staged module as it stands, so each runs
-  with the staged module put in the live one's place.
+  lists. None of them reaches the staged module as it stands, so each
+  runs with the staged module put in the live one's place.
 - **Install it in one `cp`**, behind step 4's compare, then run the same
   tests against the live file before the commit. No allow rule passes a
   hook's install: a wildcard rule matched copies out of the hooks

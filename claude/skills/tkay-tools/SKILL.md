@@ -24,6 +24,7 @@ description: How tool calls run - shell commands, file reads and MCP tools alike
 | a goal's run commits the work it builds | `references/commit-boundaries.md` and `references/commits.md` |
 | a goal's run fixes what a CR found | `references/fixing-review-findings.md` |
 | a review starts in a fresh agent, as a goal run starts one for its own work | `references/fresh-agent-review.md` |
+| a goal's work changes what a UI renders, or a run takes screenshots of it | `references/ui-screenshots.md` |
 | a command would `cd` into another directory | `references/working-directory.md` |
 | writing the description on a command's permission prompt, or a run's report | `references/human-readable.md` |
 | I ask whether we are done, what is left, or whether I can exit | `references/prompt-log.md` |

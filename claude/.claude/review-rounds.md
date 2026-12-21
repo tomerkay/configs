@@ -79,6 +79,12 @@ question lists what each one showed; a check changes no staged copy,
 so it needs no round of its own. What else it found stays as it is,
 and the install question lists it.
 
+**A run a review leaves untested is made before the install question**:
+each 🧪 UNTESTED finding of the last review whose run needs nothing only I
+have is run, and the install question says what it showed; one that
+needs me is listed there as not made, with its command, so no change
+installs with a run nobody made and nobody named.
+
 **Each round's fixes are staged as new commits on top of the ones it
 reviewed, one for each commit they fix, never folded into them**, so
 every commit a round has judged keeps its diff and every fix commit
@@ -96,8 +102,12 @@ round reads the new commits and judges the result at the top.
 **The staged commits shape the review, not the install**: on the install
 each fix commit is folded into the commit it fixes, so the change
 installs as the commits it was proposed as. The final staged copy
-installs in one `cp`, and each of those commits is cut from it hunk by
-hunk, holding its own lines and those of the fixes folded into it. A
+installs in one `cp`, and each of those commits is built by applying,
+onto the copy of the commit before it, its own diff and the diffs of
+the fixes folded into it, in the order they were staged - never cut
+from the final copy hunk by hunk, which cannot split a hunk whose lines
+two commits share. The last commit's copy is then the final staged
+copy, byte for byte, which `cmp` checks before the first commit. A
 bycatch fix is staged as a commit of its own, installed on the same yes.
 The standard's question before code after a CR is not asked here: a
 session in this repo or in `~/repos/configs` is one it exempts. **The

@@ -6,9 +6,9 @@ That is a command that changes state outside every repo the user decides on - a 
 registry, a live cluster, the kube context, processes found by name, an HTTP write to a
 host that is not loopback - as the command parser lists those changes; a history rewrite
 below HEAD; a change to a .env file; a script or a `python -m` module whose text holds one
-of those commands, once per run; a chat message outside an alert thread; and an MCP tool
-that moves an MR or its review threads. A push is not among them: the user runs it, and
-the guards hook denies it.
+of those commands, once per run; a chat message outside an alert thread, and a chat canvas
+or channel created or changed; and an MCP tool that moves an MR or its review threads. A
+push is not among them: the user runs it, and the guards hook denies it.
 
 It only asks, never denies a call on its own rows, and never changes a call's input. A
 workplace adds rows through the extension its config names: OUTSIDE_ASKS in the command
@@ -540,6 +540,9 @@ MCP_READ_PREFIXES = (
 )
 # The tools that post a Slack message, now or at the time they are given.
 SLACK_SENDS = {"slack_send_message", "slack_schedule_message"}
+# The tools that publish something other than a message - a canvas, a new channel - which
+# no alert thread takes.
+SLACK_PUBLISHES = {"slack_create_canvas", "slack_update_canvas", "slack_create_conversation"}
 SLACK_REACT = "slack_add_reaction"
 # The reaction that marks an alert as picked up for investigation.
 ALERT_REACTION = "claude"
@@ -548,6 +551,9 @@ MCP_CODE_HOSTS = ("gitlab", "github")
 MCP_THREAD_WORDS = ("comment", "note", "discussion", "review", "thread")
 SLACK_REASON = ("a Slack message outside the linked alert thread: send it only when the "
                 "user's message allowed this message in words, otherwise show its full text")
+SLACK_PUBLISH_REASON = ("a Slack canvas or channel published on the user's behalf: make it "
+                        "only when the user's message allowed it in words, otherwise show "
+                        "what it would publish")
 
 
 def extension_table(name, kind):
@@ -569,6 +575,8 @@ def decide_mcp(tool_name, tool_input, settings):
         if tool_input.get("thread_ts") and tool_input.get("channel_id") in channels:
             return []
         return [(ASK, SLACK_REASON)]
+    if tool in SLACK_PUBLISHES:
+        return [(ASK, SLACK_PUBLISH_REASON)]
     if (tool == SLACK_REACT and tool_input.get("channel_id") in channels
             and tool_input.get("emoji") == ALERT_REACTION):
         return []
@@ -776,6 +784,12 @@ def selftest():
             ("mcp__claude_ai_Slack__slack_schedule_message",
              {"channel_id": "C0ALERT", "thread_ts": "1.2", "message": "tl;dr", "post_at": 1},
              None),
+            # A canvas or a new channel publishes, whatever channel it names.
+            ("mcp__claude_ai_Slack__slack_create_canvas", {"title": "x", "content": "y"}, ASK),
+            ("mcp__claude_ai_Slack__slack_update_canvas",
+             {"canvas_id": "F1", "content": "y"}, ASK),
+            ("mcp__plugin_slack_slack__slack_create_conversation", {"name": "x"}, ASK),
+            ("mcp__claude_ai_Slack__slack_read_canvas", {"canvas_id": "F1"}, None),
             # A draft is saved for the user to send, and sends nothing.
             ("mcp__claude_ai_Slack__slack_send_message_draft",
              {"channel_id": "C0OTHER", "message": "x"}, None),

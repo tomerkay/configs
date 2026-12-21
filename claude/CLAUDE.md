@@ -76,7 +76,8 @@ not a plan I approved, not my yes to the previous one:
   push`, a build with `--push`, `buildah push`, the overlay build script). A
   tag can start a release pipeline, and a moved image tag reaches every
   deployment that pulls it.
-- A Slack message anywhere other than the alert thread I linked. Here my words
+- A Slack message anywhere other than the alert thread I linked, and a
+  Slack canvas or channel created or changed. Here my words
   cover the thread they name, not only the one message - "Alert investigation
   is ungated end to end" says so.
 - A rewrite of history below HEAD: `git rebase` in any form, onto a new

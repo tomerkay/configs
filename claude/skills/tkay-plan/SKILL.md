@@ -36,6 +36,7 @@ wrote the plan or has this skill loaded, whatever skill writes the review.
 | writing a goal whose run tests the work it builds | `references/test-record.md` |
 | writing a goal whose run starts something that outlives a command | `references/left-running.md` |
 | writing a nightly goal, which runs with nobody there to answer | `references/unwatched-goal.md` |
+| writing a goal whose work changes what a UI renders | `references/ui-screenshots.md` |
 
 ## Three modes: a brainstorm plan, a shape plan, a full plan
 
