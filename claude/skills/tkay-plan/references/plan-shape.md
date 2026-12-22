@@ -55,6 +55,13 @@ it works?" under "Check operability".
 A non-goal is not deferred work: work I agreed to do later is TBD's, and a non-goal
 is not planned at all.
 
+**A desired target is a goal too**: one whose end state an artifact shows, written
+in words with the artifact's link. Its check is that each state the artifact shows
+is built and holds what it shows there; it is a recommendation, so a build that
+departs from it because the code calls for it records the departure instead. The
+look follows the real code. An artifact that only explains is linked from the
+reference material instead.
+
 ## Look for ready-made software first
 
 **Before any design is drawn, look for a product that already does the job: we do

@@ -24,6 +24,8 @@ but for that stop: nobody is there to answer it.
    hole. It gets the plan and the repo, and nothing of this
    session's reasoning. What it finds is put to me before the goal, and the
    goal comes once each is settled.
+3. **The `/goal` line opens with the word `LFG!`**, before everything
+   `goal-run.md` puts in it: `/goal LFG! <the rest of the line>`.
 
 ## What the run adds
 
@@ -34,6 +36,10 @@ but for that stop: nobody is there to answer it.
   more than one commit - a refactor ahead of it, or its work split in
   two. Each departure is a decision made without asking, never a stop,
   recorded in the plan's commit guide and in "Decided while executing".
+- **Hold a desired target the same way**: when the code shows an
+  artifact the plan names as a target wrong in any way, build what the
+  code calls for and record the departure in "Decided while executing",
+  never a stop.
 - **A hole "Executing a plan" would stop for is a choice left to me.**
   Write it into the plan with its scenario, options and recommendation. A
   live goal asks me and waits. A nightly goal takes it as `goal-run.md`

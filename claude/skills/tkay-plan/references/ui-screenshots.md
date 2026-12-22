@@ -18,6 +18,10 @@ as it was gets none.
   nothing on the page - and take the outline off after; a UI that is not a
   web page gets the box drawn on the image. A box goes on what the change
   added or altered, never on the whole screen.
+- **When the work has a mockup to match, each caption also names the
+  mockup's state it answers**, and a state the build renders differently
+  from the mockup says how and why. What is compared is what each state
+  holds, never its pixels: the look follows the real code.
 - **A state you cannot reach is named, never skipped** - no data that
   triggers it, a backend you cannot make fail: say which state has no
   screenshot and what it takes to reach it.

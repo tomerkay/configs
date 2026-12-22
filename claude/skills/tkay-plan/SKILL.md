@@ -64,7 +64,8 @@ rabbit holes - never a list where every idea stands unchallenged.
   item is a dash opening with its number in bold, `- **1.** <item>`, at every depth:
   a terminal renders a plain `1.` list nested in another with letters.
   Nothing else is drafted: no plan document, no contract, no black-box tests, no
-  commits, no incidents table, no questions-and-answers or TBD section. What we want
+  commits, no incidents table, no questions-and-answers or TBD section. An artifact
+  I agreed to is no draft, as "Offering an artifact" says. What we want
   may still change completely, and anything built now is built for a plan that may
   not survive the conversation.
 - **One line never stands for a bundle.** An item that names another plan, a
@@ -145,6 +146,43 @@ rabbit holes - never a list where every idea stands unchallenged.
 - **The full plan** is the document `references/plan-shape.md` describes, written
   when I ask for it, and it starts from what the brainstorm settled, or from the
   shape plan when one was sent. A design doc asked for by name is one.
+
+## Offering an artifact
+
+**At any stage - a brainstorm, a shape plan, a full plan, or while building one -
+offer an artifact whenever you think one could help**, for whatever reason: a page
+or a canvas the session publishes for me to open, such as a mockup of a screen and
+its states, a clickable prototype, a diagram of how the parts connect, two designs
+side by side, or an explainer that shows a mechanism working. It is offered only
+when the session has a tool that publishes one, and never made unasked. The offer
+says what it would show, which kind of artifact it would be, and the role it would
+take in the plan. Each thing to show is offered once; after a no, again only when
+the design changes what it would show.
+
+- **On my yes, the plan carries it in the role the offer named**, with its link:
+  - **A desired target**, when it shows an end state - a screen and its states, a
+    flow. It is a brainstorm item, a bullet under the shape plan's "What we are going
+    to do", and a goal of the full plan, whose check is that each state it shows is
+    built and holds what it shows there, or its departure is recorded. The look -
+    spacing, colours, components - follows the real code, never the artifact.
+  - **Reference**, when it explains - a comparison, a diagram, a sketch. It is a
+    brainstorm item, and below the divider in a full plan.
+- **A desired target is a recommendation, like the commit guide**: an artifact is
+  not built from the real code, and the code can show it wrong in any way. Departing
+  from it is never a stop: build what the code calls for, and record the departure
+  under "Decided while executing", as "Executing a plan" says.
+- **The plan reads whole without it.** The decision is written in words and the
+  artifact illustrates it, since a reviewer, a goal run or a reader may never open
+  it.
+- **It stays in step with the plan**: when a decision changes what it shows, it is
+  published again or its line in the plan is marked superseded, in the same pass.
+- **A brainstorm's artifact is no draft of the plan.** What it shows goes back into
+  the plan as items, and its code is thrown away, never reused as the product's.
+- **Made-up data only**: no real customer, endpoint or internal name, since the page
+  may be shared.
+- **It looks like the product**: a mockup takes the product's own style, and a
+  brainstorm sketch looks rough on purpose, so it settles the flow before the pixels.
+  A rough sketch that becomes a target stays rough: it pins its states alone.
 
 ## Offering the next stage
 
@@ -252,6 +290,10 @@ reorder, merge or split the commits not yet made, so each still stands alone wit
 its tests passing, and record it under "Decided while executing". It is never a
 stop: forcing the written order onto code that does not fit it is the failure, not
 departing from it. The contract, its tests and the goals' checks still all land.
+
+**A desired target is a goal whose check its built states meet, or a recorded
+departure from them**, as "Offering an artifact" gives it: departing from it is
+never a stop either.
 
 A bug you can fix inside the agreed design - a wrong comparator, a missed condition, an
 off-by-one - in the code this plan's commits write is not a stop: fix it and name it in

@@ -13,6 +13,15 @@
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/repo_writes.py\" || exit 2"
           }
         ]
+      },
+      {
+        "matcher": "^Read$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/saved_output_reads.py\""
+          }
+        ]
       }
     ],
     "PermissionRequest": [

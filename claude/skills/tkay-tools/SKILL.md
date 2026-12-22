@@ -50,6 +50,11 @@ does, and `--selftest` runs its cases where it has one.
 - **`hooks/prompt_log.py`** records each permission prompt a session is
   about to show, one line per prompt in a file of the session's own; it
   answers none. `references/prompt-log.md` says when the session reads it.
+- **`hooks/saved_output_reads.py`** sends back, once, a read of a whole
+  saved tool output - the file a tool's output goes to when it is too long
+  to show - with a reason that says to search it or to read a part of it.
+  The same read asked again passes, and so does every read that names a
+  range. A failure of its own never stops a read.
 - **`python3 hooks/decide.py [--open] <command>`** prints what the Bash
   hooks of every `tkay-` skill in the folder this one sits in would decide
   for a command, without running it.
