@@ -1,5 +1,6 @@
 {
   "cleanupPeriodDays": 365,
+  "skillListingBudgetFraction": 0.005,
   "env": {
     "PATH": "/Users/tkay/.local/bin:/Users/tkay/.cargo/bin:/Applications/Visual Studio Code.app/Contents/Resources/app/bin:/Users/tkay/.krew/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/opt/homebrew/share/google-cloud-sdk/bin:/Users/tkay/go/bin:/Users/tkay/repos/atero-um/venv/bin:/Users/tkay/.gvm/pkgsets/go1.24.10/global/bin:/Users/tkay/.gvm/gos/go1.24.10/bin:/Users/tkay/.gvm/pkgsets/go1.24.10/global/overlay/bin:/Users/tkay/.gvm/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/opt/pmk/env/global/bin:/Applications/iTerm.app/Contents/Resources/utilities:/Users/tkay/.fzf/bin"
   },
@@ -40,7 +41,7 @@
       "/Users/tkay/.cache/claude-handoff"
     ]
   },
-  "model": "fable",
+  "model": "opus",
   "skillOverrides": {
     "ask-matt": "name-only",
     "codebase-design": "name-only",
@@ -100,8 +101,8 @@
     "atero-skills@atero-skills": true,
     "atero-charts@atero-charts": true,
     "desktop-3p-migration@crusoe": true,
-    "slack@claude-plugins-official": true,
-    "atlassian@claude-plugins-official": true
+    "slack@claude-plugins-official": false,
+    "atlassian@claude-plugins-official": false
   },
   "extraKnownMarketplaces": {
     "crusoe-plumber": {
