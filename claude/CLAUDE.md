@@ -158,7 +158,7 @@ action of that kind.**
 |---|---|
 | the first reply of every session, whatever it is about - its hooks check every reply from then on | `tkay-replies` |
 | the first tool call of every session, whatever it is for | `tkay-tools` |
-| a code review / CR / "review my branch, my PR, my commits", a CR I ask for on an MR or PR link, or a CR Digest, a CR Brief or a CR Summary - and only when I ask for one in those words | `tkay-review` |
+| a code review / CR / "review my branch, my PR, my commits", or a CR I ask for on an MR or PR link - and only when I ask for one in those words | `tkay-review` |
 | a plan review of a plan, in any shape - also a design review, a DR or a plan CR - only when I ask for one in those words | `tkay-review` |
 | a doc review of a change to docs alone, markdown or plain text - only when I ask for one in those words | `tkay-review` |
 | write or change code, a chart, a dashboard or config - the first line of it | `tkay-code` |

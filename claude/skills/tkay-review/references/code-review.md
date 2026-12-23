@@ -8,7 +8,7 @@ to report one.
 **`code-review-grading.md`, beside this file, is read before the code, in
 every review**: it says how a finding is graded and what to inspect.
 **`code-review-cases.md` is read when one of its cases applies**: a CR
-over several repos, a view of a CR, a CR asked for on a link, a repeat
+over several repos, a CR asked for on a link, a repeat
 CR, or a CR after an earlier one's fixes.
 
 ## How I Want Code Reviews Done
@@ -36,7 +36,7 @@ marked `✅ Ship it` while the branch as a whole is broken.
   `✅ Ship it`, `👌 Fixed later`, `🪓 Split`, `📝 Reword`,
   `📭 Missing description` and `🔀 Squash into`: a fix that HEAD does not
   hold is no fix. A break at a seam is the exception: it holds the repo
-  through its change entry, and the commits keep the calls their own
+  through its change row, and the commits keep the calls their own
   findings give them.
 - **Squash when it makes the outcome clearer.** When reading the commits apart
   hides what the branch does - steps that only make sense together, a commit
@@ -53,7 +53,7 @@ top-level heading, below the title "The overview" gives, whatever the
 branch and whatever it was given:**
 
 1. `# Overview` - what the branch does; see "The overview".
-2. `# Changes` - one entry per thing the branch does, judged as it lands;
+2. `# Changes` - one row per thing the branch does, judged as it lands;
    see "The changes".
 3. `# Goals` - whether the branch delivers the outcomes its spec asked
    for; see "The spec tables".
@@ -112,7 +112,7 @@ opens with the ⚠️ line it gives, above everything else.
 
 ### The calls and Profiles of a CR
 
-Every assessment in a CR is written in the frame of `assessment.md`, with these calls and Profiles added for what a review
+Every call and Profile in a CR is written in the frame of `assessment.md`, with these calls and Profiles added for what a review
 judges.
 
 **When the branch call is ✅ Merge it, I can believe it on tests:** every
@@ -122,7 +122,7 @@ no 🟠 of the test rule in "Rules that keep the tags honest" in
 the CR names each one. A "No test" 🟠
 I merge past on my word keeps the call below ✅ Merge it, named as waved.
 
-**The Profiles.** Under the Call line of a commit:
+**The Profiles.** In the row under a commit's In short row:
 
 - **Commit**, in a CR: the commit as it is - the Evidence that it does
   what it claims at HEAD, apart from its findings, and how big and hard it
@@ -134,7 +134,24 @@ I merge past on my word keeps the call below ✅ Merge it, named as waved.
   finding adds the `Test 🧪` Profile `severity.md` gives after them, its
   check the run.
 
-All of them are siblings of the Call line, never nested under it.
+**Every row of every table in a CR carries a Findings cell and a Call
+cell**, so each table reads the same: what was found on the row, then
+what to do with it.
+
+- **Findings** - one of three:
+  - **`✨ Gucci`** - nothing to do: no finding on the row.
+  - **The count of each mark on the row**, in the order 🔴 🟠 🟡 ⚪,
+    then 🧪 for a claim only a run proves, then ⏳ for work not built
+    yet: `🔴 1 · 🟡 2 · 🧪 1`. Anything the row still needs done is a
+    finding or a mark here: a commit to squash, drop or reword carries
+    the 🟡 of the history rule, **IM11**, and a goal not built carries
+    its ⏳.
+  - **`➖ Irrelevant`** - the row does not apply: a rule the branch's
+    code never touches, a section of the Summary the spec says nothing
+    about.
+- **Call** - what to do with the row, from its table's own calls below.
+  A green call can sit beside 🟡 and ⚪, which never hold the merge. A
+  row whose Findings read `➖ Irrelevant` has `-` for its call.
 
 **The calls.** Each opens with its emoji, wherever it is written:
 
@@ -208,13 +225,20 @@ to ask - does an existing caller keep working:
 With no spec, one of these two is its call; with a spec, an A row gets
 both questions, and the worse answer is its call.
 
-**A row of the Design or Implementation table**:
+**A row of the Design or Implementation table**, its Findings the
+findings that break the rule:
 
-- **✅ Holds** - the branch's code keeps it.
-- **🔴, 🟠, 🟡 or ⚪ Broken (<what>)** - the branch breaks it; the colour is
-  the finding's.
-- **➖ Irrelevant** - the branch's code never touches it; "How we know"
-  says why.
+- **✅ Holds** - nothing on the row holds the merge: no finding, or only
+  🟡 and ⚪.
+- **🔧 Needs fix (<the commit>)** - a 🔴 or 🟠 breaks it, and the commit
+  named carries the fix.
+- **🙋 Needs your call (<the decision>)** - a 🔴 or 🟠 breaks it whose fix
+  is a choice only I can make, written out as "🙋 Your call" says.
+- **🧪 Needs test (<the run>)** - no 🔴 or 🟠, and a 🧪 only a run settles.
+
+A row the branch's code never touches reads `➖ Irrelevant` in Findings,
+with "How we know" saying why. **IM11**, the Git row, takes a call of its
+own, as its rule below says.
 
 **🙋 Your call** - a finding that needs a decision only I can make, not a
 fix a session can apply: a break that may be intended, a design choice
@@ -234,15 +258,15 @@ A session handed the CR asks me each one; it never picks for me.
 **🎣 Bycatch** - something found on the way that is not part of what is being
 judged: its calls are `bycatch.md`'s.
 
-**(🍰 No brainer)** may follow every commit, entry and bycatch call, on the
+**(🍰 No brainer)** may follow every commit, change and bycatch call, on the
 same judgement `assessment.md` gives for a change. A branch's call carries it
-only when every entry does.
+only when every change does.
 
-**(🙌 Stops harm)** may follow a commit, entry or branch call, on the
+**(🙌 Stops harm)** may follow a commit, change or branch call, on the
 same judgement `assessment.md` gives for a change, so the merge should
 not wait in a queue. A plain bug fix does not earn it; harm still
 happening does. It never follows 🗑 Drop, ❌ Drop it or ❌ Don't merge. A
-branch's call carries it when an entry does. **(😱 Does harm)** is never
+branch's call carries it when a change does. **(😱 Does harm)** is never
 on a CR call: harm a commit does is a 🔴 finding. The shape:
 
 ```
@@ -252,8 +276,8 @@ on a CR call: harm a commit does is a 🔴 finding. The shape:
 **The go-ahead floor.**
 
 - **A commit, bycatch or change whose Profile reads DOUBTFUL,
-  REFUTED or UNKNOWN never gets a go-ahead call**, and neither does an entry
-  or a branch it decides: never ✅ Ship it, 👌 Fixed later, 🪓 Split, 📝 Reword,
+  REFUTED or UNKNOWN never gets a go-ahead call**, and neither does the change
+  or the branch it decides: never ✅ Ship it, 👌 Fixed later, 🪓 Split, 📝 Reword,
   📭 Missing description, 🔀 Squash into, ✅ Merge it, 🔧 Merge after fixes, ✂️ Split first, ✅ Keep it,
   🔧 Needs fixes, ✂️ Carve out or 🔧 Add fix.
 
@@ -278,7 +302,7 @@ The usual level, the kind, and when the level moves:
 | a spec row not delivered | ⛔ | what is missing: code, doc, or no test when it is a test | never |
 | 🗑 Drop, ❌ Drop it | ⛔ | drop | never |
 | a 🔴 or 🟠 in a plan's design, in a plan review | ⛔ | design | never |
-| a 🙋 decision | ⛔ | decision | 🚧 when either answer can still be taken after the merge, and neither leaves what merged wrong |
+| a 🙋 decision on a 🔴 or 🟠 | ⛔ | decision | 🚧 when either answer can still be taken after the merge, and neither leaves what merged wrong |
 | a 🟠 "No test" finding of the test rule in "Rules that keep the tags honest" in `code-review-grading.md`, or a 🟠 of the "Every promise and every goal" check in `plan-review.md` | 🚧 | no test | ⛔ when its breaking would do harm nothing undoes |
 | a 🧪 UNTESTED claim | 🚧 | untested | ⛔ when the claim is what the branch exists for, and its failing would do harm |
 | ✂️ Carve out | 🚧 | carve out | never |
@@ -309,6 +333,14 @@ counts it.
   the usual answer, and a level moves only in the case its row names, with
   the reason after the kind: `⛔ Hard: untested, its failing loses data`.
 - **The kind is one of the table's words, never improvised.**
+- **The blocker is deduced, never judged on its own**: it is read off the
+  row's Findings - each 🔴, 🟠, 🧪 and ⏳ gives the level and the kind the
+  table above gives what it is in - and off the row's call for a 🗑 Drop,
+  a ❌ Drop it or a ✂️ Carve out. A row with none of them holds nothing,
+  and one with any of them holds the merge, so a blocker never disagrees
+  with the findings it comes from. A 👌 Fixed later commit is the one
+  exception: its 🔴 or 🟠 stays counted on its row, and the later commit
+  that fixes it holds the merge in its place.
 - **In a table, the blocker is a column of its own, `Blocker`, always the
   last**: `⛔ Hard: code`, or `-` on a row that holds nothing. The header
   names the blocker, so the cell leaves the word out.
@@ -325,50 +357,26 @@ counts it.
 
 ### Mandatory output shape per commit
 
-Each commit's review sits under `## In detail`, headed `### C<n> · Commit <n> of <total>: <its subject line>`, so its number is the one the In short table and every Work cell give it. Open it with the FINDINGS line and its Full Assessment, then dive straight into details: nothing else goes above them, and never a recap of the findings before the findings.
+Each commit's review sits under `## In detail`, headed `### C<n> · Commit <n> of <total>: <its subject line>`, so its number is the one the In short table and every Work cell give it. Its call, its Findings and its Profiles are its In short row's, and are never written again here. It holds two things, in this order:
 
-**The FINDINGS line counts each colour**, in the order 🔴 🟠 🟡 ⚪, only the colours with a finding, then the 🧪 UNTESTED findings, and `none` when nothing was found:
+- **1.** **The `Checked:` line**, always: what the review read, ran or traced on this commit, and what each showed - the tests by name and whether they passed, the callers grepped, the writers listed. It is the proof that a commit with no finding was looked at, so it says what was checked, never that correctness is proven. A commit with no finding is its heading and this line alone.
+- **2.** **One `####` heading per finding**, worst first - 🔴, 🟠, 🧪, 🟡, ⚪ - its tag's emoji and word, then its claim: `#### 🔴 BUG: <one-line claim>`. Under it, a list item per label, in this order, by its tag:
 
-```
-FINDINGS: 🔴 2 · 🟠 1 · 🟡 4
-FINDINGS: 🟡 1 · 🧪 1
-```
+| # | Tag | Its labels |
+|---|---|---|
+| **1** | 🔴 BUG | **Where:** · **Fails when:** · **What goes wrong:** · **Traced:** · **Fix:** |
+| **2** | 🟠 RISK | **Where:** · **Triggers when:** · **What goes wrong:** · **Traced:** · **Fix:** |
+| **3** | 🧪 UNTESTED | **Where:** · **Why untested:** · **Run:** · **Sure without it:** · **Sure with it:** |
+| **4** | 🟡 QUALITY, ⚪ NIT | **Where:** · **Why:** · **Fix:** |
 
-A 🔴 or 🟠 count on the line means the commit blocks; a 🧪 count, that it waits for a run; a line with only 🟡 and ⚪ means it ships. Nothing else goes on it.
+- **Where** - the `file:line` and what sits there, or a commit's SHA for a finding on the commit itself.
+- **Fails when** and **Triggers when** - the condition alone, ending there; **What goes wrong** is its own line, never joined to it by an arrow.
+- **Traced** - how the claim was traced or run, and what showed it, named apart from a Profile's Evidence level; a 🔴 or 🟠 that could not be is marked UNVERIFIED, and ends on the **Run:**, **Sure without it:** and **Sure with it:** labels a 🧪 carries, as "Rules that keep the tags honest" in `code-review-grading.md` says.
+- **Fix** - the fix in a sentence, with a code block under the list when the fix is code: the code as it is, then as fixed. **Run** is the run that proves a 🧪, with what it counts.
 
-**The commit's Full Assessment** follows the FINDINGS line, in the frame of `assessment.md`, with the Profiles "The calls and Profiles of a CR" gives:
+**Every finding has a fix that changes something.** A finding whose fix would be to leave the code as it is is not a finding: drop it, never write it with a Fix that says to leave it. A bycatch row's `⏸ Leave for now` is different: its fix exists, and the call defers it. A 🧪 UNTESTED finding is different too: its run is its fix, and the run changes what is known.
 
-- **Its call is the one its In short row gives**, under the rules in "The commits" below. The row carries this assessment's call and Profiles, so the two never disagree.
-- **Every finding has a fix that changes something.** A finding whose fix would be to leave the code as it is is not a finding: drop it before the assessment, never write it with a Fix Profile that says to leave it. A bycatch row's `⏸ Leave for now` is different: its fix exists, and the call defers it. A 🧪 UNTESTED finding is different too: its run is its fix, and the run changes what is known.
-- **Why Yes and Why Not hold what the change gains and costs** - behaviour it introduces, alerts it shifts, doors it closes - never its findings, which the sections below list. When nothing is left beyond them, Why Not says "none beyond the findings above (checked: <what was checked>)".
-- **A way the change can go wrong is a finding, never a Why Not point.** A cost is what the change does when it works as written; a case where it gives a wrong result is a hazard, coloured as `severity.md` says, with the condition that triggers it. A hazard the review can name and could not reach - no test builds it, the sequence of events was not traced to its end - is a 🟠 RISK (UNVERIFIED), written as "Rules that keep the tags honest" in `code-review-grading.md` gives it. Under Why Not it blocks nothing, and whoever fixes the review reads it as already weighed. The case that taught it: a review wrote under Why Not that a change "relies on" a value another process can rewrite between a check and its effect, and "I could not reach the case, so it is a cost and not a finding"; the case was real.
-
-Then two sections, in this order, with the divider, each under a `####` heading inside its commit, worst colour first within each, and a third between them for a commit with a 🧪 UNTESTED finding; each finding under them is headed `#####`:
-
-```
-#### MUST HAVE — 🔴🟠, blocks the merge
-...🔴 first, then 🟠...
-
-#### UNTESTED — 🧪, waits for a run
-...each claim, the run that proves it, and its three lines...
-
----
-
-#### NICE TO HAVE — 🟡⚪
-...🟡 first, then ⚪...
-```
-
-**Under its heading, a 🔴 or 🟠 finding gives**, each on a line of its own:
-the `file:line` and what is wrong there; `FAILS WHEN:` for a 🔴 or
-`TRIGGERS WHEN:` for a 🟠, with the condition, then `→` and what goes
-wrong; `VERIFIED:` and how it was traced, when it was; the code; and
-`Fix:` with the fix written out. A 🟡 or ⚪ says the same in plain
-sentences, without the labels.
-
-**What the review checked and found right closes the commit's review,
-under `##### ✅ Correct:`**, each point numbered.
-
-**If a section is empty, say so** - and say what you actually checked, not that correctness is proven: "MUST HAVE: none - I traced both new branches and grepped every caller in HEAD." Never make me infer emptiness from absence.
+**A way the change can go wrong is a finding, never a cost.** A cost is what the change does when it works as written, and it goes in the "What it costs" cell of its change; a case where it gives a wrong result is a hazard, coloured as `severity.md` says, with the condition that triggers it. A hazard the review can name and could not reach - no test builds it, the sequence of events was not traced to its end - is a 🟠 RISK (UNVERIFIED). The case that taught it: a review wrote as a cost that a change "relies on" a value another process can rewrite between a check and its effect, and "I could not reach the case, so it is a cost and not a finding"; the case was real.
 
 ### The overview — the first section, every CR
 
@@ -411,50 +419,55 @@ and the branch by its full name:
 
 ### The changes — after the overview, every CR
 
-One entry per distinct thing the branch does, judged as it lands. A
-branch that does one thing gets one entry; several changes get one each,
-never folded into one entry where a weak part hides behind a strong one.
+One row per distinct thing the branch does, judged as it lands. A
+branch that does one thing gets one row; several changes get one each,
+never folded into one row where a weak part hides behind a strong one.
 
 ```
 # Changes
 
-• **CH1** <one thing the branch does, in plain words>
-🔧 Needs fixes (**C3**'s 🔴) (⛔ Hard blocker: code)
-**Change:** **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** easy
-**Work:** **C3**, its 🔴
+| # | What the change does | What it costs | Work | Findings | Call | Blocker |
+|---|---|---|---|---|---|---|
+| **CH1** | <one thing the branch does, in plain words> | <what it costs when it works as written, or none> | **C2**, **C3**, its 🔴 | 🔴 1 · 🟡 1 | 🔧 Needs fixes (**C3**'s 🔴) | ⛔ Hard: code |
+| | **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** easy | | | | | |
 ```
 
-- **Each entry is a `•` paragraph opening with its bold number, never a
-  markdown list item**: `• **CH1**`, the sentence, then its call, its
-  Change Profile and its Work line, one per line, and a blank line before
-  the next entry. A terminal drops the blank line between list items, and
-  the entries run together.
-- **Each entry carries a call on that change as it stands at HEAD**, one
-  of the change calls of "The calls and Profiles of a CR": what to do with
-  this part, never whether the branch merges. The call carries nothing but
-  its bracket, which says what the change needs, its blocker badge when
-  it holds the merge, and a 🙌 or 🍰 badge when it earns one.
-- **Under the call, a Change Profile on that change as it lands**: whether
-  it works once every commit it lives in is in, how much it touches and
-  how hard it is to get right. A commit's Profile judges the commit alone,
-  and what a fix costs is in the commit's row.
+- **Two rows per change**, as a commit has: the change, then its Change
+  Profile under "What the change does", the other cells of that row
+  empty.
+- **What it costs** - what the change does to anyone when it works as
+  written: behaviour it introduces, alerts it shifts, doors it closes;
+  `none` when it costs nothing. A way it can go wrong is never a cost: it
+  is a finding, as "Mandatory output shape per commit" says.
+- **Findings** - every finding still open at HEAD on the commits its Work
+  cell names, and on its seam findings: a finding a later commit fixed is
+  no longer counted.
+- **Each change carries a call on it as it stands at HEAD**, one of the
+  change calls of "The calls and Profiles of a CR": what to do with this
+  part, never whether the branch merges. The call carries nothing but its
+  bracket, which says what the change needs, and a 🙌 or 🍰 badge when it
+  earns one.
+- **The Change Profile judges the change as it lands**: whether it works
+  once every commit it lives in is in, how much it touches and how hard it
+  is to get right. A commit's Profile judges the commit alone, and what a
+  fix costs is in the commit's row.
 - **The call follows the commits and the seam findings it names**: a seam
-  finding on its Work line counts as a finding on one of its commits, as
+  finding in its Work cell counts as a finding on one of its commits, as
   "A CR over several repos" in `code-review-cases.md` says. `✅ Keep it`
-  only when every one of them is a call its entry in "The calls and
+  only when every one of them is a call the change's entry in "The calls and
   Profiles of a CR" lists; `🧪 Needs test` when one or more is
   `🧪 Needs test` and the rest are among those; `🙋 Needs your call` when
   one is; any other commit call makes it `🔧 Needs fixes`, unless the
-  change itself earns `⚖️ Close call`, `✂️ Carve out` or `❌ Drop it`. An entry never
+  change itself earns `⚖️ Close call`, `✂️ Carve out` or `❌ Drop it`. A change never
   reads greener than a commit it lives in, even when that commit changes
   nothing in the tree.
-- **The Work line names every commit the change lives in**, in branch
+- **The Work cell names every commit the change lives in**, in branch
   order, with the finding that carries its fix where one does. A commit
-  that serves two entries is on both lines.
-- **These entries judge the outcome, so a broken branch shows up here.** A
+  that serves two changes is in both cells.
+- **These rows judge the outcome, so a broken branch shows up here.** A
   `❌ Drop it`, or a Change Profile whose Evidence is below `CONFIDENT`,
   under commits of nothing but `✅ Ship it` means the commits are missing
-  a finding or a `🗑 Drop`: find it on the commits the entry names and put
+  a finding or a `🗑 Drop`: find it on the commits the row names and put
   it on the one that should carry it.
 
 ### The spec tables — Goals, Contract, Readiness, Incidents, every CR
@@ -485,9 +498,9 @@ Every table has the same columns:
 ```
 # Goals
 
-| # | Goal | How we know | Work | Call | Blocker |
-|---|---|---|---|---|---|
-| **G1** | <the goal, in plain words> | - | not built: <what the new commit adds> | ⏳ Not reached (<what is missing>) | ⛔ Hard: code |
+| # | Goal | How we know | Work | Findings | Call | Blocker |
+|---|---|---|---|---|---|---|
+| **G1** | <the goal, in plain words> | - | not built: <what the new commit adds> | ⏳ 1 | ⏳ Not reached (<what is missing>) | ⛔ Hard: code |
 ```
 
 `# Contract` heads its second column "The promise", `# Readiness` "The
@@ -498,7 +511,10 @@ says", holding the status the spec claims.
   read of the code at HEAD, or a run read from the test record or CI,
   named as read from there. A dash when nothing on
   the branch could be checked.
-- **A non-goal gets no row.** A branch that does one is an entry that does
+- **Findings** - the findings still open at HEAD that bear on the row,
+  and a ⏳ when what delivers it is not built: a ✅ Met or ✅ Additive row
+  reads `✨ Gucci`, a 🧪 Met untested row its 🧪.
+- **A non-goal gets no row.** A branch that does one is a change that does
   not belong: ✂️ Carve out or ❌ Drop it.
 - **A row that does not hold is also a finding**: ❌ Missed and ❌ Breaks
   callers are a 🔴 or 🟠 on the commit that should carry the fix, so its
@@ -529,15 +545,15 @@ judges the lines:
 ```
 # Design
 
-| # | Rule | How we know | Work | Call | Blocker |
-|---|---|---|---|---|---|
-| **DS11** | one owner for each piece of state and config | read of where the timeout is set | **C2**, its 🟠 | 🟠 Broken (the config and the client both own it) | ⛔ Hard: code |
+| # | Rule | How we know | Work | Findings | Call | Blocker |
+|---|---|---|---|---|---|---|
+| **DS11** | one owner for each piece of state and config | read of where the timeout is set: the config and the client both own it | **C2**, its 🟠 | 🟠 1 | 🔧 Needs fix (**C2**) | ⛔ Hard: code |
 
 # Implementation
 
-| # | Rule | How we know | Work | Call | Blocker |
-|---|---|---|---|---|---|
-| **IM4** | comments say only what the code cannot | read of every comment the branch adds | **C3** | ✅ Holds | - |
+| # | Rule | How we know | Work | Findings | Call | Blocker |
+|---|---|---|---|---|---|---|
+| **IM4** | comments say only what the code cannot | read of every comment the branch adds | **C3** | ⚪ 1 | ✅ Holds | - |
 ```
 
 **The rows, in the order and with the numbers every CR gives them**, each
@@ -602,8 +618,10 @@ standards - its usual colour and when a break of it blocks:
   `commit-boundaries.md` and "Verifying a commit message" in `commits.md`
   ask of a commit, and keeps no list of its own: what each commit still
   needs is its call in the In short table, or what that call's reason
-  names when it is a 🔧 Needs change or a 🧪 Needs test. Its Call cell
-  says, leaving out a part with nothing in it:
+  names when it is a 🔧 Needs change or a 🧪 Needs test. Its Findings
+  count the history findings of the commits it names. Its Call cell
+  opens with `🔀`, the rewrite it recommends, and says, leaving out a
+  part with nothing in it:
   - **1.** every commit call other than ✅ Ship it and 👌 Fixed later,
     in the order the rebase would apply them, and a reorder when the
     series is out of the order `commit-boundaries.md` gives a feature -
@@ -621,18 +639,18 @@ standards - its usual colour and when a break of it blocks:
     --is-ancestor <base> HEAD` and `git merge-tree --write-tree <base>
     HEAD` answer both without touching the working tree.
 
-  Its colour comes from the commit findings alone: a branch that only
-  needs a rebase holds the row, and the call says so. Its Blocker is the
-  ⛔ Hard: drop its 🗑 Drop commits hold, and `-` with none. With nothing
-  to do, the call says that too: `✅ Holds (every commit meets the
-  commit rules as it is: <n> commits; on its base)`. Its Work cell names
+  A branch that only needs a rebase has no finding on the row, and the
+  call says so. Its Blocker is the ⛔ Hard: drop its 🗑 Drop commits hold,
+  and `-` with none. With nothing to do, the call says that too, beside
+  `✨ Gucci`: `✅ Holds (every commit meets the commit rules as it is: <n>
+  commits; on its base)`. Its Work cell names
   every commit the call names, and each break stays a finding on its
   own commit, whose own call stays in the In short table. It recommends
   the rewrite and never runs it. A full row, for a branch of five commits, three of them
   follow-ups:
 
   ```
-  | **IM11** | clean git history | read of all five commits against their diffs, and of the branch against its base | **C1** to **C5** | 🟡 Broken (fold **C3** and **C5** into **C1**, fold **C4** into **C2**, reword **C1** for the hand-over: two commits; no rebase needed, the branch is on its base) | - |
+  | **IM11** | clean git history | read of all five commits against their diffs, and of the branch against its base | **C1** to **C5** | 🟡 4 | 🔀 Fold **C3** and **C5** into **C1**, fold **C4** into **C2**, reword **C1** for the hand-over: two commits; no rebase needed, the branch is on its base | - |
   ```
 - **IM12 judges each value the branch picks or changes whose right
   number depends on how the system runs**, a knob's default included; a
@@ -690,12 +708,15 @@ shape "Mandatory output shape per commit" gives, in branch order.
 - **What the commit does** — one sentence on what the diff actually does,
   verified against it. Never the subject line pasted in: the subject may be the
   very claim the review flagged as false.
-- **Findings** — the commit's FINDINGS line without the word: `🔴 1 · 🟡 2`,
-  `🧪 1`. With none, it reads `✨ Gucci` beside ✅ Ship it, where it says
-  the commit goes in as it is, and `none` beside any other call. A commit
-  with a 🧪 puts its `Test 🧪` Profile in the cell under it, after any Fix
-  Profile.
-- **Call** — the call of that commit's Full Assessment on the head row, with
+- **Findings** — the count of each colour and 🧪 among the commit's own
+  findings, as "The calls and Profiles of a CR" gives the cell:
+  `🔴 1 · 🟡 2`, `🧪 1`, or `✨ Gucci` when the commit goes in as it is. A
+  commit to squash, drop or reword carries the 🟡 of the history rule, so
+  `✨ Gucci` never sits beside one. A finding a later commit fixes stays
+  counted on this row, where the rebase reads it, and its call says who
+  fixes it. A commit with a 🧪 puts its `Test 🧪` Profile in the cell
+  under it, after any Fix Profile.
+- **Call** — the commit's call on the head row, with
   the reason in a few words for anything other than ✅ Ship it, which
   carries a bracket only when a commit squashes into it, in the shape of
   `assessment.md`. The commit call is picked by these
@@ -784,22 +805,22 @@ what does not.
 
 ## Before it merges
 
-| # | What to do | Where | Who | Fix Profile | Blocker |
-|---|---|---|---|---|---|
-| **TD1** | decide: <the question> | **C1**'s 🟠 (A2) | 🙋 Your call | **Evidence:** <level> · **Size:** <size> · **Difficulty:** <difficulty> | ⛔ Hard: decision |
-| **TD2** | <what the fix does> | **C3**'s 🔴 (G2, IN1) | 🔧 Fix (product code) | ... | ⛔ Hard: code |
-| **TD3** | run <the run> on the branch | **C2**'s 🧪 (HA1) | 🧪 Run | ... | 🚧 Soft: untested |
+| # | What to do | Where | Findings | Call | Fix Profile | Blocker |
+|---|---|---|---|---|---|---|
+| **TD1** | decide: <the question> | **C1** (A2) | 🟠 1 | 🙋 Your call | **Evidence:** <level> · **Size:** <size> · **Difficulty:** <difficulty> | ⛔ Hard: decision |
+| **TD2** | <what the fix does> | **C3** (G2, IN1) | 🔴 1 | 🔧 Fix (product code) | ... | ⛔ Hard: code |
+| **TD3** | run <the run> on the branch | **C2** (HA1) | 🧪 1 | 🧪 Run | ... | 🚧 Soft: untested |
 
 ## Optional
 
-| # | What to do | Where | Who | Fix Profile |
-|---|---|---|---|---|
-| **TD4** | <a bycatch fix> | **B1** | 🔧 Fix (docs) | ... |
+| # | What to do | Where | Findings | Call | Fix Profile |
+|---|---|---|---|---|---|
+| **TD4** | <a bycatch fix> | **B1** | 🟡 1 | 🔧 Fix (docs) | ... |
 ```
 
 - **Before it merges** holds every row that holds the merge: a 🔴 or 🟠, a
-  row not built, a run, a decision. With none, it is one line: "Nothing
-  blocks the merge." A bycatch row never holds the merge, whatever its
+  row not built, a run, a decision a 🔴 or 🟠 waits on. With none, it is
+  one line: "Nothing blocks the merge." A bycatch row never holds the merge, whatever its
   colour: it goes under
   Optional, a 🙋 Your call row included, and Optional is worked through
   like the rest, as "What it holds" below says.
@@ -810,7 +831,7 @@ what does not.
 needing a decision, these tables are those marks, and the review says
 so in one line above its To do**: a row under Before
 it merges is blocking, a row under Optional is optional, and a row whose
-Who is 🙋 Your call needs a decision, in either table. Nothing is added
+Call is 🙋 Your call needs a decision, in either table. Nothing is added
 to a row.
 
 **What it holds** is exactly what a session handed the CR to fix does:
@@ -820,7 +841,8 @@ to a row.
 - **3.** every 🧪 UNTESTED finding, as its run - a 🧪 Run row when its
   Test Profile's Size is small or medium and it needs nothing only I
   have, a 🙋 Your call row otherwise;
-- **4.** every 🟡 and ⚪ finding whose fix is cheap;
+- **4.** every 🟡 and ⚪ finding whose fix is cheap, but a fix that
+  rewrites history, which stays on the Git row;
 - **5.** every bycatch row whose call is 🔧 Add fix: a 🔧 Fix row when
   its fix's Evidence is at least LIKELY, its Difficulty easy or super
   easy and its Size medium or less; a 🙋 Your call row, "fix it now or
@@ -845,9 +867,12 @@ it, so it is fixed, run or asked.
 
 - **#** - **TD1**, **TD2** down both tables in one count: within each,
   🙋 rows first.
-- **Where** - the finding, the bycatch row or "new commit", and in
-  brackets the rows of the sections above it closes.
-- **Who** - who acts, and how:
+- **Where** - the commit, the seam finding, the bycatch row or "new
+  commit" that carries the work, and in brackets the rows of the sections
+  above it closes. The colour is the Findings cell's, never repeated here.
+- **Findings** - the marks of what the row closes: the colours and 🧪 of
+  its findings, or ⏳ for work not built.
+- **Call** - who acts, and how:
   - **🔧 Fix** - a session changes the code, as the finding writes the fix
     out, or writes the new commit the row names. Its bracket says what the
     fix edits, read off the fix as the finding writes it: `(product code)`,
@@ -876,16 +901,15 @@ it, so it is fixed, run or asked.
 
 **The CR closes on its verdict, stated once, under `# Summary`**: the
 section calls, then the branch call, then the 🏓 line when To do holds a
-row, so the verdict is the last thing in the file. Every view of a CR,
-as `code-review-cases.md` gives them, ends with it, a CR Brief included. The file never holds its own path,
-as `deliverables.md` says.
+row, so the verdict is the last thing in the file. The file never holds
+its own path, as `deliverables.md` says.
 
 ```
 # Summary
 
-| # | Section | Calls | Blocker |
-|---|---|---|---|
-| **SC1** | <a section's title> | <each call its rows carry, with its count> | <the worst blocker its rows carry, or -> |
+| # | Section | Findings | Call | Blocker |
+|---|---|---|---|---|
+| **SC1** | <a section's title> | <what is still open in its rows> | <its worst call that holds the merge> | <the worst blocker its rows carry, or -> |
 
 **Branch call:** <the branch's call (what holds the merge, by level and kind) (its badge)>
 
@@ -900,19 +924,23 @@ as `deliverables.md` says.
     a ping-pong if you want to" - the branch merges as it is, and nothing
     waits on the answer.
 
-  A CR whose To do holds no row leaves the line out, whichever view the
-  file is; the Summary view keeps it when the full CR's To do held one. A
+  A CR whose To do holds no row leaves the line out. A
   CR over several repos, as `code-review-cases.md` gives it, prints it
   once, after the Overall call, with the opening of the Overall call.
 
 - **The section calls show where the branch call came from**: one row for
-  each section whose rows or entries carry a call of "The calls and
-  Profiles of a CR", in the order "The CR's sections" gives them, titled
-  as its heading is.
-  - **Calls** - every call the section's rows carry, each with how many
-    rows carry it, the calls that hold the merge first: `🔧 Needs fixes 1
-    · ✅ Keep it 2`. A section with no rows reads ➖ and its one line, such
-    as "➖ (no spec given)".
+  each section whose rows carry a call of "The calls and Profiles of a
+  CR", in the order "The CR's sections" gives them, titled as its heading
+  is.
+  - **Findings** - what is still open at HEAD across the section's rows,
+    counted as a row's Findings are: a finding a later commit fixed is no
+    longer counted. A section with no rows reads `➖ Irrelevant`, and its
+    Call `-`.
+  - **Call** - the worst call among the section's rows that holds the
+    merge, in the order the branch calls give, so the section shows where
+    the branch call came from: `⏳ Not reached` beside `🔴 1` says a goal
+    is not built as well. With none that holds it, the section's green
+    call: `✅ Ship it`, `✅ Holds`, `✅ Met`.
   - **Blocker** - the worst level a row of the section carries, with
     every kind at that level, as "Hard and soft merge blockers" gives it:
     `⛔ Hard: code, bad test`, and `-` when it has none. Which row it is,
@@ -937,50 +965,33 @@ as `deliverables.md` says.
 
 One commit's review, as it sits under `## In detail`:
 
-```
+````
 ### C1 · Commit 1 of 4: perf(validator): Reduce validation time by 50%
 
-FINDINGS: 🔴 1 · 🟠 1 · 🟡 1
+**Checked:** traced `validate_all()` into the new lookup; ran `test_lookup` and `test_validate_all`, both pass; grepped every caller of `lookup()`: each builds the key the same way.
 
-- **Call:** 🔧 Needs change (crashes on an empty pod list) (⛔ Hard blocker: code)
-- **Commit:** **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** easy
-- **Fix 🔴🟠:** guard the empty list, call `record_failure()` on timeout · **Evidence:** VERIFIED · **Size:** small · **Difficulty:** super easy
-- **Fix 🟡:** a message that drops the 50% · **Evidence:** VERIFIED · **Size:** small · **Difficulty:** super easy
-- **Why Yes?**
-  - **1.** every lookup drops from O(n) to O(1)
-- **Why Not?**
-  - none beyond the findings above (checked: every caller builds the key the same way)
+#### 🔴 BUG: blacklist lookup crashes on an empty pod list
 
-#### MUST HAVE — 🔴🟠, blocks the merge
+- **Where:** `validator/hash.py:88`, `pods[0].name` runs before the empty check
+- **Fails when:** the gateway returns zero pods, which happens on every cluster cold start.
+- **What goes wrong:** an IndexError kills the validator loop, and no pod is validated until a restart.
+- **Traced:** from `validate_all()` at `validator/hash.py:40`; nothing guards the call.
+- **Fix:** return early on an empty list, before the first index.
 
-##### 🔴 BUG: blacklist lookup crashes on an empty pod list
-`validator/hash.py:88` - `pods[0].name` runs before the empty check.
-FAILS WHEN: gateway returns zero pods (happens on every cluster cold start)
-→ IndexError, validator loop dies, no pod gets validated until restart.
-VERIFIED: traced from `validate_all()` at line 40; nothing guards the call.
-[show code]
-Fix: [show fix]
+#### 🟠 RISK: the failure metric never fires on the timeout path
 
-##### 🟠 RISK: failure metric never fires on the timeout path
-`validator/hash.py:123` - logs "pod failed" but never calls `record_failure()`.
-TRIGGERS WHEN: pod times out (the most common real failure).
-→ Grafana shows zero failures during an actual outage. Blind in prod.
-[show code]
-Fix: [show fix]
+- **Where:** `validator/hash.py:123`, logs "pod failed" and never calls `record_failure()`
+- **Triggers when:** a pod times out, the most common real failure.
+- **What goes wrong:** Grafana shows zero failures during an actual outage.
+- **Traced:** read both failure paths; only the error path calls `record_failure()`.
+- **Fix:** call `record_failure()` before the log on the timeout path.
 
----
+#### 🟡 QUALITY: the message claims a 50% speed-up nothing backs
 
-#### NICE TO HAVE — 🟡⚪
-
-##### 🟡 QUALITY: the message claims a 50% speed-up nothing backs
-"Reduce validation time by 50%": the diff swaps hashX for hashY and nothing
-in it, or in the message, measures the time. The claim goes, or comes back
-with the measurement behind it.
-
-##### ✅ Correct:
-- **1.** The message's "lookups go through hashY" holds: the diff swaps hashX for hashY
-- **2.** The hashY swap itself is correct - the algorithm change is sound
-```
+- **Where:** the commit message, "Reduce validation time by 50%"
+- **Why:** the diff swaps hashX for hashY, and nothing in it or in the message measures the time.
+- **Fix:** drop the 50%, or add the measurement behind it to the body.
+````
 
 ### Writing out the fix
 

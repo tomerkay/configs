@@ -211,8 +211,8 @@ plan carries it:
 - **A departure from the reference is stated where it happens**, with why: a state
   the reference keeps reversible that this design makes final, a check it runs that
   this one skips.
-- **The same holds for a decision taken while implementing** (see "Executing a
-  plan"): a fix that changes the design names the known design it moves toward.
+- **The same holds for a decision taken while building the plan**: a fix that
+  changes the design names the known design it moves toward.
 
 ## Check security
 

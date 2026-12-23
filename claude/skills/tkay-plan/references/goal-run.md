@@ -459,6 +459,20 @@ harness's cap on a `/goal` condition.
   branch's code ran - a test only the branch has, or paths in the
   branch's checkout. A suite that never tested the branch has not run:
   it is never waiting on me, and no stop counts it.
+- **A suite passes only as the goal wrote its command.** What the goal's
+  own rules add to a command, and a filter written into the goal, are
+  part of the command as written; a change is what the run adds on its
+  own to get past a failure - a flag, an environment variable, a version
+  pinned by hand, a step left out. A run that got through only with such
+  a change has not passed, whatever its exit code. The change may be
+  tried, once, to learn where the failure lies; the run goes in the test
+  record as failed, its line naming the change, so no review counts it,
+  and the suite goes in the report as waiting on me, with the command as
+  written, the error it stopped on, the command that got through and
+  what was changed. The case that taught it: a suite that could not
+  start as written was started with one version pinned and reported as
+  passed, and the goal's checker compares each reply with the command as
+  written, and refused every reply after it.
 - **A later cycle reruns a suite only when its code changed**: a commit
   since its last pass touched the dependency tree of what it builds and
   runs (`go list -deps` in Go) or a file it reads at run time. When that
@@ -589,7 +603,9 @@ harness's cap on a `/goal` condition.
     only as its baseline does, failed, or waiting on me, and a suite that
     passed only on a rerun says so, as does one that ran through a filter,
     with the filter, each with the tree it ran on and how long it
-    took, as its entry in the test record names them. A failed suite says which failures are the branch's and which its
+    took, as its entry in the test record names them. A suite that got
+    through only under a changed command is waiting on me, with the
+    change. A failed suite says which failures are the branch's and which its
     baseline already has, and names the baseline's commit.
   - **Screenshots**, in a goal with the screenshots step: each
     screenshot by its caption and full path, each state not taken with

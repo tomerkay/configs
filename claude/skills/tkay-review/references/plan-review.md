@@ -9,13 +9,13 @@ mature projects - a reviewer who did not write the design, a fixed list of
 what to check, and a call that ends it, as Kubernetes runs its
 [production readiness review](https://github.com/kubernetes/community/blob/master/sig-architecture/production-readiness.md).
 
-`plan-shape.md`, beside this file, is the shape a full plan is held to; a
-shape plan is held to the headings it was sent under. The FINDINGS line,
-the MUST HAVE and NICE TO HAVE sections, the blockers and the Design,
-bycatch and To do tables are `code-review.md`'s, and the colours, the 🧪
-UNTESTED finding and "Rules that keep the tags honest" are
-`code-review-grading.md`'s; all hold here as written there, and this file says what changes when the thing judged is a plan instead
-of a branch.
+`plan-shape.md`, beside this file, is the plan template: the shape a full
+plan is held to; a shape plan is held to the headings it was sent under.
+The Findings and Call cells, the detail of each finding, the blockers and
+the Design, bycatch and To do tables are `code-review.md`'s, and the
+colours, the 🧪 UNTESTED finding and "Rules that keep the tags honest" are
+`code-review-grading.md`'s; all hold here as written there, and this file
+says what changes when the thing judged is a plan instead of a branch.
 
 ## A plan in another shape
 
@@ -42,9 +42,10 @@ held to `plan-shape.md` in three parts:
 - **Every section `plan-shape.md` lists that the plan does not have is a
   finding**, so its author sees each one. A section with a check behind it,
   whose content the plan says nowhere, is that check's finding; a section
-  with no check behind it, such as the glossary or the divider, is a 🟡,
-  and so is one whose content the plan carries under another heading, named
-  where it sits.
+  with no check behind it, such as the glossary or the divider, is a 🟡.
+  A section whose content the plan carries under another heading is one
+  it has: the row's `Found:` line names where it sits, and the heading's
+  name is no finding.
 
 No other rule of how `plan-shape.md` lays a plan out - the order of its
 sections, the format of its commit sections, its notation - is checked in a
@@ -107,7 +108,7 @@ plan's call:
   departures, as "Responsibilities" in `clean-code.md` gives them - a shape
   plan's bullets give the owner, the state and any departure - with its
   owner checked against the code that owner already holds. Each break is a
-  finding on the section that holds the fix and a row of the Design table:
+  finding on the part that holds the fix and a row of the Design table:
   a responsibility with no owner or a missing field is **DS1**, an owner
   with two reasons to change **DS2**, a piece of state with two writers
   **DS11**, and a departure nobody named the row of the rule it breaks.
@@ -139,17 +140,19 @@ a 🟠 RISK (UNVERIFIED), as there.
 |-----|-----------|
 | 🔴 **BUG** | The design as written fails a concrete scenario: the state, the sequence, the wrong outcome. |
 | 🟠 **RISK** | A check of `plan-shape.md` missing or answered with no reason, a promise or a goal the "Every promise and every goal" check makes 🟠, a product that does the job the "Every product that does the job" check makes 🟠, a status with no mechanism, a decision with no architecture behind it, a number that does not reproduce. |
-| 🟡 **QUALITY** | The design holds, but the plan breaks its shape: a section out of place, a line for nobody, a value that goes stale, a TBD entry the plan depends on - or, in a plan in another shape, a rule of "Every line is for a human reader" it breaks, or a section it lacks with no check behind it or whose content it carries elsewhere. |
+| 🟡 **QUALITY** | The design holds, but the plan breaks its shape: a section out of place, a line for nobody, a value that goes stale, a TBD entry the plan depends on - or, in a plan in another shape, a rule of "Every line is for a human reader" it breaks, or a section it lacks with no check behind it. |
 | ⚪ **NIT** | Wording, ordering, formatting. |
 
-## A finding goes on the section its fix edits
+## A finding goes on the part its fix edits
 
-**Each finding sits under the plan section whose edit closes it**, as a CR
-puts a finding on the commit that should carry the fix. A problem that spans
-sections - an invariant the contract states and no test pins - goes on the
-section the fix edits, never on every section it touches. **A finding whose
-fix adds what no section of the plan holds** - a section it lacks, a check
-it never makes - goes on **S0 · The plan as a whole**.
+**Each finding sits under the part of the plan whose edit closes it** - a
+part being one row of "Against the plan template" below - as a CR puts a
+finding on the commit that should carry the fix. A problem that spans
+parts - an invariant the contract states and no test pins - goes on the
+part the fix edits, never on every part it touches. **In the review of
+any plan but a shape plan, a finding whose fix adds a part the plan lacks
+goes on that part's own row**, which every such review has. **A finding
+no row holds goes on T0 · The plan as a whole**, a row written only then.
 
 ## The shape of a plan review
 
@@ -163,52 +166,74 @@ title names it:
 1. `# Overview` - what the plan does, in the bullets a CR's overview gives,
    and the Given line: the plan's file, or the saved copy of a shape plan.
 2. `# Design` - the table `code-review.md` gives, each row held against the
-   planned design, each Work cell naming the plan section that carries the
-   fix, as **S6**. There is no Implementation table: a plan has no lines.
-3. `# Sections` - `## In short`, one row per heading of the plan, in its
-   own order, and `## In detail`, each section with a finding under
-   `### S<n> · Section <n> of <total>: <its heading>`, or
-   `### S0 · The plan as a whole`, with its FINDINGS
-   line and then the MUST HAVE, UNTESTED and NICE TO HAVE sections as
-   `code-review.md` gives a commit. One line after the last names the
-   sections with no finding and what was checked in them.
+   planned design, each Work cell naming the part that carries the fix,
+   as **T7**. There is no Implementation table: a plan has no lines.
+3. `# Against the plan template` - `## In short`, one row per part of the
+   template, in the template's order, and `## In detail`, every row under
+   `### T<n> · <the part>`, or `### T<n>.<letter> · <the item>` for an
+   item of a part, and `### T0 · The plan as a whole` when a finding
+   sits on it, each with its `Found:` line - the headings of the plan
+   that hold it, or "nowhere" - its `Checked:` line and its findings as
+   `code-review.md` gives a commit's; T0 has no `Found:` line. A
+   finding's **Where** names the plan's heading and quotes the words it
+   is about.
 4. `# 🎣 Bycatch` - the table `code-review.md` gives, for what the review
    turned up in the code it read that the plan neither changes nor depends
    on.
 5. `# To do` - as `code-review.md` gives it, with `## Before it is built` in
    place of `## Before it merges`; a row that edits the plan reads
-   `🔧 Fix (plan)` in its Who cell.
-6. `# Summary` - the section calls table for Design and Sections; the plan
-   call, its bracket naming what holds the build as a branch call's does;
-   the plan's FINDINGS line, counting every section's findings, and its
-   Full Assessment in the frame of `assessment.md` - the plan's call as the
-   Call, a **Plan** Profile, the plan as it stands with Evidence that its
-   design does what it claims, and the Fix Profiles and the `Test 🧪`
-   Profile `code-review.md` gives a commit.
+   `🔧 Fix (plan)` in its Call cell.
+6. `# Summary` - the section calls table for Design and Against the plan
+   template, then the
+   plan's own row, **P1**, in a table of its own: the plan in a sentence,
+   what it costs when it works as designed, the Findings of every
+   part, the plan call, its bracket naming what holds the build as a
+   branch call's does, and its Blocker; under it, the **Plan** Profile -
+   the plan as it stands, with Evidence that its design does what it
+   claims - and the Fix Profiles and the `Test 🧪` Profile
+   `code-review.md` gives a commit:
+
+   ```
+   | # | The plan | What it costs | Findings | Call | Blocker |
+   |---|---|---|---|---|---|
+   | **P1** | <the plan in a sentence> | <what it costs, or none> | 🟠 1 · 🧪 1 | 🔧 Build after fixes (T6) | ⛔ Hard: design |
+   | | **Evidence:** LIKELY · **Size:** medium · **Difficulty:** hard | | **Fix 🟠:** <the fix> · **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** easy | | |
+   ```
 
 The In short table:
 
 ```
 ## In short
 
-| # | What the section says | Findings | Call | Blocker |
-|---|---|---|---|---|
-| **S6** | The fix: a client timeout on the router's pool | 🟠 1 · 🧪 1 | 🔧 Needs fix (two sources for the timeout) | ⛔ Hard: design |
-| | **Evidence:** LIKELY · **Size:** medium · **Difficulty:** easy | **Fix 🟠:** one source for the timeout · **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** easy | | |
+| # | The part | What the plan says | Findings | Call | Blocker |
+|---|---|---|---|---|---|
+| **T7** | The fix | A client timeout on the router's pool | 🟠 1 · 🧪 1 | 🔧 Needs fix (two sources for the timeout) | ⛔ Hard: design |
+| | | **Evidence:** LIKELY · **Size:** medium · **Difficulty:** easy | **Fix 🟠:** one source for the timeout · **Evidence:** CONFIDENT · **Size:** small · **Difficulty:** easy | | |
 ```
 
-- **Its rows are the plan's own headings**, numbered **S1**, **S2** in
-  plan order: a full plan's sections, as `plan-shape.md` lists them, the
-  headings a shape plan was sent under, or the headings of a plan in another
-  shape. **S0 · The plan as a whole** comes first when a finding sits on
-  it. The second row of each holds the section's Profile and its Fix and
-  Test Profiles, as a commit's does.
-- **The section calls**, each with its reason in a few words:
-  - **✅ Holds** - nothing in the section holds the build.
-  - **🔧 Needs fix (<what>)** - a 🔴 or 🟠 an edit to the section fixes.
+- **Its rows are the template's parts**, numbered **T1**, **T2** in the
+  template's order. For every plan but a shape plan, they are the items
+  of the numbered list under "Structure" in `plan-shape.md`, never the
+  plan's own headings, so every such review has the same rows; for a
+  shape plan, the headings it was sent under, which are its template.
+  **T0 · The plan as a whole** comes first when a finding sits on it.
+  What the plan says of a part is read wherever the plan says it, under
+  one heading or several. A part the plan lacks keeps its row, which
+  reads "nothing" under What the plan says and carries the finding. The
+  second row of each holds the part's Profile and its Fix and Test
+  Profiles, as a commit's does.
+- **Five parts get a row for each item under their own** - the goals,
+  the problems, the contract's promises, the known incidents and the
+  commit sections - numbered **T2.a**, **T2.b**, so each item has its
+  own call, and every other part gets one row. The part's own row holds
+  what concerns the part as a whole. A shape plan's goals, problems and
+  promises get their rows the same way, under the heading that holds them.
+- **The part calls**, each with its reason in a few words:
+  - **✅ Holds** - nothing in the part holds the build.
+  - **🔧 Needs fix (<what>)** - a 🔴 or 🟠 an edit to the part fixes.
   - **🧪 Needs a spike (<the run>)** - no 🔴 or 🟠, and a 🧪 only a run or a
     prototype settles.
-  - **❌ Back to design (<why>)** - the section's design fails a concrete
+  - **❌ Back to design (<why>)** - the part's design fails a concrete
     scenario no edit fixes.
 - **A blocker in a plan review** is `⛔ Hard: design` for a break whose fix
   edits the planned design, and the kind of what the fix touches otherwise -
@@ -228,7 +253,7 @@ The worst finding decides it, in the order ❌, 🔧, 🧪, ✅:
 | Call | When |
 |---|---|
 | `✅ Build it` | no 🔴, 🟠 or 🧪 |
-| `🔧 Build after fixes (<the sections>)` | a 🔴 or 🟠 that an edit to the plan fixes |
+| `🔧 Build after fixes (<the parts>)` | a 🔴 or 🟠 that an edit to the plan fixes |
 | `🧪 Build after a spike (<the run or the experiment>)` | no 🔴 or 🟠, and a 🧪: a claim only a run the reviewer could not make, or a prototype, settles |
 | `❌ Back to design (<the problem or the architecture>)` | the problem is the wrong one, or the architecture fails a concrete scenario no edit fixes |
 

@@ -9,7 +9,9 @@ Each one's docstring says exactly what it does, and `--selftest` runs its cases.
   only state outside every repo - a cluster, a remote, a registry, processes -
   is not its to judge.
 - **`lfg_state.py` records** whether my prompts opened, scoped or closed the
-  gate, one file per session.
+  gate, one file per session, and says at a session start that the gate is
+  closed after a resume or a fork. After a compact it says closed, or open
+  for one change only, and says nothing when the gate is open.
 - **`repo_watch.py` reports** a change to the working repo that a Bash command
   made while the gate was closed.
 

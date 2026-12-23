@@ -19,6 +19,9 @@ request and the repo, and nothing of this session's reasoning. Each
 decision is put to me as a question, and my answer goes into the goal as
 a "settled: <decision>" clause.
 
+**The `/goal` line opens with the word `LFG!`**, before everything
+`goal-run.md` puts in it: `/goal LFG! <the rest of the line>`.
+
 ## What the run adds
 
 - **The work is the request and its settled clauses**, cut into commits as

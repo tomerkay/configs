@@ -1,7 +1,7 @@
 This file is read only when one of its cases comes up: a CR over more
-than one repo, a view of a CR, a CR asked for on an MR or PR link, a
-repeat CR, or a CR after an earlier one's fixes. `code-review.md`, beside
-it, is the standard each case changes.
+than one repo, a CR asked for on an MR or PR link, a repeat CR, or a CR
+after an earlier one's fixes. `code-review.md`, beside it, is the
+standard each case changes.
 
 ## A CR over several repos: one CR, each section split by repo
 
@@ -55,9 +55,9 @@ Four sections hold them, never split by repo, the first three right after
   checked from both sides. Only a pair of repos that touch gets rows.
 
   ```
-  | # | Between | The promise | How we know | Work | Call | Blocker |
-  |---|---|---|---|---|---|---|
-  | **SM1** | <repo> and <repo> | <what one reads that the other writes> | <the read or run on both sides> | <repo> **C2**, <repo> **C1** | ✅ Met | - |
+  | # | Between | The promise | How we know | Work | Findings | Call | Blocker |
+  |---|---|---|---|---|---|---|---|
+  | **SM1** | <repo> and <repo> | <what one reads that the other writes> | <the read or run on both sides> | <repo> **C2**, <repo> **C1** | ✨ Gucci | ✅ Met | - |
   ```
 
 - **2.** **`# Version mismatch`**: one **VM** row per seam and side that
@@ -65,9 +65,9 @@ Four sections hold them, never split by repo, the first three right after
   during a rollback.
 
   ```
-  | # | The mix | How we know | Work | Call | Blocker |
-  |---|---|---|---|---|---|
-  | **VM1** | **SM1**, new <repo>, old <repo>, rollout | <the read or run> | **SF1** | ❌ Missed (<what breaks>) | ⛔ Hard: code |
+  | # | The mix | How we know | Work | Findings | Call | Blocker |
+  |---|---|---|---|---|---|---|
+  | **VM1** | **SM1**, new <repo>, old <repo>, rollout | <the read or run> | **SF1** | 🔴 1 | ❌ Missed (<what breaks>) | ⛔ Hard: code |
   ```
 
 - **3.** **`# Order`**: two lines - **Merge:** the order the branches
@@ -76,10 +76,11 @@ Four sections hold them, never split by repo, the first three right after
 - **4.** **`# Seam findings`**: every finding that lives between two
   repos rather than in one, worst colour first, each under `### SF<n> ·
   🔴 BUG between <repo> and <repo>: <what breaks>`, its colour tag as a
-  commit's finding gives it, with the file and line on each
-  side, how it fails, the fix written out and its Fix Profile, as a
-  commit's finding gives them. A seam finding lives here once and is
-  never also a finding on a commit.
+  commit's finding gives it, with the labels "Mandatory output shape per
+  commit" in `code-review.md` gives its tag - its **Where** naming the
+  file and line on each side - and a last **Fix Profile:** label, since
+  no table row holds it. A seam finding lives here once and is never
+  also a finding on a commit.
 
 When the repos share no seam, `# Seams`, `# Version mismatch` and
 `# Seam findings` each say so in one line, and `# Order` still gives both
@@ -88,15 +89,15 @@ orders.
 **SM** and **VM** rows take the calls of a row of a spec table. **A seam
 finding's To do row** goes in the part of the repo that makes the fix,
 with **SF<n>** in its Where cell, or in `Across repos` when the fix spans
-two repos. **SF1** goes on the Work line of the change entry the fix lands
+two repos. **SF1** goes in the Work cell of the change row the fix lands
 in, beside its commits, and from there counts exactly as the same finding
-on one of those commits would: it moves the entry's call, carries the
-blocker badge that finding would carry, and its To do row goes in the
+on one of those commits would: it moves the row's Findings and call,
+gives the Blocker that finding would give, and its To do row goes in the
 table that finding's row would. When a seam finding that would move a
 call lands in no change a branch makes, that repo's part of `# Changes`
-gets an entry for it, `• **CH<n>** <what the fix adds>` with
-`**Work:** not built: <what the fix adds>, **SF1**`, and that entry takes
-the call.
+gets a row for it, **CH<n>**, saying what the fix adds, with
+`not built: <what the fix adds>, **SF1**` in its Work cell, and that row
+takes the call.
 
 **The Summary splits the same way, and ends on one overall call**:
 `Across repos` holds the rows of the seam sections and of every section's
@@ -106,32 +107,8 @@ ends on that repo's `**Branch call:**`. Below the parts,
 repo's branch call and the `Across repos` rows as a branch call follows
 from its sections, the worst deciding.
 
-**A view of a CR over several repos shows each section it holds whole**,
-every part of it. A repeat CR keeps the numbers of the **SM**, **VM** and
+A repeat CR keeps the numbers of the **SM**, **VM** and
 **SF** rows as it keeps a bycatch row's.
-
-## The views: CR, CR Digest, CR Brief and CR Summary
-
-**A CR comes in these views, each asked for by its name**, and the view
-sets what the CR's file holds; chat shows the same few sections whatever
-the view, as `SKILL.md` says:
-
-- **CR** - every section.
-- **CR Digest** - every section but `## In detail`.
-- **CR Brief** - `# Overview`, `# To do` and `# Summary`.
-- **CR Summary** - `# Summary` alone.
-
-**A Digest, a Brief or a Summary is only of a CR already done in this session**:
-
-- **This session already reviewed the branch**: the sections are rebuilt
-  from that review under "A repeat CR". A commit whose review is carried
-  is not written again; a commit that needs a fresh review brings its
-  review back under `## In detail`.
-- **No CR of the branch in this session**: the view is a full CR. Every
-  commit is reviewed, and the file is every section.
-
-**A table is never cut to fit a view.** A section is in a view whole, or
-not at all.
 
 ## A CR asked for on a link
 
@@ -165,7 +142,14 @@ hands to the CR. While the commit's code is unchanged, what that review
 found on it stands: its code is unchanged when its tree and its parent's
 tree are the ones the earlier review saw, which together pin its diff
 and everything below it. Carry its findings over, with one line naming
-the review they come from, and spend the effort on what changed. Compare
+the review they come from, and spend the effort on what changed. A
+carried commit's detail opens with that line as its `Checked:` line -
+"carried from the earlier CR, <its file>: the commit's tree and its
+parent's are unchanged" - and repeats each finding it still carries in
+the layout of "Mandatory output shape per commit" in `code-review.md`, a
+finding a later commit fixed ending on a **Fixed by:** label that names
+it, and one whose fix the ping-pong claims and the code does not bear
+out on a **Ping-pong:** label saying what the code shows. Compare
 `git rev-parse '<sha>^{tree}' '<sha>~1^{tree}'` for each commit with the
 same for the commit in its place in the earlier CR's In short table.
 
@@ -213,8 +197,7 @@ section is rewritten only where the call moved.
   carried.** One summarised away, or from another session, with no file
   handed over, has lost the findings it would carry; review that commit
   again. A file carries only the commits its In short table names by SHA
-  and its `## In detail` reviews; a CR Digest's, a CR Brief's or a CR
-  Summary's file holds no reviews and carries none.
+  and its `## In detail` reviews.
 - **The outcome is judged afresh whenever the tip moved.** Each new or
   rewritten commit is read against the carried ones, and a carried commit
   that a later change breaks gets the finding. Every section but the
@@ -235,15 +218,16 @@ earlier CR's To do, each row with what became of it.
 ```
 # Was it fixed
 
-| # | What was to do | Where | Now |
-|---|---|---|---|
-| **TD2** | <what the fix does> | **C3**'s 🔴 (G2) | ✅ Done (**C6**) |
-| **TD3** | <what the new commit adds> | new commit (G3) | ❌ Still open (no commit adds it) |
+| # | What was to do | Where | Findings | Call |
+|---|---|---|---|---|
+| **TD2** | <what the fix does> | **C3** (G2) | 🔴 1 | ✅ Done (**C6**) |
+| **TD3** | <what the new commit adds> | new commit (G3) | ⏳ 1 | ❌ Still open (no commit adds it) |
 ```
 
-- **#**, **What was to do** and **Where** are the earlier row's, as it was
-  written.
-- **Now** - one of four: **✅ Done (<the commit>)**, the fix is in and what
+- **#**, **What was to do**, **Where** and **Findings** are the earlier
+  row's, as it was written: Findings is what the row had, not what is
+  open now.
+- **Call** - one of four: **✅ Done (<the commit>)**, the fix is in and what
   it answered now holds; **❌ Still open (<why>)**; **🙋 Answered (<the
   decision and its commit>)**; **🧪 Ran (<the result and its log>)**, and
   a run that failed is ❌ Still open with the failure.
@@ -259,7 +243,7 @@ a commit message is.
   claimed it, or on the commit that should carry the fix when the row
   names none. The item is open again at the colour it had: a false claim
   changes no colour.
-- **The Now cell is the review's own verdict**, from the code, whatever
+- **The Call cell is the review's own verdict**, from the code, whatever
   the ping-pong says; where the two disagree, the cell's bracket says so,
   naming what the ping-pong claimed.
 - **A ping-pong in any shape is read the same way**, as claims to check,

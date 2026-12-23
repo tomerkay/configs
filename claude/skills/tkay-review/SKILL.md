@@ -1,6 +1,6 @@
 ---
 name: tkay-review
-description: The code review (CR) standard, and the plan review and the doc review built on it. Use only when asked for a code review, a CR, a review of a branch, a PR, an MR or commits, a CR asked for on an MR or PR link, a CR Digest, a CR Brief or a CR Summary, a plan review of a plan, in any shape - also called a design review, a DR or a plan CR - or a doc review of a change to docs alone, markdown or plain text - never while writing code. In a session that wrote what it would review, or loaded a standard for writing it, it asks before it is opened whether to review here, in a fresh agent or in a fresh session, and once it has reviewed, it asks before that kind of work is written there.
+description: The code review (CR) standard, and the plan review and the doc review built on it. Use only when asked for a code review, a CR, a review of a branch, a PR, an MR or commits, a CR asked for on an MR or PR link, a plan review of a plan, in any shape - also called a design review, a DR or a plan CR - or a doc review of a change to docs alone, markdown or plain text - never while writing code. In a session that wrote what it would review, or loaded a standard for writing it, it asks before it is opened whether to review here, in a fresh agent or in a fresh session, and once it has reviewed, it asks before that kind of work is written there.
 hooks:
   Stop:
     - hooks:
@@ -17,8 +17,8 @@ review. Two files beside it complete it.
 **`references/code-review-grading.md` is read before the code, in every
 review**: it says what a finding is, how bad each one is and what to
 inspect. **`references/code-review-cases.md` is read when one of its cases
-comes up**: a CR over several repos, the views of a CR, what a CR on an MR
-link may and may not do, a repeat CR, and a CR after an earlier one's
+comes up**: a CR over several repos, what a CR on an MR link may and may
+not do, a repeat CR, and a CR after an earlier one's
 fixes.
 
 **A plan review reads `references/plan-review.md` as well**, before its first
@@ -37,12 +37,12 @@ skill's own `references/` so it works installed alone:
 | Read | For |
 |---|---|
 | `references/code-review-grading.md` | every review, before the code is read: how a finding is graded, the rules that keep the grades honest, the checks of the docs in a change, and what to inspect |
-| `references/code-review-cases.md` | only a CR over several repos, a view of a CR, a CR asked for on a link, a repeat CR or a CR after an earlier one's fixes: what each case changes |
+| `references/code-review-cases.md` | only a CR over several repos, a CR asked for on a link, a repeat CR or a CR after an earlier one's fixes: what each case changes |
 | `references/separate-sessions.md` | when a review stops for a question because this session wrote the work or loaded a standard for writing it, when work stops because it wrote a review or loaded a standard for reviewing it, the questions asked before a CR starts, and the fresh-agent review offered once the work is finished |
 | `references/clean-code.md` | every review but a doc review: what clean code is - every code finding is a departure from it |
 | `references/security.md` | every review but a doc review: the security questions every code change is asked |
 | `references/recorded-runs.md` | every review but a doc review: which recorded runs a review reads instead of running again, and which it still runs itself |
-| `references/assessment.md` | the frame every assessment in a CR is written in |
+| `references/assessment.md` | the frame every call and Profile in a CR is written in |
 | `references/commit-boundaries.md` | how a branch is cut into commits, which a CR judges each commit's boundaries by |
 | `references/commits.md` | when a commit message holds, which a CR judges each message by |
 | `references/answers.md` | how an answer, a finding included, is held to the truth |
@@ -66,7 +66,7 @@ is for, which is read by the session at that moment and never by the
 review. **Never answer from memory of a
 reference you have not read this session.**
 
-Two hooks check the shape of every assessment and table a review carries.
+Two hooks check the shape of every call, Profile and table a review carries.
 **The file hook**, in `hooks/hooks.json`, runs when this folder is loaded
 as a plugin: it checks a review's file as the Write or the Edit tool
 leaves it, and sends back every one that breaks the shape. It is a
@@ -109,14 +109,15 @@ edits no plan, and a doc review no doc, on the same terms.
 scratch directory that outlives the session, never in the repo under
 review. The file is `cr-<n>.md`, the next free number in that directory,
 so no CR overwrites another: the review after a round of fixes is a new
-CR and a new file, and so is a CR Digest, a CR Brief or a CR Summary. A CR over
-several repos is one file too. The file ends with the ending
+CR and a new file. A CR over several repos is one file too. The file ends with the ending
 `references/code-review.md` gives. A file never holds its own path, as
 `references/deliverables.md` says; the reply names it, as the list below
 says.
 
 **Chat shows only what I decide on, quoted from the file unchanged**,
-whatever view was asked for and whoever wrote the review:
+whoever wrote the review: these parts are what a review in a fresh agent
+returns, and what a review written here shows, so it reads the same in
+chat either way:
 
 - **1.** The ⚠️ line a review written here anyway opens with, as
   `references/separate-sessions.md` gives it.
@@ -125,14 +126,12 @@ whatever view was asked for and whoever wrote the review:
   part's, and the overall call.
 - **3.** What holds the merge - or, in a plan review, the build - in To
   do, every part of it, and every 🙋 Your call row of `## Optional`,
-  each whole, under its table's heading and header row. In a view whose
-  file has no `# To do`, the bracket of the Summary's call stands in for
-  it.
+  each whole, under its table's heading and header row.
 - **4.** In a repeat CR after a round of fixes, its `# Was it fixed`
   table, which answers whether each earlier row was done.
 - **5.** The review file, named as `references/deliverables.md` says, in
-  every reply that shows the review or any view of it - a reply that
-  shows nothing else of it included.
+  every reply that shows the review - a reply that shows nothing else of
+  it included.
 
 Nothing in the first four is reworded or cut, and any other part of the
 review is printed from the file, unchanged, when I ask for it. Under each
