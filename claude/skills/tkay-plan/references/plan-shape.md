@@ -1,4 +1,9 @@
-# The shape of a full plan
+# The shape of a plan
+
+A full plan is the document the sections below describe. A shape plan takes its
+headings from "The shape plan's headings" in this file, and what it says under them
+follows the rules of the other sections, except where a heading's own line says
+otherwise.
 
 ## The problem comes first. Always.
 
@@ -444,3 +449,44 @@ gone? If not, cut it.
 - **Flag what rests on an inference rather than a measurement**, say what would falsify
   it, and if a cheap check exists, make it a step in the plan. Do not let a chain of
   reasoning quietly become a stated fact - I will press on exactly that.
+
+## The shape plan's headings
+
+**A shape plan is a few bullets under each of these headings, in this order, and no
+other:**
+
+1. **Problem and motivation** - one heading; two only when the motivation is not
+   the problem.
+2. **Ready-made software** - each product that does the job or comes close, with
+   its link, and what I decided on it, or what was searched when none does.
+3. **The design it follows** - the software adopted or built on, or the known
+   architecture picked, with its link, then one bullet per new responsibility:
+   its owner, the state it keeps and any departure, as "Responsibilities" in
+   `clean-code.md` gives them.
+4. **What we are going to do, and what we are not** - the goals, each with the
+   check that proves it, as "Goals and non-goals" above asks, and the non-goals.
+5. **The contract** - only what the plan adds, changes or removes, plus the
+   invariants the change rests on, and the test that pins each, by a name that
+   states the behaviour. Under each invariant go the paths that can break it,
+   with the search that found them, and beside them each new stored record's
+   life. The existing API that stays as it is goes unmentioned, the tests are
+   named, never written, and the suites that already exercise the change are
+   left to the full plan.
+6. **High availability** - the answers to the questions of "Check high
+   availability" above, "not needed, because" included.
+7. **Security** - the answers to the questions of "Check security" above, "not
+   exposed, because" included.
+8. **Operability** - the answers to the questions of "Check operability" above,
+   "not needed, because" included.
+9. **Risks** - what has failed here before, and what the new design could break.
+10. **Questions and answers** - only the few whose other answer would change the
+    design.
+11. **TBD** - only what I agreed to defer.
+
+**Every heading is written, even one with nothing to report**: it then says "none",
+or, where the heading asks for one, the "because" or what was searched. A heading
+left out could mean nothing was found or nobody looked, and a reader cannot tell
+which.
+
+**The tests' code, commits, the glossary, the incidents table and the reference
+material stay out**: they are the full plan's work.

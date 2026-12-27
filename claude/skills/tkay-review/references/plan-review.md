@@ -9,8 +9,8 @@ mature projects - a reviewer who did not write the design, a fixed list of
 what to check, and a call that ends it, as Kubernetes runs its
 [production readiness review](https://github.com/kubernetes/community/blob/master/sig-architecture/production-readiness.md).
 
-`plan-shape.md`, beside this file, is the plan template: the shape a full
-plan is held to; a shape plan is held to the headings it was sent under.
+`plan-shape.md`, beside this file, is the plan template: a full plan is
+held to its sections, a shape plan to "The shape plan's headings" in it.
 The Findings and Call cells, the detail of each finding, the blockers and
 the Design, bycatch and To do tables are `code-review.md`'s, and the
 colours, the 🧪 UNTESTED finding and "Rules that keep the tags honest" are
@@ -23,12 +23,12 @@ says what changes when the thing judged is a plan instead of a branch.
 a teammate's design doc, an RFC, a plan another tool wrote. A plan is
 laid out to `plan-shape.md` when the plan itself shows it: a full plan
 whose sections follow that file's list, in its order and under the names
-it gives, the divider included, or a shape plan under the headings it was
-sent under. Who wrote it, or what tool, never decides it, and such a plan
-that lacks one of those sections is still laid out to it, the missing
-section a finding as that file makes it. It is held to that file as the
-rest of this review gives it. Every other plan is in another shape, and is
-held to `plan-shape.md` in three parts:
+it gives, the divider included, or a shape plan under the headings it
+gives one. Who wrote it, or what tool, never decides it, and such a plan
+that lacks one of those sections or headings is still laid out to it, the
+missing one a finding as that file makes it. It is held to that file as
+the rest of this review gives it. Every other plan is in another shape,
+and is held to `plan-shape.md` in three parts:
 
 - **What a plan must say is checked wherever the plan says it**: every rule
   of `plan-shape.md` that asks the plan to state, decide or check something,
@@ -84,7 +84,8 @@ plan's call:
   - a promise or a goal left silent;
   - one written as unpinned or unchecked, or proved by a run or a read,
     where a test could pin or prove it;
-  - a test or a check no commit section lists.
+  - a test or a check no commit section lists, in any plan but a shape
+    plan, which has no commit sections.
 - **Every invariant's list of paths, and every new record's life**, as
   `plan-shape.md` asks: the reviewer runs the plan's search again, and
   one of its own for the same decision under other names. Each of these
@@ -98,7 +99,8 @@ plan's call:
 
   A shape plan is checked for the list of paths under its invariants and
   for each new record's life, since its contract heading asks for both.
-- **The suites the plan names**: a plan that names no suite that already
+- **The suites the plan names**, in any plan but a shape plan, whose
+  headings ask for none: a plan that names no suite that already
   exercises what it changes, or names a long one with no time budget, is
   a 🟡.
 - **Every new refusal**: one the plan did not read against rollback,
@@ -127,7 +129,12 @@ plan's call:
   enough" is a judgement, and a 🟠 holds the plan.
 
 **What a shape plan leaves out by design** - numbers, incidents, commits
-and tests - is no finding; its headings are checked for what they do say.
+and the tests' code - is no finding; its headings are checked for what they
+do say, the name of each test its contract asks for included.
+**A heading `plan-shape.md` gives a shape plan that it lacks is a
+finding**: that check's finding when a check stands behind the heading, and
+a 🟡 when none does, as for Risks, Questions and answers, and TBD. One
+whose content stands under another heading is one it has.
 
 A claim the reviewer cannot check itself - a query against a system it
 cannot reach, a behaviour only a prototype shows - is 🧪 UNTESTED, with the
@@ -140,7 +147,7 @@ a 🟠 RISK (UNVERIFIED), as there.
 |-----|-----------|
 | 🔴 **BUG** | The design as written fails a concrete scenario: the state, the sequence, the wrong outcome. |
 | 🟠 **RISK** | A check of `plan-shape.md` missing or answered with no reason, a promise or a goal the "Every promise and every goal" check makes 🟠, a product that does the job the "Every product that does the job" check makes 🟠, a status with no mechanism, a decision with no architecture behind it, a number that does not reproduce. |
-| 🟡 **QUALITY** | The design holds, but the plan breaks its shape: a section out of place, a line for nobody, a value that goes stale, a TBD entry the plan depends on - or, in a plan in another shape, a rule of "Every line is for a human reader" it breaks, or a section it lacks with no check behind it. |
+| 🟡 **QUALITY** | The design holds, but the plan breaks its shape: a section out of place, a line for nobody, a value that goes stale, a TBD entry the plan depends on, a section or a heading it lacks with no check behind it - or, in a plan in another shape, a rule of "Every line is for a human reader" it breaks. |
 | ⚪ **NIT** | Wording, ordering, formatting. |
 
 ## A finding goes on the part its fix edits
@@ -149,10 +156,10 @@ a 🟠 RISK (UNVERIFIED), as there.
 part being one row of "Against the plan template" below - as a CR puts a
 finding on the commit that should carry the fix. A problem that spans
 parts - an invariant the contract states and no test pins - goes on the
-part the fix edits, never on every part it touches. **In the review of
-any plan but a shape plan, a finding whose fix adds a part the plan lacks
-goes on that part's own row**, which every such review has. **A finding
-no row holds goes on T0 · The plan as a whole**, a row written only then.
+part the fix edits, never on every part it touches. **A finding whose fix
+adds a part the plan lacks goes on that part's own row**, which every
+review has. **A finding no row holds goes on T0 · The plan as a whole**, a
+row written only then.
 
 ## The shape of a plan review
 
@@ -212,10 +219,10 @@ The In short table:
 ```
 
 - **Its rows are the template's parts**, numbered **T1**, **T2** in the
-  template's order. For every plan but a shape plan, they are the items
-  of the numbered list under "Structure" in `plan-shape.md`, never the
-  plan's own headings, so every such review has the same rows; for a
-  shape plan, the headings it was sent under, which are its template.
+  template's order, never the plan's own headings, so every review of a
+  kind of plan has the same rows. For a shape plan, they are "The shape
+  plan's headings" in `plan-shape.md`; for every other plan, the items of
+  the numbered list under "Structure" there.
   **T0 · The plan as a whole** comes first when a finding sits on it.
   What the plan says of a part is read wherever the plan says it, under
   one heading or several. A part the plan lacks keeps its row, which
@@ -245,8 +252,9 @@ The In short table:
 
 **When a full plan's call is ✅ Build it, I can believe it on tests:**
 every promise and every goal passes the "Every promise and every goal"
-check in "Claims are checked, not trusted". A shape plan names no tests,
-so its call promises nothing about them.
+check in "Claims are checked, not trusted". A shape plan names its tests
+but has no commit sections to deliver them, so its call promises nothing
+about them.
 
 The worst finding decides it, in the order ❌, 🔧, 🧪, ✅:
 

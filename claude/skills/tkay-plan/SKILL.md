@@ -5,10 +5,10 @@ description: The shape for a plan document - problem first, a design grounded in
 
 # Writing Plans
 
-When I ask for a full plan, `references/plan-shape.md` is the shape I want: read it
-before the first line of one. Write it to a directory that survives the session
-unless I name somewhere else - never `/tmp` or a session scratchpad, which can
-vanish while the plan is still in use.
+When I ask for a shape plan or a full plan, `references/plan-shape.md` is the shape I
+want: read it before the first line of either. Write a full plan to a directory that
+survives the session unless I name somewhere else - never `/tmp` or a session
+scratchpad, which can vanish while the plan is still in use.
 
 **A plan file, or a link to one, is a deliverable**: read
 `references/deliverables.md` before the reply that ends with one.
@@ -110,37 +110,12 @@ rabbit holes - never a list where every idea stands unchallenged.
 - **The shape plan** is what I need before work starts and nothing that is itself
   work, sent in chat when I ask for a "shape plan" - never a file, and built from what
   the brainstorm settled, so it needs no document to exist first; when a full plan exists it
-  is cut from that instead. A few bullets under each of these headings, in this
-  order, and no other:
-  1. **Problem and motivation** - one heading; two only when the motivation is not
-     the problem.
-  2. **Ready-made software** - each product that does the job or comes close, with
-     its link, and what I decided on it, or what was searched when none does.
-  3. **The design it follows** - the software adopted or built on, or the known
-     architecture picked, with its link, then one bullet per new responsibility:
-     its owner, the state it keeps and any departure, as "Responsibilities" in
-     `references/clean-code.md` gives them.
-  4. **What we are going to do, and what we are not** - the goals, each with the
-     check that proves it, as "Goals and non-goals" in `references/plan-shape.md`
-     asks, and the non-goals.
-  5. **The contract** - only what the plan adds, changes or removes, plus the
-     invariants the change rests on, and the test that pins each, by a name that
-     states the behaviour. Under each invariant go the paths that can break it,
-     with the search that found them, and beside them each new stored record's
-     life. The existing API that stays as it is goes unmentioned,
-     and the tests are named, never written.
-  6. **High availability**, 7. **Security** and 8. **Operability** - the answers
-     to the questions those sections of `references/plan-shape.md` ask, "not
-     needed, because" included.
-  9. **Risks** - what has failed here before, and what the new design could break.
-  10. **Questions and answers** - only the few whose other answer would change the
-     design.
-  11. **TBD** - only what I agreed to defer.
+  is cut from that instead. Its headings, their order and what stays out of it
+  are "The shape plan's headings" in `references/plan-shape.md`.
 
-  Tests, commits, the glossary, the incidents table and the reference material stay
-  out: they are the full plan's work. **A shape plan is the design I sign off before
-  the full plan is written**, and the full plan starts from it. Building from it, with
-  the commits cut as we go, each proposed before it is written, is the other way on:
+  **A shape plan is the design I sign off before the full plan is written**, and the
+  full plan starts from it. Building from it, with the commits cut as we go, each
+  proposed before it is written, is the other way on:
   it is proposed beside the full plan, as "Offering the next stage" gives, and starts
   only when I pick it there or ask for it.
 - **The full plan** is the document `references/plan-shape.md` describes, written

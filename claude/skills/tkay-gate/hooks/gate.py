@@ -191,6 +191,17 @@ def inside_gate_scratch(path):
     return under_gate_scratch(path) and not has_second_name(path)
 
 
+# A path with no character any shell expands, and no dash that would make it an option.
+PLAIN_PATH_RE = re.compile(r"[\w./][\w./-]*")
+
+
+def copies_to_dev_null(args):
+    """True for a cp of one file onto /dev/null, which changes no file."""
+    # GOTCHA: an option, or a word the shell expands into one, can name another target -
+    # `-t <dir>` - so only one plain path before it counts.
+    return len(args) == 2 and args[1] == "/dev/null" and bool(PLAIN_PATH_RE.fullmatch(args[0]))
+
+
 def links_file_from_outside_scratch(here, prog, args, targets):
     """True when an ln or a cp gives a file outside the gate scratch roots a second name: a
     hard ln, or a cp told to link. A later write to that name changes the file itself, and
@@ -852,7 +863,8 @@ def gate_blockers(command, cwd, run_time_dir=None):
     of literal files outside every repo, and any other write whose working directory and
     every named path lie outside the repo roots all pass, except a redirect, a mkdir,
     touch, cp, mv or tee, a patch, and a go other than `go env`, each held to scratch
-    wherever it writes; every write left is held to scratch. The working directory follows
+    wherever it writes but for a redirect to a sink such as /dev/null or a plain cp onto
+    /dev/null; every write left is held to scratch. The working directory follows
     every `cd`, and is unknown after one that may not stick; a relative redirect target
     counts from it as it stands where the redirect opens.
     run_time_dir, when given, stands for the directory a `cd` moves to when only the shell
@@ -935,6 +947,8 @@ def gate_blockers(command, cwd, run_time_dir=None):
                 paths = rm_paths(args) if prog == "rm" else positionals(args)
                 # A cp only reads its sources, so a source inside a repo changes nothing there.
                 if prog == "cp":
+                    if copies_to_dev_null(args):
+                        continue
                     paths = cp_paths(args)
                 if prog in MODE_WRITERS:
                     paths = mode_paths(args)
@@ -1391,6 +1405,9 @@ def run_selftest(fixtures):
         (False, "Bash", "git log -1", None),
         (False, "Bash", "git merge-tree --write-tree a b", None),
         (False, "Bash", "git merge a", DENY),
+        (False, "Bash", "git apply --check x.diff", None),
+        (False, "Bash", "git apply x.diff", DENY),
+        (False, "Bash", "git apply --check --apply x.diff", DENY),
         (False, "Bash", "git stash", DENY),
         (False, "Bash", "git restore .", DENY),
         (False, "Bash", "git checkout -- .", DENY),
@@ -2368,6 +2385,24 @@ def run_selftest(fixtures):
         ("Bash", {"command": f"cp -rt {on_main} {scratch_dir}/a"}, DENY),
         ("Bash", {"command": f"cp --target-directory={on_main} {scratch_dir}/a"}, DENY),
         ("Bash", {"command": f"cp -- {scratch_dir}/a -x"}, DENY),
+        ("Bash", {"command": f"cp {scratch_dir}/a {on_main}/x -S {scratch_dir}/z"}, DENY),
+        ("Bash", {"command": f"cp {scratch_dir}/a {on_main}/x --suffix {scratch_dir}/z"}, DENY),
+        ("Bash", {"command": f"cp {scratch_dir}/a {scratch_dir}/x -S {on_main}/z"}, DENY),
+        ("Bash", {"command": f"cp {scratch_dir}/a {scratch_dir}/x -S {scratch_dir}/z"}, None),
+        ("Bash", {"command": f"cp -S .bak {on_main}/a {scratch_dir}/x"}, None),
+        ("Bash", {"command": "cp /dev/null /dev/null"}, None),
+        ("Bash", {"command": f"cp {on_main}/a /dev/null"}, None),
+        ("Bash", {"command": f"for i in 1 2; do cp {on_main}/a /dev/null; done"}, None),
+        ("Bash", {"command": f"cp /dev/null {on_main}/a"}, DENY),
+        ("Bash", {"command": f"cp -t {on_main} /dev/null"}, DENY),
+        ("Bash", {"command": f"cp -t{on_main} /dev/null"}, DENY),
+        ("Bash", {"command": f"cp {scratch_dir}/a {on_main}/x -S /dev/null"}, DENY),
+        ("Bash", {"command": "cp $ARGS /dev/null"}, DENY),
+        ("Bash", {"command": "cp * /dev/null"}, DENY),
+        ("Bash", {"command": f"cp -l {on_main}/a /dev/null"}, DENY),
+        ("Bash", {"command": f"cp {on_main}/a /dev/null && cp {on_main}/a {on_main}/b"}, DENY),
+        ("Bash", {"command": f"cp {on_main}/a /dev/null > {on_main}/b"}, DENY),
+        ("Bash", {"command": f"mv {on_main}/a /dev/null"}, DENY),
         ("Bash", {"command": f"mv {on_main}/README.md {scratch_dir}/r"}, DENY),
         ("Bash", {"command": f"cd {scratch_dir} && touch ../x"}, DENY),
         # An rm outside every repo passes, unless its path may reach into one.

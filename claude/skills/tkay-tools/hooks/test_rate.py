@@ -74,6 +74,14 @@ GENERIC_CASES = [
     ("glab api projects/p/merge_requests/3", READ),
     ("glab api projects/p/uploads --form file=@f.png", DANGER),
     ("glab api -X GET projects/p/merge_requests -f state=opened", READ),
+    ("git apply --check -v -p1 x.diff", READ),
+    ("git apply --check --index x.diff", READ),
+    ("git apply x.diff", WRITE),
+    ("git apply --index x.diff", WRITE),
+    ("git apply --check --apply x.diff", WRITE),
+    ("git apply --check --ap x.diff", WRITE),
+    ("git apply --check --3way x.diff", WRITE),
+    ("git apply --check --build-fake-ancestor=x x.diff", WRITE),
     ("git lfs", READ),
     ("git lfs clean x.tgz", READ),
     ("git lfs status", READ),
@@ -529,6 +537,27 @@ ONLY_OUTSIDE_CASES = [
 for prog, args, expected in ONLY_OUTSIDE_CASES:
     check(f"only outside repos: {prog} {' '.join(args)}",
           command_parser.changes_only_outside_repos(prog, args), expected)
+
+# (a cp's arguments, every path it may write)
+CP_PATH_CASES = [
+    ("a b", ["b"]),
+    ("-R a b", ["b"]),
+    ("-S z a b", ["b"]),
+    ("a b -S z", ["z", "b"]),
+    ("a b -bS z", ["z", "b"]),
+    ("a b --suffix z", ["z", "b"]),
+    ("a b --suf z", ["z", "b"]),
+    ("a b --suffix=z", ["b"]),
+    ("a b --sparse always", ["always", "b"]),
+    ("a b --no-preserve mode -S z", ["z", "mode", "b"]),
+    ("a -S z b", ["b"]),
+    ("-S z -- a b", ["b"]),
+    ("a b -S z --", ["z", "b"]),
+    ("-t d a b", ["d", "a", "b"]),
+    ("", []),
+]
+for line, expected in CP_PATH_CASES:
+    check(f"cp paths: {line}", command_parser.cp_paths(line.split()), expected)
 
 print(f"\n{'all passed' if not failures else f'{failures} failed'}")
 sys.exit(1 if failures else 0)

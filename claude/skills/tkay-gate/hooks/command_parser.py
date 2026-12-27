@@ -166,6 +166,8 @@ GIT_CONFIG_VALUE_FLAGS = {"-f", "--file", "--blob", "--default", "--type"}
 GIT_CONFIG_READ_SUBCOMMANDS = {"get", "list"}
 GIT_SYMBOLIC_REF_READ_FLAGS = {"-q", "--quiet", "--short", "--no-short", "--recurse",
                                "--no-recurse"}
+GIT_APPLY_CHECK_FLAGS = {"--check", "-v", "--verbose", "--stat", "--numstat", "--summary",
+                         "--index", "--cached", "-R", "--reverse", "--recount"}
 SSH_VALUE_FLAGS = {"-B", "-b", "-c", "-D", "-E", "-e", "-F", "-I", "-i", "-J", "-L", "-l", "-m",
                    "-O", "-o", "-p", "-Q", "-R", "-S", "-W", "-w"}
 GIT_CONFIG_WRITE_SUBCOMMANDS = {"set", "unset", "edit", "rename-section", "remove-section"}
@@ -300,6 +302,14 @@ def classify_git(args):
         return WRITE if has_flag(rest, "--output") else READ
     if sub == "merge-file":
         return READ if git_merge_file_writes(rest) == [] else WRITE
+    if sub == "apply":
+        # --check only tests the patch, unless another flag writes anyway: --apply, --3way and
+        # --build-fake-ancestor do, and git takes any of them abbreviated.
+        flags = [a for a in rest if a.startswith("-")]
+        if "--check" in flags and all(f in GIT_APPLY_CHECK_FLAGS or re.fullmatch(r"-[pC]\d+", f)
+                                      for f in flags):
+            return READ
+        return WRITE
     if sub == "symbolic-ref":
         # One name with only these flags reads the ref it points at. Anything else may write:
         # a second name repoints it, and git takes a bundled -qd or an abbreviated --del as a
@@ -379,7 +389,7 @@ def classify_git(args):
             return DANGER
         return READ if pos[0] in GIT_LFS_READ_SUBCOMMANDS else WRITE
     if sub in {"rebase", "cherry-pick", "merge", "am", "revert", "rm", "mv", "submodule",
-               "add", "commit", "pull", "init", "clone", "apply", "notes", "bisect",
+               "add", "commit", "pull", "init", "clone", "notes", "bisect",
                "tag", "rerere", "sparse-checkout"}:
         return DANGER if force and sub in ("rebase", "rm", "clone", "pull") else WRITE
     return WRITE
@@ -2340,9 +2350,16 @@ def rm_paths(args):
     return positionals(args)
 
 
+# The cp options whose value can be the next word, GNU's short forms of a long one included:
+# -S or --suffix, --sparse and --no-preserve.
+CP_VALUE_FLAG_RE = re.compile(r"-[^-]*S|--s[^=]*|--no-p[^=]*")
+
+
 def cp_paths(args):
     """The paths a cp may write: its last operand, or with a -t every operand and every value
-    inside a -t flag word, since the target can then stand anywhere on the line."""
+    inside a -t flag word, since the target can then stand anywhere on the line. A last
+    operand that follows an option taking a value may be that value, so the one before it
+    counts too."""
     end = args.index("--") if "--" in args else len(args)
     operands = positionals(args[:end]) + args[end + 1:]
     targets = []
@@ -2351,9 +2368,20 @@ def cp_paths(args):
             targets.append(a.partition("=")[2])
         elif a[:1] == "-" and a[1:2] != "-" and "t" in a[1:]:
             targets.append(a[a.index("t", 1) + 1:])
-    if not targets:
+    if targets:
+        return operands + [t for t in targets if t]
+    if args[end + 1:]:
         return operands[-1:]
-    return operands + [t for t in targets if t]
+    # GOTCHA: GNU cp reads options after the operands and BSD cp reads each word there as an
+    # operand, so in `cp a b -S c` the target is b for one and c for the other.
+    paths = []
+    for i in range(end - 1, -1, -1):
+        if args[i].startswith("-"):
+            continue
+        paths.append(args[i])
+        if not i or not CP_VALUE_FLAG_RE.fullmatch(args[i - 1]):
+            break
+    return paths
 
 
 def ln_paths(args):
