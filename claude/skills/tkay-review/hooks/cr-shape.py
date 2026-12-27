@@ -17,8 +17,8 @@ numbered with its table's letters, or is the Profile row under one in the tables
 A CR over several repos splits each section into an `Across repos` part and a `Repo <repo>`
 part per repo, under subheadings of its own; a table under one of them is held as its section's
 table. In a table with a Findings and a Blocker column, a row's Blocker must follow from its
-Findings: a 🔴, 🟠, 🧪 or ⏳ holds the merge, and anything else holds nothing - but for a
-commit fixed later, and a blocker that drops or carves out, which come from the row's call. A
+Findings: a 🔴, 🟠, 🧪, ⏳ or 🙋 holds the merge, and anything else holds nothing - but for
+a commit fixed later, whose 🔴 or 🟠 the later commit holds in its place. A
 row of `✨ Gucci` never sits beside a call that asks for work on the history, and a CR's
 Changes and Summary are held to their table even when written in an older shape: changes as
 `•` paragraphs, or a Summary with a Calls column.
@@ -93,7 +93,7 @@ LATER_TABLES = {
                 ("| # | The plan | What it costs | Findings | Call | Blocker |", "P", True)),
 }
 # The marks in a Findings cell that hold the merge, so its row has a Blocker.
-HOLDING_MARKS = ("🔴", "🟠", "🧪", "⏳")
+HOLDING_MARKS = ("🔴", "🟠", "🧪", "⏳", "🙋")
 # The calls that ask for work on the history - squash, drop, reword, a missing description,
 # split - each of which carries the history rule's finding, so never sits beside Gucci.
 HISTORY_CALLS = ("🔀", "🗑", "📝", "📭", "🪓")
@@ -168,7 +168,7 @@ def row_problems(name, header, rows):
         if holds and blocker == "-" and not values[call].startswith("👌"):
             found.append(f"a row under '{name}' has {values[findings]} in Findings and no "
                          f"Blocker: `{row}`")
-        elif not holds and blocker != "-" and not re.search(r"\b(drop|carve out)\b", blocker):
+        elif not holds and blocker != "-":
             found.append(f"a row under '{name}' has a Blocker its Findings do not give: `{row}`")
     return found
 
@@ -381,9 +381,27 @@ def selftest():
          f"# Implementation\n\n{rule_header}"
          "| **IM11** | clean git history | read | **C2** | ✨ Gucci | 🔀 Fold **C2** into **C1** | - |\n",
          True),
-        ("a commit to drop holds the merge from its call",
-         f"## In short\n\n{commits_table}| **C2** | a fix | 🟡 1 | 🗑 Drop | ⛔ Hard: drop |\n",
+        ("a commit to drop holds nothing",
+         f"## In short\n\n{commits_table}| **C2** | a fix | 🟡 1 | 🗑 Drop (x) | - |\n", False),
+        ("a commit to drop with a Blocker",
+         f"## In short\n\n{commits_table}| **C2** | a fix | 🟡 1 | 🗑 Drop (x) | ⛔ Hard: drop |\n",
+         True),
+        ("a change to carve out holds nothing",
+         f"# Changes\n\n{changes_table}"
+         "| **CH2** | x | none | **C1** | ✨ Gucci | ✂️ Carve out (x) | - |\n",
          False),
+        ("a change to carve out with a Blocker",
+         f"# Changes\n\n{changes_table}"
+         "| **CH2** | x | none | **C1** | ✨ Gucci | ✂️ Carve out (x) | 🚧 Soft: carve out |\n",
+         True),
+        ("a close call holds the merge by its mark",
+         f"# Changes\n\n{changes_table}"
+         "| **CH2** | x | none | **C1** | 🙋 1 | ⚖️ Close call | ⛔ Hard: decision |\n",
+         False),
+        ("a decision with no Blocker",
+         f"# Changes\n\n{changes_table}"
+         "| **CH2** | x | none | **C1** | 🙋 1 | ⚖️ Close call | - |\n",
+         True),
         ("the goals table in shape",
          f"# Goals\n\n{goals_header}"
          "| **G1** | users see no error | the retry test | **C2** | ✨ Gucci | ✅ Met | - |\n"

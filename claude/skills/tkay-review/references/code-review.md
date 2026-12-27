@@ -139,13 +139,17 @@ cell**, so each table reads the same: what was found on the row, then
 what to do with it.
 
 - **Findings** - one of three:
-  - **`✨ Gucci`** - nothing to do: no finding on the row.
+  - **`✨ Gucci`** - nothing to do: no finding and no mark on the row.
   - **The count of each mark on the row**, in the order 🔴 🟠 🟡 ⚪,
-    then 🧪 for a claim only a run proves, then ⏳ for work not built
-    yet: `🔴 1 · 🟡 2 · 🧪 1`. Anything the row still needs done is a
-    finding or a mark here: a commit to squash, drop or reword carries
-    the 🟡 of the history rule, **IM11**, and a goal not built carries
-    its ⏳.
+    then 🧪 for a claim only a run proves, ⏳ for work not built yet, and
+    🙋 for a decision of mine the merge waits on: `🔴 1 · 🟡 2 · 🙋 1`.
+    Anything the row still needs done is a finding or a mark here: a
+    commit to squash, drop or reword carries the 🟡 of the history rule,
+    **IM11**, and a goal not built carries its ⏳. A 🙋 goes beside a 🔴
+    or 🟠 whose fix is my choice, on a ⚖️ Close call change, and on a
+    commit where something should hold the merge and no other mark fits
+    it. A question that holds nothing - on a 🟡, a ⚪ or a bycatch row -
+    gets none.
   - **`➖ Irrelevant`** - the row does not apply: a rule the branch's
     code never touches, a section of the Summary the spec says nothing
     about.
@@ -160,20 +164,17 @@ commits", which says when each is picked.
 
 **A branch** under review, on the Branch call line that ends the CR. It
 follows from every section but the bycatch, the worst row deciding, in
-the order ❌,
-✂️, ⚖️, ⏳, 🙋, 🔧, 🧪, ✅:
+the order ❌, ⚖️, ⏳, 🙋, 🔧, 🧪, ✅:
 
-- **✅ Merge it** - every change is ✅ Keep it, and every row of the spec
-  tables is ✅ Met or ✅ Additive.
+- **✅ Merge it** - every change is ✅ Keep it or ✂️ Carve out, and every
+  row of the spec tables is ✅ Met or ✅ Additive.
 - **🧪 Merge after tests** - a change is 🧪 Needs test or a spec row 🧪 Met
-  untested, and every other is ✅.
-- **🔧 Merge after fixes** - a change is 🔧 Needs fixes, and none is ✂️, ❌
-  or 🙋.
+  untested, and every other is ✅ or ✂️.
+- **🔧 Merge after fixes** - a change is 🔧 Needs fixes, and none is ❌ or
+  🙋.
 - **🙋 Merge after your call** - a decision only I can make holds the
-  branch, and no ⏳, ✂️, ⚖️ or ❌ outranks it.
+  branch, and no ⏳, ⚖️ or ❌ outranks it.
 - **⏳ Finish the work first** - a row of a spec table is ⏳ Not reached.
-- **✂️ Split first** - a change is ✂️ Carve out; the rest merges once it is
-  moved.
 - **⚖️ Close call** - a change is ⚖️ Close call and it decides the branch.
 - **❌ Don't merge** - a change is ❌ Drop it, the branch's purpose is
   wrong, or a spec row is ❌ Missed and no fix inside the work delivers it.
@@ -181,8 +182,9 @@ the order ❌,
 **A change** - one thing a branch under review does, as it lands:
 
 - **✅ Keep it** - the change is right and every commit it lives in is
-  ✅ Ship it, 👌 Fixed later, 🪓 Split, 📝 Reword, 📭 Missing description or
-  🔀 Squash into - the calls whose code is right, which differ only in what the commit needs.
+  ✅ Ship it, 👌 Fixed later, 🪓 Split, 📝 Reword, 📭 Missing description,
+  🔀 Squash into, or a 🗑 Drop with no 🔴, 🟠 or 🧪 - the calls whose code
+  is right, which differ only in what the commit needs.
 - **🔧 Needs fixes** - the change is right, and a commit it lives in must
   change first; the brackets name the commit and what it needs.
 - **🧪 Needs test** - the change is right as far as the code shows, and a
@@ -191,11 +193,13 @@ the order ❌,
   can make; the brackets name it.
 - **⚖️ Close call** - keeping and dropping it are both defensible; the text
   around the call says which way you lean and why.
-- **✂️ Carve out** - the work is sound but does not belong in this branch;
-  it moves to a branch of its own. The review recommends the split;
-  whether to make it is mine.
-- **❌ Drop it** - the change itself is wrong or out of scope, whatever its
-  commits are called, and the work goes away.
+- **✂️ Carve out** - the work is sound and has nothing to do with the rest
+  of the branch. It is advice and holds nothing: a branch may carry work
+  it was not opened for, and moving it to a branch of its own is mine to
+  decide.
+- **❌ Drop it** - the change itself is wrong, whatever its commits are
+  called, and the work goes away. A 🔴 or 🟠 says why; being out of scope
+  is never the reason.
 
 **A row of a spec table** - a goal, a contract row, a readiness claim or
 an incident - judged at HEAD:
@@ -255,6 +259,11 @@ options, with the one you recommend:
 
 A session handed the CR asks me each one; it never picks for me.
 
+**What fits no other mark is asked, never given a mark for "other"**: the
+🙋 goes on the commit it concerns, and the question, under that commit's
+`Checked:` line, says what should hold the merge and why no other mark
+fits.
+
 **🎣 Bycatch** - something found on the way that is not part of what is being
 judged: its calls are `bycatch.md`'s.
 
@@ -278,7 +287,7 @@ on a CR call: harm a commit does is a 🔴 finding. The shape:
 - **A commit, bycatch or change whose Profile reads DOUBTFUL,
   REFUTED or UNKNOWN never gets a go-ahead call**, and neither does the change
   or the branch it decides: never ✅ Ship it, 👌 Fixed later, 🪓 Split, 📝 Reword,
-  📭 Missing description, 🔀 Squash into, ✅ Merge it, 🔧 Merge after fixes, ✂️ Split first, ✅ Keep it,
+  📭 Missing description, 🔀 Squash into, ✅ Merge it, 🔧 Merge after fixes, ✅ Keep it,
   🔧 Needs fixes, ✂️ Carve out or 🔧 Add fix.
 
 ### Hard and soft merge blockers
@@ -289,9 +298,8 @@ word can clear it, and its kind says what it is:**
 - **⛔ Hard blocker** - something wrong ships, or a choice only I can make
   is still open. Only its fix or my decision clears it.
 - **🚧 Soft blocker** - what ships is right, and something is still owed: a
-  test, a run, sound work that belongs in another branch. It clears when
-  the work is done, or when I say to merge past it; until then it stays on
-  the branch call. A session handed the CR does the work either way.
+  test or a run. It clears when the work is done, or when I say to merge
+  past it; until then it stays on the branch call. A session handed the CR does the work either way.
 
 The usual level, the kind, and when the level moves:
 
@@ -300,12 +308,10 @@ The usual level, the kind, and when the level moves:
 | a 🔴 or 🟠 in product code | ⛔ | code | never |
 | a 🔴 or 🟠 in anything else | ⛔ | what it is in: bad test, doc or commit message | never |
 | a spec row not delivered | ⛔ | what is missing: code, doc, or no test when it is a test | never |
-| 🗑 Drop, ❌ Drop it | ⛔ | drop | never |
 | a 🔴 or 🟠 in a plan's design, in a plan review | ⛔ | design | never |
-| a 🙋 decision on a 🔴 or 🟠 | ⛔ | decision | 🚧 when either answer can still be taken after the merge, and neither leaves what merged wrong |
+| a 🙋 | ⛔ | decision | 🚧 when either answer can still be taken after the merge, and neither leaves what merged wrong |
 | a 🟠 "No test" finding of the test rule in "Rules that keep the tags honest" in `code-review-grading.md`, or a 🟠 of the "Every promise and every goal" check in `plan-review.md` | 🚧 | no test | ⛔ when its breaking would do harm nothing undoes |
 | a 🧪 UNTESTED claim | 🚧 | untested | ⛔ when the claim is what the branch exists for, and its failing would do harm |
-| ✂️ Carve out | 🚧 | carve out | never |
 
 A 🟠 the `no test` row holds is that row's alone: no row of a 🔴 or 🟠
 counts it.
@@ -319,13 +325,11 @@ counts it.
     reader do harm, a plan's wording, or a doc the spec asks for.
   - **`commit message`** - a message that claims what its commit does not
     do.
-  - **`drop`** - a commit or a change that should not be on the branch.
   - **`design`** - a plan's design that is wrong, in a plan review.
   - **`decision`** - a choice only I can make, still open.
   - **`no test`** - a test still owed: a promise, a goal or a spec row
     that no test pins.
   - **`untested`** - a claim only a run can prove, with the run not made.
-  - **`carve out`** - sound work that belongs in another branch.
 - **Product code is whatever ships and runs**: the code, a chart, a
   dashboard, config, and a name or a label inside any of them. Test code, a
   doc and a commit message are not. The kind `code` is product code alone.
@@ -334,11 +338,11 @@ counts it.
   the reason after the kind: `⛔ Hard: untested, its failing loses data`.
 - **The kind is one of the table's words, never improvised.**
 - **The blocker is deduced, never judged on its own**: it is read off the
-  row's Findings - each 🔴, 🟠, 🧪 and ⏳ gives the level and the kind the
-  table above gives what it is in - and off the row's call for a 🗑 Drop,
-  a ❌ Drop it or a ✂️ Carve out. A row with none of them holds nothing,
-  and one with any of them holds the merge, so a blocker never disagrees
-  with the findings it comes from. A 👌 Fixed later commit is the one
+  row's Findings. A row with a 🔴, 🟠, 🧪, ⏳ or 🙋 holds the merge, and
+  one with none of them holds nothing, so a blocker never disagrees with
+  the findings it comes from. Each gives the level and the kind the table
+  above gives what it is about, and a 🔴 or 🟠 whose fix waits on a 🙋 is
+  a `decision`, in place of its own kind. A 👌 Fixed later commit is the one
   exception: its 🔴 or 🟠 stays counted on its row, and the later commit
   that fixes it holds the merge in its place.
 - **In a table, the blocker is a column of its own, `Blocker`, always the
@@ -359,7 +363,7 @@ counts it.
 
 Each commit's review sits under `## In detail`, headed `### C<n> · Commit <n> of <total>: <its subject line>`, so its number is the one the In short table and every Work cell give it. Its call, its Findings and its Profiles are its In short row's, and are never written again here. It holds two things, in this order:
 
-- **1.** **The `Checked:` line**, always: what the review read, ran or traced on this commit, and what each showed - the tests by name and whether they passed, the callers grepped, the writers listed. It is the proof that a commit with no finding was looked at, so it says what was checked, never that correctness is proven. A commit with no finding is its heading and this line alone.
+- **1.** **The `Checked:` line**, always: what the review read, ran or traced on this commit, and what each showed - the tests by name and whether they passed, the callers grepped, the writers listed. It is the proof that a commit with no finding was looked at, so it says what was checked, never that correctness is proven. A commit with no finding is its heading and this line alone, with the question of a 🙋 under it when it carries one.
 - **2.** **One `####` heading per finding**, worst first - 🔴, 🟠, 🧪, 🟡, ⚪ - its tag's emoji and word, then its claim: `#### 🔴 BUG: <one-line claim>`. Under it, a list item per label, in this order, by its tag:
 
 | # | Tag | Its labels |
@@ -439,9 +443,9 @@ never folded into one row where a weak part hides behind a strong one.
   written: behaviour it introduces, alerts it shifts, doors it closes;
   `none` when it costs nothing. A way it can go wrong is never a cost: it
   is a finding, as "Mandatory output shape per commit" says.
-- **Findings** - every finding still open at HEAD on the commits its Work
-  cell names, and on its seam findings: a finding a later commit fixed is
-  no longer counted.
+- **Findings** - every finding and mark still open at HEAD on the commits
+  its Work cell names, and on its seam findings, then the change's own
+  🙋: a finding a later commit fixed is no longer counted.
 - **Each change carries a call on it as it stands at HEAD**, one of the
   change calls of "The calls and Profiles of a CR": what to do with this
   part, never whether the branch merges. The call carries nothing but its
@@ -458,7 +462,9 @@ never folded into one row where a weak part hides behind a strong one.
   Profiles of a CR" lists; `🧪 Needs test` when one or more is
   `🧪 Needs test` and the rest are among those; `🙋 Needs your call` when
   one is; any other commit call makes it `🔧 Needs fixes`, unless the
-  change itself earns `⚖️ Close call`, `✂️ Carve out` or `❌ Drop it`. A change never
+  change itself earns `⚖️ Close call` or `❌ Drop it`. `✂️ Carve out`
+  takes the place of `✅ Keep it` alone, so it never hides a call that
+  holds the merge. A change never
   reads greener than a commit it lives in, even when that commit changes
   nothing in the tree.
 - **The Work cell names every commit the change lives in**, in branch
@@ -467,7 +473,7 @@ never folded into one row where a weak part hides behind a strong one.
 - **These rows judge the outcome, so a broken branch shows up here.** A
   `❌ Drop it`, or a Change Profile whose Evidence is below `CONFIDENT`,
   under commits of nothing but `✅ Ship it` means the commits are missing
-  a finding or a `🗑 Drop`: find it on the commits the row names and put
+  a finding: find it on the commits the row names and put
   it on the one that should carry it.
 
 ### The spec tables — Goals, Contract, Readiness, Incidents, every CR
@@ -515,7 +521,7 @@ says", holding the status the spec claims.
   and a ⏳ when what delivers it is not built: a ✅ Met or ✅ Additive row
   reads `✨ Gucci`, a 🧪 Met untested row its 🧪.
 - **A non-goal gets no row.** A branch that does one is a change that does
-  not belong: ✂️ Carve out or ❌ Drop it.
+  not belong: ✂️ Carve out.
 - **A row that does not hold is also a finding**: ❌ Missed and ❌ Breaks
   callers are a 🔴 or 🟠 on the commit that should carry the fix, so its
   call blocks. An **SM** or **VM** row's finding is its seam finding
@@ -587,7 +593,7 @@ standards - its usual colour and when a break of it blocks:
 | **IM8** | tests check the contract, not the code | same name | 🟡 | a 🟠 of the test rule in "Rules that keep the tags honest" in `code-review-grading.md` |
 | **IM9** | enums over strings | same name | 🟡 | a string value already misspelled somewhere |
 | **IM10** | on a hot path, a measurement decides the cost, both ways | Performance: the measurement decides, both ways | 🟠 | the code is on a hot path and builds costly state per call, or its cost grows faster than its input |
-| **IM11** | clean git history | `commit-boundaries.md`, and "Verifying a commit message" in `commits.md` | 🟡 / ⚪ | a commit it names is 🗑 Drop |
+| **IM11** | clean git history | `commit-boundaries.md`, and "Verifying a commit message" in `commits.md` | 🟡 / ⚪ | never |
 | **IM12** | a chosen value says where it came from | A number says where it came from | 🟡 | the value bounds a failure under real traffic - a timeout, a limit, or a threshold an alert or a retry acts on - and nothing backs it |
 
 - **A section that holds at both levels gives a row in each**, worded for
@@ -640,8 +646,7 @@ standards - its usual colour and when a break of it blocks:
     HEAD` answer both without touching the working tree.
 
   A branch that only needs a rebase has no finding on the row, and the
-  call says so. Its Blocker is the ⛔ Hard: drop its 🗑 Drop commits hold,
-  and `-` with none. With nothing to do, the call says that too, beside
+  call says so. Its Blocker is always `-`. With nothing to do, the call says that too, beside
   `✨ Gucci`: `✅ Holds (every commit meets the commit rules as it is: <n>
   commits; on its base)`. Its Work cell names
   every commit the call names, and each break stays a finding on its
@@ -708,8 +713,8 @@ shape "Mandatory output shape per commit" gives, in branch order.
 - **What the commit does** — one sentence on what the diff actually does,
   verified against it. Never the subject line pasted in: the subject may be the
   very claim the review flagged as false.
-- **Findings** — the count of each colour and 🧪 among the commit's own
-  findings, as "The calls and Profiles of a CR" gives the cell:
+- **Findings** — the count of each colour and mark on the commit, as "The
+  calls and Profiles of a CR" gives the cell:
   `🔴 1 · 🟡 2`, `🧪 1`, or `✨ Gucci` when the commit goes in as it is. A
   commit to squash, drop or reword carries the 🟡 of the history rule, so
   `✨ Gucci` never sits beside one. A finding a later commit fixes stays
@@ -724,10 +729,10 @@ shape "Mandatory output shape per commit" gives, in branch order.
 
 | Call | When |
 |---|---|
-| `✅ Ship it` | no 🔴, 🟠 or 🧪, and it does one thing |
+| `✅ Ship it` | no 🔴, 🟠, 🧪 or 🙋, and it does one thing |
 | `👌 Fixed later (by <sha>)` | its 🔴 or 🟠 are fixed by a later commit on the branch, named in the bracket. Alone it says who fixes it, never that a squash follows; the bracket adds `which squashes in` when one does |
 | `🔧 Needs change` | a 🔴 or 🟠 in the code, and amending this commit fixes it. A 🧪 beside it keeps its `Test 🧪` Profile, and the run waits for the fix |
-| `🙋 Needs your call (<the decision>)` | a 🔴 or 🟠 whose fix is a choice only I can make, written out as "🙋 Your call" says. It outranks 🔧 Needs change: the other fixes wait on the answer |
+| `🙋 Needs your call (<the decision>)` | a 🔴 or 🟠 whose fix is a choice only I can make, or something no other mark fits, written out as "🙋 Your call" says. It outranks every other call but 🗑 Drop: the other work waits on the answer |
 | `🧪 Needs test (<the run>)` | no 🔴 or 🟠, and a 🧪 UNTESTED finding; the run clears it. Once I accept the commit untested, the bracket reads `accepted untested`, and the call stays: the commit is still unrun, and the call is no go-ahead. A commit that also needs 🪓 Split, 📝 Reword or 📭 Missing description keeps this call, and its reason names the other need too. A `🔀 Squash into` or `🗑 Drop` keeps its own call, and the 🧪 moves with a squash to the commit it lands in |
 | `🪓 Split (<the parts>)` | no 🔴 or 🟠, but it does more than one thing a reader, a revert or a bisect would want apart - the one-thing test in `commit-boundaries.md`; the bracket names the commits it splits into. A fix the message lists as found on the way, which needs a reason of its own, is the usual sign |
 | `📝 Reword (<the reason>)` | no 🔴 or 🟠, but its message does not hold, by the check of "Verifying a commit message" in `commits.md` - a 🟡 in the message with the code right; a new message fixes it. When the message and the code disagree, the review says which side is wrong before it picks the call: the code right and the message not is this call; the message describing what the code should have done and the code not doing it is a 🔴 or 🟠 on the code and `🔧 Needs change`; and no way to tell which was meant is a 🟠 on the commit and `🔧 Needs change (message and code disagree)`, the finding stating both readings, what would settle it, and a fix for each |
@@ -735,8 +740,9 @@ shape "Mandatory output shape per commit" gives, in branch order.
 | `🔀 Squash into <sha> (<which message survives>)` | it only exists because another commit on the branch got something wrong or left it half done, or the two read better as one — apart they hide what the branch does — the squash rule in `commit-boundaries.md`. Never a fix for a bug that reached the default branch or a release, which stands alone in either direction |
 | `🗑 Drop` | the branch is better without it: nothing needs it, a later commit undoes it, or it is out of scope |
 
-`🪓 Split`, `📝 Reword`, `📭 Missing description` and `🔀 Squash into` block
-nothing: the commit works as it is. A commit that needs a split or a
+`🪓 Split`, `📝 Reword`, `📭 Missing description`, `🔀 Squash into` and
+`🗑 Drop` block nothing by themselves: the branch works with the commit as
+it is. A commit that needs a split or a
 squash and also has a 🔴 or 🟠 is `🔧 Needs change`, and its reason names
 the split or the squash too.
 
@@ -807,7 +813,7 @@ what does not.
 
 | # | What to do | Where | Findings | Call | Fix Profile | Blocker |
 |---|---|---|---|---|---|---|
-| **TD1** | decide: <the question> | **C1** (A2) | 🟠 1 | 🙋 Your call | **Evidence:** <level> · **Size:** <size> · **Difficulty:** <difficulty> | ⛔ Hard: decision |
+| **TD1** | decide: <the question> | **C1** (A2) | 🟠 1 · 🙋 1 | 🙋 Your call | **Evidence:** <level> · **Size:** <size> · **Difficulty:** <difficulty> | ⛔ Hard: decision |
 | **TD2** | <what the fix does> | **C3** (G2, IN1) | 🔴 1 | 🔧 Fix (product code) | ... | ⛔ Hard: code |
 | **TD3** | run <the run> on the branch | **C2** (HA1) | 🧪 1 | 🧪 Run | ... | 🚧 Soft: untested |
 
@@ -819,7 +825,7 @@ what does not.
 ```
 
 - **Before it merges** holds every row that holds the merge: a 🔴 or 🟠, a
-  row not built, a run, a decision a 🔴 or 🟠 waits on. With none, it is
+  row not built, a run, a decision a 🙋 marks. With none, it is
   one line: "Nothing blocks the merge." A bycatch row never holds the merge, whatever its
   colour: it goes under
   Optional, a 🙋 Your call row included, and Optional is worked through
@@ -836,7 +842,9 @@ to a row.
 
 **What it holds** is exactly what a session handed the CR to fix does:
 
-- **1.** every 🔴 and 🟠 finding;
+- **1.** every 🔴 and 🟠 finding, and every 🙋 with no finding beside it as
+  a 🙋 Your call row, its Fix Profile `-`: for a ⚖️ Close call change,
+  "keep it or drop it?";
 - **2.** every row of a spec table that is not built yet, as a new commit;
 - **3.** every 🧪 UNTESTED finding, as its run - a 🧪 Run row when its
   Test Profile's Size is small or medium and it needs nothing only I
@@ -870,8 +878,8 @@ it, so it is fixed, run or asked.
 - **Where** - the commit, the seam finding, the bycatch row or "new
   commit" that carries the work, and in brackets the rows of the sections
   above it closes. The colour is the Findings cell's, never repeated here.
-- **Findings** - the marks of what the row closes: the colours and 🧪 of
-  its findings, or ⏳ for work not built.
+- **Findings** - the marks of what the row closes: the colours, 🧪 and 🙋
+  of its findings, or ⏳ for work not built.
 - **Call** - who acts, and how:
   - **🔧 Fix** - a session changes the code, as the finding writes the fix
     out, or writes the new commit the row names. Its bracket says what the
@@ -948,8 +956,7 @@ its own path, as `deliverables.md` says.
 - **The branch call's bracket names what holds the merge, by level and
   kind**: the hard blockers first, then the soft, each kind with its To do rows, the
   kind as their Blocker cell gives it - `hard - code: **TD1**, bad test:
-  **TD2** · soft - untested: **TD3**` - and what To do never lists by its
-  own row: `drop: **C4**`, `carve out: **CH2**`. The call carries the
+  **TD2** · soft - untested: **TD3**`. The call carries the
   badge of its worst blocker, with every kind at that level, and a ✅ Merge
   it names nothing.
 
