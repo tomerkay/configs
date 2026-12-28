@@ -251,12 +251,13 @@ of its own:
   as "A hook is small and fast" says.
 - **A change to a file another hook imports tests that hook too**: a
   change to `skills/tkay-tools/hooks/command_parser.py` or
-  `hook_support.py` runs the selftest of every hook that imports it
+  `hook_support.py` runs the tests of every hook that imports it
   against the staged module, since one failing to import blocks every call
-  it guards: every hook of a skill that links it into its own `hooks/`
-  folder, which `find ~/.claude/skills -lname '*tkay-tools/hooks/*'`
-  lists. None of them reaches the staged module as it stands, so each
-  runs with the staged module put in the live one's place.
+  it guards. **`sh ~/.claude/.claude/test-parser-hooks.sh <skills folder>`
+  finds those hooks and runs their tests at once.** None of them reaches
+  the staged module as it stands, so give it a copy of `skills/` in the
+  handoff directory with the staged files put in it. With no folder it
+  tests the live hooks, for the run after the install.
 - **Install it in one `cp`**, behind step 4's compare, then run the same
   tests against the live file before the commit. No allow rule passes a
   hook's install: a wildcard rule matched copies out of the hooks
@@ -340,10 +341,12 @@ you write or edit one:
   depends on is written into it. A copy of a rule from a CLAUDE.md of mine
   is the price of standalone; keep it to what that skill actually needs.
 - **Knowledge specific to my workplace, Crusoe and its Atero site, stays
-  in `tkay-cluster`, the root `CLAUDE.md` and `personal/`** - its
-  clusters, cells, backoffice, charts and repos: what an operation on a
-  cluster or a cell needs goes in `tkay-cluster`, everything else in
-  the root `CLAUDE.md` or `personal/`. Every other `tkay-*` skill works
+  out of every `tkay-*` skill but `tkay-cluster`** - its clusters, cells,
+  backoffice, charts and repos. My rules for an operation on a cluster or
+  a cell go in `tkay-cluster`; what a teammate could use as it stands goes
+  in the team's `atero-skills`, by the test of "`personal/` holds what is
+  mine alone" below; what is left is mine, and goes in the root
+  `CLAUDE.md` or `personal/`. Every other `tkay-*` skill works
   for an engineer anywhere, `tkay-house-rules` included; an example taken
   from my work that names no Crusoe or Atero system is fine.
 - **It names nobody and nowhere**: not me, no cluster, node,
@@ -447,9 +450,28 @@ side, so `tkay-house-rules` and the other skills never hold the same rule.
 
 ## `personal/` holds what is mine alone, and is never published
 
-**A fact about me or my setup goes in a file under `~/.claude/personal/`**:
-my name and handle, my machine, a path, a repo, an account, what my
-sandbox or my org's policy blocks. No skill carries one.
+**A fact goes in a file under `~/.claude/personal/` when it is true of me
+and not of my teammates**: my name and handle, my machine, a path, an
+account, how my own settings and hooks behave, how I like a thing done. No
+skill carries one.
+
+**The test is a teammate: would another engineer at Crusoe, with none of
+my setup, act on this line as it stands?** Then it is the team's, however
+I came to learn it, and it goes in the skill of the `atero-skills` plugin
+that covers the moment it is needed - never here, and never in both.
+
+- **What passes the test is mostly how a shared system behaves**: how an
+  internal service answers when it fails, what the org's policy prompts
+  on, which tool reads a log.
+- **What I want done about it stays here, in a line of its own** that
+  points at the skill for the fact: what a reply says, when a session
+  stops for me.
+- **When no skill there covers the moment, ask me where it goes** before
+  writing it anywhere. A new skill for one tip is rarely the answer.
+
+The case that taught it: two of my notes said that GitLab answers 404 when
+Tailscale is down, and which log reader draws no prompt. Both held for the
+whole team, which had neither.
 
 - **The root `CLAUDE.md` `@`-imports `personal/index.md`, which `@`-imports
   each file beside it that every session needs**, so they load in every

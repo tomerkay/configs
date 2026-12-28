@@ -16,8 +16,9 @@ It refuses:
 2. Inline Python - `python3 -c <code>`, or a script read from standard input - whose code
    writes a file inside a repo. The check reads the code's text: `open(..., "w")` and its
    other write modes, `write_text` and `write_bytes`, each judged by the path it takes -
-   the string it names, the strings assigned to the name it is given, or the command-line
-   argument a `sys.argv[N]` names. A call whose path neither the text nor the command
+   the string it names, the strings assigned to the name it is given, a `+` of strings
+   and of names each set once to a string, or the command-line argument a `sys.argv[N]`
+   names. A call whose path neither the text nor the command
    line gives - an argument holding a `$` among them - counts when the run starts inside
    a repo. A write made another way passes unseen, as does a script file run by its path.
 
@@ -139,12 +140,56 @@ def inline_python_runs(command, cwd):
     return runs
 
 
+def joined_path(code, target):
+    """The path a `+` of plain strings and names spells, or None when the code leaves any
+    part of it in doubt: a name counts only when the whole code binds it once, to a plain
+    string."""
+    # Most calls never get here, so only those that do pay for the import.
+    import ast
+    import warnings
+
+    def text_of(node):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+            left, right = text_of(node.left), text_of(node.right)
+            return None if left is None or right is None else left + right
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            return node.value
+        return strings.get(node.id) if isinstance(node, ast.Name) else None
+
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            tree, wanted = ast.parse(code), ast.parse(target, mode="eval").body
+    except (SyntaxError, ValueError, RecursionError):
+        return None
+    strings, bound = {}, []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 \
+                and isinstance(node.targets[0], ast.Name) \
+                and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+            strings[node.targets[0].id] = node.value.value
+        if isinstance(node, ast.Name):
+            bound += [node.id] if not isinstance(node.ctx, ast.Load) else []
+        elif not isinstance(node, (ast.Constant, ast.Attribute, ast.keyword)):
+            # Every other way to bind a name - a parameter, an import, an `except ... as`,
+            # a `global` - holds it as a plain string in a field of its node.
+            for _, value in ast.iter_fields(node):
+                bound += [v for v in (value if isinstance(value, list) else [value])
+                          if isinstance(v, str)]
+    if "*" in bound:
+        return None
+    strings = {name: s for name, s in strings.items() if bound.count(name) == 1}
+    path = text_of(wanted)
+    # A `$` or a backtick may be the shell's to expand before Python reads the code.
+    return None if path is None or SHELL_EXPANSION_CHARS & set(path) else path
+
+
 def written_paths(code, argv):
     """For each write call in the code, the paths it may write, as the code's text and
     the command line give them: the string the call names, every string assigned to the
-    name it takes, or the argument a `sys.argv[N]` names. None for a call whose path
-    neither gives - one built by a call, an expression or an f-string, or an argument
-    only the shell knows."""
+    name it takes, the `+` of strings joined_path works out, or the argument a
+    `sys.argv[N]` names. None for a call whose path neither gives - one built by a call,
+    any other expression or an f-string, or an argument only the shell knows."""
     for write in PYTHON_WRITE_RE.finditer(code):
         if write.group().startswith("."):
             found = RECEIVER_RE.search(code, 0, write.start())
@@ -161,11 +206,13 @@ def written_paths(code, argv):
             yield [argv[n]] if known else None
         elif NAME_RE.fullmatch(target):
             assigned = re.findall(
-                rf"""(?m)^\s*{target}\s*=\s*(?:Path\(\s*)?["']([^"'\n{{}}]+)["']\s*\)?\s*$""",
+                rf"""(?m)(?:^|;)\s*{target}\s*=\s*(?:Path\(\s*)?["']([^"'\n{{}}]+)["']"""
+                r"""\s*\)?\s*(?=;|$)""",
                 code)
             yield assigned or None
         else:
-            yield None
+            path = joined_path(code, target) if "+" in target else None
+            yield None if path is None else [path]
 
 
 def inline_python_writes_into_repo(command, cwd):
@@ -352,12 +399,68 @@ def selftest():
             ("stdin script writing to an assigned path outside, run in a repo",
              f"python3 - <<'EOF'\nsrc=\"{repo}/api.go\"\nout=\"{outside}/out.txt\"\n"
              "open(out,\"w\").write(open(src).read())\nEOF", repo, set()),
+            ("path outside assigned before a `;`, run in a repo",
+             f"python3 - <<'EOF'\np='{outside}/x.py'; s=open(p).read()\n"
+             "open(p,'w').write(s)\nEOF", repo, set()),
+            ("path outside assigned after a `;`, run in a repo",
+             f"python3 -c 'import json; p=\"{outside}/f\"; open(p,\"w\")'", repo, set()),
+            ("repo path assigned on the -c line",
+             f"python3 -c 'p=\"{repo}/f\"; open(p,\"w\")'", outside, {"python"}),
+            ("one of two paths on a line in a repo",
+             f"python3 -c 'p=\"{outside}/f\";p=\"{repo}/f\"; open(p,\"w\")'", outside,
+             {"python"}),
+            ("path built after a `;`, run in a repo",
+             "python3 -c 'import os; p=os.getcwd(); open(p,\"w\")'", repo, {"python"}),
             ("stdin script writing to an assigned repo path",
              f"python3 - <<'EOF'\np=\"{repo}/api.go\"\ns=open(p).read()\n"
              "with open(p, \"w\") as f:\n    f.write(s)\nEOF", outside, {"python"}),
             ("write to a path the code builds, beside an unrelated string, in a repo",
              "python3 - <<'EOF'\nimport os\nx=\"/x\"\n"
              "open(os.environ[\"T\"],\"w\").write(x)\nEOF", repo, {"python"}),
+            ("a name and a string joined, outside, run in a repo",
+             f"python3 - <<'EOF'\np='{outside}/'\nopen(p+'n.txt','w').write('x')\nEOF", repo,
+             set()),
+            ("the same on one -c line",
+             f"python3 -c \"p='{outside}/'; open(p + 'n.txt', 'w')\"", repo, set()),
+            ("two names and two strings joined, outside, run in a repo",
+             f"python3 - <<'EOF'\nd = '{outside}'\nn = 'a'\n"
+             "open(d + '/' + n + '.txt', 'w')\nEOF", repo, set()),
+            ("a name and a string joined, inside a repo",
+             f"python3 - <<'EOF'\np='{repo}/'\nopen(p+'n.txt','w').write('x')\nEOF", outside,
+             {"python"}),
+            ("a joined path that climbs back into the repo",
+             f"python3 - <<'EOF'\np='{outside}/'\nopen(p+'../repo/f','w')\nEOF", outside,
+             {"python"}),
+            ("a joined relative path, run in a repo",
+             "python3 - <<'EOF'\np='sub/'\nopen(p+'n.txt','w')\nEOF", repo, {"python"}),
+            ("a joined name assigned twice, run in a repo",
+             f"python3 - <<'EOF'\np='{repo}/'\np='{outside}/'\nopen(p+'n','w')\nEOF", repo,
+             {"python"}),
+            ("a joined name changed by +=, run in a repo",
+             f"python3 - <<'EOF'\np='{outside}/'\np+='../repo/'\nopen(p+'n','w')\nEOF", repo,
+             {"python"}),
+            ("a joined name a loop also binds, run in a repo",
+             f"python3 - <<'EOF'\np='{outside}/'\nfor p in ['', 'sub/']:\n"
+             "    open(p+'n','w')\nEOF", repo, {"python"}),
+            ("a joined name a parameter also binds, run in a repo",
+             f"python3 - <<'EOF'\np='{outside}/'\ndef w(p):\n    open(p+'n','w')\nw('')\nEOF",
+             repo, {"python"}),
+            ("a joined name an import also binds, run in a repo",
+             f"python3 - <<'EOF'\np='{outside}/'\nfrom x import y as p\nopen(p+'n','w')\nEOF",
+             repo, {"python"}),
+            ("a joined name a star import may bind, run in a repo",
+             f"python3 - <<'EOF'\np='{outside}/'\nfrom x import *\nopen(p+'n','w')\nEOF",
+             repo, {"python"}),
+            ("a joined name a tuple also binds, run in a repo",
+             f"python3 - <<'EOF'\np='{outside}/'\np, q = '', ''\nopen(p+'n','w')\nEOF",
+             repo, {"python"}),
+            ("a joined name set from a call, run in a repo",
+             "python3 - <<'EOF'\nimport os\np=os.getcwd()\nopen(p+'/n','w')\nEOF", repo,
+             {"python"}),
+            ("a joined part the shell expands, run in a repo",
+             f"python3 - <<EOF\np='{outside}/'\nopen(p+'$X','w')\nEOF", repo, {"python"}),
+            ("a join in code that does not parse, run in a repo",
+             f"python3 - <<'EOF'\np='{outside}/'\nopen(p+'n','w'\nif\nEOF", repo, {"python"}),
             ("write to a path the code builds, run outside every repo",
              "python3 - <<'EOF'\nimport os\nopen(os.environ[\"T\"],\"w\").write(\"x\")\nEOF",
              outside, set()),
@@ -413,8 +516,6 @@ def selftest():
             ("spelling: a comment after the assigned path",
              f"python3 - <<'EOF'\np = \"{repo}/f\"  # the file\n"
              "open(p, \"w\").write(\"x\")\nEOF", outside, set()),
-            ("spelling: the path assigned on the -c line",
-             f"python3 -c 'p=\"{repo}/f\"; open(p,\"w\")'", outside, set()),
             ("spelling: a pathlib.Path assignment",
              f"python3 - <<'EOF'\nimport pathlib\np = pathlib.Path(\"{repo}/f\")\n"
              "p.write_text(\"x\")\nEOF", outside, set()),

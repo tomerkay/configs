@@ -35,6 +35,16 @@ GENERIC_CASES = [
     ("caffeinate -i go vet ./x", READ),
     ("caffeinate -dims -t 600 rm -rf /etc", DANGER),
     ("caffeinate -i -w 123", READ),
+    # `command -v` names a program and runs nothing; any other `command` runs what it names.
+    ("command -v rm", READ),
+    ("command -V rm", READ),
+    ("command -pv rm", READ),
+    ("command -v python3; grep -n x f | head -5", READ),
+    ("command rm -rf /etc", DANGER),
+    ("command -v ls && rm -rf /etc", DANGER),
+    ("command -v $(rm -rf /etc)", DANGER),
+    ("command -p rm -rf /etc", UNCLASSIFIED),
+    ("timeout 5 command rm -rf /etc", UNCLASSIFIED),
     # Process substitution runs its own command.
     ("cat <(rm -rf /etc)", DANGER),
     ("diff <(sort a) <(sort b)", READ),

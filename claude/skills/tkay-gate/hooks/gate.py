@@ -100,6 +100,11 @@ RSYNC_SHORT_OPTIONS_PAST_TARGET = set("eTK")
 RSYNC_ENV_RE = re.compile(r"\bRSYNC_[A-Za-z0-9_]*=")
 # A glob can expand into a repo whatever the literal path around it says.
 GLOB_CHARS = set("*?[")
+# The unzip switches that leave where it writes alone. `-:` lets a name in the archive climb
+# out with `../`, and `-T` writes the archive itself, so neither is here.
+UNZIP_SAFE_SHORT = set("qonujabCLX")
+# These variables hold default switches the words of the unzip never show.
+UNZIP_ENV_RE = re.compile(r"\bUNZIP(?:OPT)?=")
 # GOTCHA: the lexer strips quotes, so a `~` the shell leaves literal ('~', "~", \~) reaches the
 # scratch check looking like one it expands, and the shell expands `~` with its own HOME, which
 # the command may set. A command holding either expands no `~` at all.
@@ -397,7 +402,7 @@ def expand_home(word):
     return os.path.expanduser(word) if word == "~" or word.startswith("~/") else word
 
 
-INTERPRETERS = {"node", "deno", "bun", "npx", "bunx"}
+INTERPRETERS = {"node", "deno", "bun", "npx", "bunx", "osascript"}
 CONTAINER_ENGINES = {"docker", "podman", "nerdctl"}
 
 
@@ -474,6 +479,23 @@ def claude_plugin_user_scope(args):
     rest, seen = split_globals(args, {"-s", "--scope"})
     scope = seen.get("-s", seen.get("--scope", "user"))
     return rest[:1] == ["plugin"] and scope == "user"
+
+
+def claude_mcp_writes_user_config(args):
+    """True for a `claude mcp` add or remove that writes only ~/.claude.json, where the user
+    and the local scope both keep their servers. The project scope writes the working
+    directory's .mcp.json.
+
+    GOTCHA: a remove with no scope takes the server out of whichever scope has it,
+    .mcp.json included.
+    """
+    rest, seen = split_globals(args, {"-s", "--scope"})
+    if rest[:2] not in (["mcp", "add"], ["mcp", "add-json"], ["mcp", "remove"]):
+        return False
+    scopes = set(seen.values())
+    if not scopes:
+        return rest[1] != "remove"
+    return scopes <= {"user", "local"}
 
 
 def git_archive_outputs(args):
@@ -753,21 +775,39 @@ def tar_extracts_into_scratch(here, args):
     return True
 
 
+def unzip_extracts_into_scratch(here, args):
+    """True when unzip writes only under its -d folder, and that folder is a gate scratch
+    root or lies in one. unzip drops a leading `/` and every `../` from the names in the
+    archive, and makes the archive's links last, so no name leads out of the folder."""
+    if "-d" not in args:
+        return False
+    at = args.index("-d")
+    rest = args[:at] + args[at + 2:]
+    if at + 1 == len(args) or any(
+            a.startswith("-") and not set(a[1:]) <= UNZIP_SAFE_SHORT for a in rest):
+        return False
+    folder = args[at + 1]
+    return not GLOB_CHARS & set(folder) and inside_gate_scratch(path_from(here, folder))
+
+
 SED_SAFE_SHORT_FLAGS = set("nrEsuz")
 SED_SAFE_LONG_FLAGS = {"--regexp-extended", "--quiet", "--silent", "--separate", "--null-data",
                        "--posix", "--sandbox"}
 SED_SAFE_SUBSTITUTE_FLAGS = set("gIipmM0123456789")
-# A line number or a range of them (`3`, `3,7`, `5,$`) only narrows where an s command runs.
-SED_LINE_ADDRESS_RE = re.compile(r"^(?:\d+|\$)(?:,(?:\d+|\$))?")
+# A line number, a /pattern/ or a range of them (`3`, `/x/`, `3,7`, `/x/,$`) only narrows where
+# a command runs. GOTCHA: a `/` inside brackets does not end a pattern, so a pattern with a `[`
+# is not taken: this would end it early and read the wrong command after it.
+SED_ADDRESS = r"(?:\d+|\$|/(?:[^/\\\[\n]|\\[^\n])*/)"
+SED_ADDRESS_RE = re.compile(rf"^{SED_ADDRESS}(?:,{SED_ADDRESS})?")
 
 
 def sed_edits_only_its_file(script):
     """True when script is one or more s or d commands, apart by `;` or a newline, each on
-    every line or on a line number or range, an s whose flags neither write (w) nor run (e)
-    anything: a d only drops lines from the file sed edits."""
+    every line or on the lines an address picks, an s whose flags neither write (w) nor run
+    (e) anything: a d only drops lines from the file sed edits."""
     rest = script
     while True:
-        rest = SED_LINE_ADDRESS_RE.sub("", rest.lstrip(), count=1)
+        rest = SED_ADDRESS_RE.sub("", rest.lstrip(), count=1)
         if rest[:1] == "d":
             tail = rest[1:]
             stop = re.search(r"[;\n]", tail)
@@ -979,6 +1019,9 @@ def gate_blockers(command, cwd, run_time_dir=None):
                     continue
             if prog == "tar" and tar_extracts_into_scratch(here, args):
                 continue
+            if prog == "unzip" and not UNZIP_ENV_RE.search(command) \
+                    and unzip_extracts_into_scratch(here, args):
+                continue
             if prog in ("sed", "gsed") and sed_edits_only_scratch(here, args):
                 continue
             script = python_script(args) if PYTHON_RE.fullmatch(prog) else None
@@ -1015,6 +1058,10 @@ def gate_blockers(command, cwd, run_time_dir=None):
                     split_globals(args, KUBECTL_GLOBAL_VALUE_FLAGS)[0])[:1] == ["krew"]:
                 continue
             if prog == "claude" and claude_plugin_user_scope(args):
+                continue
+            # CLAUDE_CONFIG_DIR moves the file this writes, into a repo if it names one.
+            if prog == "claude" and "CLAUDE_CONFIG_DIR=" not in command \
+                    and claude_mcp_writes_user_config(args):
                 continue
             # An HTTP client saves only the files its flags name, so a word the shell builds
             # elsewhere in it - a credential, a URL - points at no file.
@@ -1509,6 +1556,17 @@ def run_selftest(fixtures):
         (False, "Bash", f"tar -x --strip-components=1 -C {scratch}d -f a.tar", None),
         (False, "Bash", f"tar -x -C {home}/repo", DENY),
         (False, "Bash", "tar -x", DENY),
+        (False, "Bash", f"unzip -qo {home}/a.zip -d {scratch}d", None),
+        (False, "Bash", f"unzip a.zip 'docs/*' -d {scratch}d", None),
+        (False, "Bash", "unzip -qo a.zip", DENY),
+        (False, "Bash", f"unzip -qo a.zip -d {home}/repo", DENY),
+        (False, "Bash", f"unzip -qo a.zip -d {scratch}../x", DENY),
+        (False, "Bash", f"unzip -qo a.zip -d {scratch}*", DENY),
+        (False, "Bash", f"unzip -: a.zip -d {scratch}d", DENY),
+        (False, "Bash", f"unzip -T a.zip -d {scratch}d", DENY),
+        (False, "Bash", f"unzip a.zip -d {scratch}d -d {home}/repo", DENY),
+        (False, "Bash", f"UNZIP=-: unzip a.zip -d {scratch}d", DENY),
+        (False, "Bash", "unzip a.zip -d", DENY),
         (False, "Bash", f"tar -xP -C {scratch}d", DENY),
         (False, "Bash", f"tar -x --absolute-names -C {scratch}d", DENY),
         (False, "Bash", f"tar -c -C {scratch}d -f {home}/x.tar .", DENY),
@@ -1943,6 +2001,10 @@ def run_selftest(fixtures):
         # perl and ruby code runs as python's does; only an in-place edit names its target.
         (False, "Bash", f"cd {rx} && perl -e 'print 1'", None),
         (False, "Bash", f"cd {rx} && ruby -e 'puts 1'", None),
+        (False, "Bash", f"cd {rx} && osascript -l JavaScript icon.js status", None),
+        (False, "Bash", f"cd {rx} && osascript -e 'return 1'", None),
+        (False, "Bash", f"cd {rx} && osascript icon.js > f", DENY),
+        (False, "Bash", f"cd {rx} && osascript icon.js && touch f", DENY),
         (False, "Bash", f"cd {rx} && perl -e 'alarm 12; exec @ARGV' pomerium-cli version", None),
         (False, "Bash", f"cd {rx} && perl -pi -e s/a/b/ f", DENY),
         (False, "Bash", f"cd {rx} && perl -i.bak -pe s/a/b/ f", DENY),
@@ -2029,12 +2091,28 @@ def run_selftest(fixtures):
         (False, "Bash", "claude plugin list --json --available", None),
         (False, "Bash", "claude plugin marketplace list", None),
         (False, "Bash", "claude -p plugin list", DENY),
+        (False, "Bash", "claude mcp list", None),
+        (False, "Bash", "claude mcp get x", None),
+        (False, "Bash", "claude -p mcp list", DENY),
         # claude plugin writes only ~/.claude/plugins, unless scoped to the working directory.
         (False, "Bash", "claude plugin install foo", None),
         (False, "Bash", "claude plugin marketplace update", None),
         (False, "Bash", "claude plugin install foo --scope project", DENY),
         (False, "Bash", "claude plugin install foo -s local", DENY),
         (False, "Bash", '"$HOME/.local/bin/claude" plugin update a@b 2>/dev/null', None),
+        # claude mcp writes ~/.claude.json, unless its scope is, or may be, the project's.
+        (False, "Bash", "claude mcp add --transport http --scope user x https://example.com/mcp",
+         None),
+        (False, "Bash", "claude mcp add x -- npx y --scope project", None),
+        (False, "Bash", "claude mcp add-json x '{}' -s local", None),
+        (False, "Bash", "claude mcp remove x --scope=user", None),
+        (False, "Bash", "claude mcp remove x", DENY),
+        (False, "Bash", "claude mcp add --scope project x https://example.com/mcp", DENY),
+        (False, "Bash", "claude mcp add -sproject x -- npx y --scope user", DENY),
+        (False, "Bash", "claude mcp add -s user --scope project x https://example.com/mcp", DENY),
+        (False, "Bash", 'claude mcp add --scope "$S" x https://example.com/mcp', DENY),
+        (False, "Bash", f"CLAUDE_CONFIG_DIR={rx} claude mcp add x https://example.com/mcp", DENY),
+        (False, "Bash", "claude mcp add x https://example.com/mcp > out.txt", DENY),
         # brew writes only its own prefix, except bundle, which writes a Brewfile here.
         (False, "Bash", "HOMEBREW_NO_AUTO_UPDATE=1 /opt/homebrew/bin/brew upgrade -y x 2>&1 "
                         ">/dev/null", None),
@@ -2274,7 +2352,17 @@ def run_selftest(fixtures):
         ("Bash", {"command": f"sed -i '' '62,151d' {scratch_dir}/f.md"}, None),
         ("Bash", {"command": f"sed -i '' '$d' {scratch_dir}/f.md"}, None),
         ("Bash", {"command": f"sed -i '' '62,151d' {on_main}/README.md"}, DENY),
-        ("Bash", {"command": f"sed -i '' '/x/d' {scratch_dir}/f.md"}, DENY),
+        ("Bash", {"command": f"sed -i '' '/x/d' {scratch_dir}/f.md"}, None),
+        ("Bash", {"command": f"sed -i '' -e '/^import a$/d' -e 's|^B = .*|C|' {scratch_dir}/f.md"},
+         None),
+        ("Bash", {"command": f"sed -i '' '/a\\/b/,/c/d; /d/,$s/a/b/' {scratch_dir}/f.md"}, None),
+        ("Bash", {"command": f"sed -i '' '/x/d' {on_main}/README.md"}, DENY),
+        ("Bash", {"command": f"sed -i '' '/x/w {on_main}/out' {scratch_dir}/f.md"}, DENY),
+        ("Bash", {"command": f"sed -i '' '/x/d; /y/w {on_main}/out' {scratch_dir}/f.md"}, DENY),
+        ("Bash", {"command": f"sed -i '' '/x/e touch {on_main}/out' {scratch_dir}/f.md"}, DENY),
+        ("Bash", {"command": f"sed -i '' '/x/s/a/b/w {on_main}/out' {scratch_dir}/f.md"}, DENY),
+        ("Bash", {"command": f"sed -i '' '/[/]w {on_main}/d' {scratch_dir}/f.md"}, DENY),
+        ("Bash", {"command": f"sed -i '' '/x/{{d;w {on_main}/out\n}}' {scratch_dir}/f.md"}, DENY),
         ("Bash", {"command": f"sed -i '' '3dw {on_main}/out' {scratch_dir}/f.md"}, DENY),
         ("Bash", {"command": f"sed -i '' '3d; w {on_main}/out' {scratch_dir}/f.md"}, DENY),
         ("Bash", {"command": f"sed -i '' 's/a/b/; s/c/d/e' {scratch_dir}/f.md"}, DENY),
@@ -2339,7 +2427,7 @@ def run_selftest(fixtures):
         ("Bash", {"command": f"sed -i '' 3s/a/b/ {on_main}/README.md"}, DENY),
         ("Bash", {"command": f"sed -i '' '3s/a/b/w {on_main}/out' {scratch_dir}/f.md"}, DENY),
         ("Bash", {"command": f"sed -i '' '3d' {scratch_dir}/f.md"}, None),
-        ("Bash", {"command": f"sed -i '' '/x/s/a/b/' {scratch_dir}/f.md"}, DENY),
+        ("Bash", {"command": f"sed -i '' '/x/s/a/b/' {scratch_dir}/f.md"}, None),
         ("Bash", {"command": f"sed -i 's/a/b/' {scratch_dir}/f.md"}, DENY),
         ("Bash", {"command": f"sed -Ei 's/a+/b/' {scratch_dir}/f.md"}, DENY),
         ("Bash", {"command": f"sed -i -e 's/a/b/' {scratch_dir}/f.md"}, DENY),
@@ -2437,6 +2525,9 @@ def run_selftest(fixtures):
         ("Bash", {"command": f"git -C {on_main} archive -o {scratch_dir}/$X.tar HEAD"},
          DENY),
         ("Bash", {"command": f"tar -x -C {scratch_dir}/$D"}, DENY),
+        ("Bash", {"command": f"unzip a.zip -d {scratch_dir}/$D"}, DENY),
+        ("Bash", {"command": f"unzip a.zip -d {on_main}"}, DENY),
+        ("Bash", {"command": f"cd {scratch_dir} && unzip a.zip -d d"}, None),
         ("Bash", {"command": f"cd {scratch_dir} && touch {{{on_main}/x,a}}"}, DENY),
         ("Bash", {"command": f"cd {scratch_dir} && mv {on_main}/README.md ."}, DENY),
         ("Bash", {"command": f"cd {scratch_dir} && tar -x -C d -C ../.."}, DENY),

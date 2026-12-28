@@ -227,9 +227,11 @@ first action of its kind.
 `tkay-*` skills, and a rule goes into a skill whenever one may hold it.**
 When I ask to add a rule or a fact to my setup, in whatever words, or you
 propose one yourself, pick the home by the tests of
-`~/.claude/.claude/CLAUDE.md` and say which in one line: a fact about me in
-`personal/`; the `tkay-*` skill that owns the topic when those tests let it
-hold the rule; else a dedicated new skill when the rule is one another
+`~/.claude/.claude/CLAUDE.md` and say which in one line: a fact true of me
+and not of my teammates in `personal/`; one a teammate could use as it
+stands in the team's `atero-skills`; the `tkay-*` skill that owns the topic
+when those tests let it hold the rule; else a dedicated new skill when the
+rule is one another
 engineer could install on its own, put to me as a ❓ proposal of its own;
 else this file, for what every session needs before any skill loads or
 what those tests keep here.

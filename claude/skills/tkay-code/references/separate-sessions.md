@@ -98,7 +98,8 @@ never puts the review rules into this session.
   order returned, with its own notes, marked as its own, above the path
   line. It names the path as `deliverables.md` says, opening that line
   with 📄 and a title unless it already opens with them, and leaves every
-  other line of the return as it is.
+  other line of the return as it is. Only a finding already fixed is shown
+  another way, as below.
 
   **What it shows is set by the agent's return, never by the session's
   judgement of what matters**: otherwise the session that wrote the
@@ -107,6 +108,24 @@ never puts the review rules into this session.
   and never edits the file. It opens the file only to print a part I ask
   for, verbatim, or to act on a row the return left out; its context
   holds the return, not the whole review.
+
+  **A finding the session fixed before I saw the review is shown as
+  fixed, never as the return gives it.** By then the return judges work
+  that no longer exists, and its call, its summary and its tables tell me
+  to wait for fixes that are in. In place of the whole return I see:
+  - first, one line: how many findings the review had, how many of them
+    are fixed, and that no review has run since the fixes;
+  - one numbered line per fixed finding: its colour as the review gave
+    it, what went wrong in plain words, the commit that fixed it, and the
+    test or the run that shows it;
+  - quoted from the return, unchanged: every finding that is not fixed,
+    fixed in part or disputed, and every decision the review asks of me.
+    Leaving one of these out, or rewording it, is the softening the rule
+    above stops.
+
+  The case that taught it: a session fixed five findings and then showed
+  the return, whose "merge after fixes" stood right above the command to
+  push, and I could not tell which of the two held.
 
   **A note of the session's never argues away, by assertion, a way the
   work can go wrong that the return names** - as a finding, a cost or a

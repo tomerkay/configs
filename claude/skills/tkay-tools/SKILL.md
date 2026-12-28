@@ -14,7 +14,7 @@ description: How tool calls run - shell commands, file reads and MCP tools alike
 | a command or a script starts something that outlives it - a cluster, a VM, a container, a background process | `references/left-running.md` |
 | a loop or a background script polls until a state arrives | `references/watchers.md` |
 | JSON goes into jq | `references/jq.md` |
-| a Go CLI fails TLS with `OSStatus -26276` inside the sandbox | `references/go-tls-in-sandbox.md` |
+| a Go CLI or `xh` fails TLS with `OSStatus -26276` inside the sandbox | `references/go-tls-in-sandbox.md` |
 | a git command that may reach the remote or a path the sandbox blocks | `references/git-in-sandbox.md` |
 | a `claude` call from the session's own shell, or a command that sits silent inside the sandbox | `references/claude-in-sandbox.md` |
 | a `/goal` is set, or its Stop hook fires | `references/goals.md` |

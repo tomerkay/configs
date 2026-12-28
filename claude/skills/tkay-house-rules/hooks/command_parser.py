@@ -68,6 +68,8 @@ ENV_ASSIGN_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 # Shell words that precede the real program on a segment and carry no rating of their own.
 TRANSPARENT = {"do", "then", "else", "elif", "!", "{", "}", "if", "while", "until", "time",
                "exec", "command", "builtin", "nohup", "nice", "env", "stdbuf", "caffeinate"}
+# `command -v x` and `command -V x` print what x is and run nothing.
+COMMAND_LOOKUP_RE = re.compile(r"-p?[vV]p?")
 # The options of caffeinate that take a value; its other options are flags of their own.
 CAFFEINATE_VALUE_OPTS = {"-t", "-w"}
 # A segment made only of one of these is loop/branch syntax.
@@ -617,7 +619,8 @@ def classify_claude(args):
     # A print-mode call is a model call that writes nothing only once both tool surfaces are
     # off: `--tools ""` removes the built-in tools and leaves the connectors, which the
     # disallow pattern removes. Anything else can edit files or post somewhere.
-    if args[:2] in (["auth", "status"], ["plugin", "list"]) or args[:3] == ["plugin", "marketplace", "list"]:
+    if (args[:2] in (["auth", "status"], ["plugin", "list"], ["mcp", "list"], ["mcp", "get"])
+            or args[:3] == ["plugin", "marketplace", "list"]):
         return READ
     if has_flag(args, "-p", "--print"):
         no_builtin = any(a == "--tools=" or (a == "--tools" and args[i + 1:i + 2] == [""])
@@ -1395,6 +1398,7 @@ HANDLERS = {
     "sysctl": classify_sysctl,
     "nvidia-smi": classify_nvidia_smi,
     "pytest": lambda _: RUNS_CODE,
+    "command": lambda args: READ if looks_up_command(args) else _unknown_level,
 }
 
 # The rating of a program no table knows; `unknown_programs_as` changes it for a block.
@@ -1489,6 +1493,11 @@ def env_options_split(words):
     return options, words
 
 
+def looks_up_command(args):
+    """True when `command` with these args names what a program is instead of running it."""
+    return bool(args) and COMMAND_LOOKUP_RE.fullmatch(args[0]) is not None
+
+
 def split_prefix(words):
     """The words ahead of the program and the words from the program on: env assignments,
     transparent wrappers with their options, and `timeout <args>`, with an env -S value split
@@ -1497,6 +1506,8 @@ def split_prefix(words):
     goflags = []
     # GOTCHA: shlex leaves a bare `$` behind when nested quotes split `$(...)` apart.
     while words and (ENV_ASSIGN_RE.match(words[0]) or words[0] in TRANSPARENT or words[0] == "$"):
+        if words[0] == "command" and looks_up_command(words[1:]):
+            break
         wrapper = words.pop(0)
         prefix.append(wrapper)
         if wrapper.startswith("GOFLAGS="):

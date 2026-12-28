@@ -15,6 +15,10 @@ asks the Security framework. `/etc/ssl/cert.pem` is the bundle on macOS, and
 does not help - Go ignores it on macOS. **A tool with no such setting runs with
 the sandbox off.**
 
+**`xh` is not Go and fails the same way**, with `invalid peer certificate`
+and the same `OSStatus -26276`. Its setting is `--verify`, given the path of
+that bundle.
+
 **Never read a credential out to hand it to another client** that does work
 in the sandbox: that materialises a secret, and nothing needs it once the tool
 itself works.
