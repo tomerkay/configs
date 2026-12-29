@@ -171,7 +171,8 @@ top-level heading, in this order, below the title
 title names it:
 
 1. `# Overview` - what the plan does, in the bullets a CR's overview gives,
-   and the Given line: the plan's file, or the saved copy of a shape plan.
+   the Given line: the plan's file, or the saved copy of a shape plan, and
+   the Letters line.
 2. `# Design` - the table `code-review.md` gives, each row held against the
    planned design, each Work cell naming the part that carries the fix,
    as **T7**. There is no Implementation table: a plan has no lines.

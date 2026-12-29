@@ -10,11 +10,11 @@ the review is written.
 - **MUST HAVE** is 🔴 and 🟠. It blocks the merge: I fix it now, or I don't ship. One that is a soft blocker I may also merge past on my word; "Hard and soft merge blockers" in `code-review.md` says which.
 - **NICE TO HAVE** is 🟡 and ⚪. I ship without it, and fixing it is my call.
 
-Nothing moves between the two: no promotion, no demotion, no bracket that makes a 🟡 block or lets a 🟠 through - only my word lets a 🟠 through, and only on a soft blocker. A finding is headed by its colour, its tag's word - BUG, RISK, QUALITY or NIT, as in `#### ⚪ NIT: <claim>` - and its claim, so its heading alone says whether it blocks:
+Nothing moves between the two: no promotion, no demotion, no bracket that makes a 🟡 block or lets a 🟠 through - only my word lets a 🟠 through, and only on a soft blocker. A finding is headed by its number, its colour, its tag's word - BUG, RISK, QUALITY or NIT, as in `#### F4 · ⚪ NIT: <claim>` - and its claim, so its heading alone says whether it blocks:
 
 ```
-#### 🔴 BUG: <one-line claim>
-#### 🟡 QUALITY: <one-line claim>
+#### F1 · 🔴 BUG: <one-line claim>
+#### F2 · 🟡 QUALITY: <one-line claim>
 ```
 
 A wall of findings where I can't tell the colours apart is a useless review, however thorough.
@@ -27,7 +27,7 @@ The four colours, the bar each one sets and how one is picked are
 **🧪 UNTESTED, the finding with no colour, is `severity.md`'s**, with its `Test 🧪` Profile. In a CR it marks a claim the commit rests on whose check is a run you cannot make yourself - "Rules that keep the tags honest" says which runs. It is neither MUST HAVE nor NICE TO HAVE: it comes after the 🔴 and 🟠 findings, and has a call of its own, `🧪 Needs test`. The 🟠 a doubt you can name gets instead is headed 🟠 RISK (UNVERIFIED).
 
 ```
-#### 🧪 UNTESTED: <the claim only a run proves>
+#### F3 · 🧪 UNTESTED: <the claim only a run proves>
 ```
 
 A departure from `clean-code.md` keeps the colour the checklist below gives it.
@@ -35,13 +35,13 @@ A departure from `clean-code.md` keeps the colour the checklist below gives it.
 **Who introduced it does not change the colour, and only sometimes where it goes:**
 
 - **The branch introduced it** - blame it, never guess: a finding on that commit, whatever the colour and whatever it touches.
-- **It is pre-existing and stops what the branch delivers from working well**: a finding on the commit that should carry the fix, headed `#### 🟠 RISK [pre-existing; <what of the branch it breaks>]: <claim>`, so nobody looks for it in that commit's diff. It blocks, whoever wrote the bug.
+- **It is pre-existing and stops what the branch delivers from working well**: a finding on the commit that should carry the fix, headed `#### F5 · 🟠 RISK [pre-existing; <what of the branch it breaks>]: <claim>`, so nobody looks for it in that commit's diff. It blocks, whoever wrote the bug.
 - **It is pre-existing and the branch does not depend on it**: 🎣 bycatch, see "The bycatch table" in `code-review.md`.
 
 ### Rules that keep the tags honest
 
 - **No severity inflation.** If you cannot write the concrete failure scenario, it is not a 🔴 BUG - downgrade it: to 🟠 RISK while you can still name the trigger condition, to 🟡 only when you can name neither.
-- **No severity deflation.** Never bury a 🔴 inside a nit list and never soften it ("might be worth considering..."). If it's broken, the first words are "🔴 **BUG**:".
+- **No severity deflation.** Never bury a 🔴 inside a nit list and never soften it ("might be worth considering..."). If it's broken, the first words after its number are "🔴 **BUG**:".
 - **Verify before tagging 🔴.** Read the code path, grep the callers, check HEAD. If you couldn't verify, tag it **🔴 BUG (UNVERIFIED)** and state exactly what you couldn't check.
 - **✅ Ship it, 🪓 Split, 📝 Reword and 📭 Missing description need executed evidence, not reasoning.** Every runtime claim a commit's correctness rests on - a path resolving, a command working, a permission rule firing, a script running from another directory - is proven by running or rendering it before the commit's call is written, and the review names the command that proved it. "The docs say so" is a reason to expect it works, not proof that it does. A command that changes state is proven by its dry run or render, or handed to me to run - never run to prove it.
   **Every test you can run yourself is run before the commit's call is written, as `assessment.md` says of a change - without asking and without reporting it as a finding - unless the CR was told to read the code only, as `separate-sessions.md` says: then it runs nothing - no test, build, render or dry run, wherever this standard orders one - and each claim that needs a run is a 🧪 UNTESTED finding, or a 🟠 RISK (UNVERIFIED) when the review has a doubt it can name, as below.** A local command, a render, a dry run, a script run from a scratch directory, a read against something already reachable: run it, and the review names the command and what it showed. **A run the writer, a goal run or CI already passed on the exact code under review is read, never run again**: `recorded-runs.md` says when a recorded run counts, and which runs no writer makes, so the review still runs them itself. A run is left to me only when its proof genuinely needs me: something only I can supply (a cluster, a machine, a credential, a setting), a command that would change state with no dry run, or a test long or costly enough that it is worth my decision. What the claim becomes depends on what you found when you traced it:

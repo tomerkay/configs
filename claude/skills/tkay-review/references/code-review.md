@@ -105,7 +105,12 @@ same with the spec closed.
 from 1 in its section**, so a reply names a row and nothing else: each
 section gives its letters, those of `code-review-cases.md` included, and
 **SC** numbers the section calls the
-CR ends with. **B** goes on from the session's count of bycatch.
+CR ends with. **B** goes on from the session's count of bycatch, and
+**F**, a finding, counts through the whole review, never again from 1 in
+the next commit, so **F3** is one finding wherever it is named.
+
+**No letter is made up**: a review numbers its rows and findings with the
+letters this standard gives, even when its scope is cut to one question.
 
 A CR written here anyway, after the question `separate-sessions.md` asks,
 opens with the ⚠️ line it gives, above everything else.
@@ -364,7 +369,7 @@ counts it.
 Each commit's review sits under `## In detail`, headed `### C<n> · Commit <n> of <total>: <its subject line>`, so its number is the one the In short table and every Work cell give it. Its call, its Findings and its Profiles are its In short row's, and are never written again here. It holds two things, in this order:
 
 - **1.** **The `Checked:` line**, always: what the review read, ran or traced on this commit, and what each showed - the tests by name and whether they passed, the callers grepped, the writers listed. It is the proof that a commit with no finding was looked at, so it says what was checked, never that correctness is proven. A commit with no finding is its heading and this line alone, with the question of a 🙋 under it when it carries one.
-- **2.** **One `####` heading per finding**, worst first - 🔴, 🟠, 🧪, 🟡, ⚪ - its tag's emoji and word, then its claim: `#### 🔴 BUG: <one-line claim>`. Under it, a list item per label, in this order, by its tag:
+- **2.** **One `####` heading per finding**, worst first - 🔴, 🟠, 🧪, 🟡, ⚪ - its number, its tag's emoji and word, then its claim: `#### F<n> · 🔴 BUG: <one-line claim>`. The numbers follow the order the findings stand in the file. Under it, a list item per label, in this order, by its tag:
 
 | # | Tag | Its labels |
 |---|---|---|
@@ -400,6 +405,8 @@ and the branch by its full name:
 - **2.** <the next thing they get>
 
 **Given:** <each source, one per line, or "the branch only - no spec">
+
+**Letters:** **F** is a finding, a problem this review found · **TD** is a To do row · <each other letter the review uses, the same way>
 ```
 
 - **The title names the repo, never the folder the review ran in.** The
@@ -420,6 +427,9 @@ and the branch by its full name:
   "nothing to check in it". Whether it
   runs tests, and what it was not handed, are asked before the review
   starts, as `separate-sessions.md` says.
+- **Letters** says in a few plain words what each letter in front of a
+  number stands for, for a reader who has never seen this standard: every
+  letter the review uses, and none it does not.
 
 ### The changes — after the overview, every CR
 
@@ -813,9 +823,9 @@ what does not.
 
 | # | What to do | Where | Findings | Call | Fix Profile | Blocker |
 |---|---|---|---|---|---|---|
-| **TD1** | decide: <the question> | **C1** (A2) | 🟠 1 · 🙋 1 | 🙋 Your call | **Evidence:** <level> · **Size:** <size> · **Difficulty:** <difficulty> | ⛔ Hard: decision |
-| **TD2** | <what the fix does> | **C3** (G2, IN1) | 🔴 1 | 🔧 Fix (product code) | ... | ⛔ Hard: code |
-| **TD3** | run <the run> on the branch | **C2** (HA1) | 🧪 1 | 🧪 Run | ... | 🚧 Soft: untested |
+| **TD1** | decide: <the question> | **C1**, **F2** (A2) | 🟠 1 · 🙋 1 | 🙋 Your call | **Evidence:** <level> · **Size:** <size> · **Difficulty:** <difficulty> | ⛔ Hard: decision |
+| **TD2** | <what the fix does> | **C3**, **F4** (G2, IN1) | 🔴 1 | 🔧 Fix (product code) | ... | ⛔ Hard: code |
+| **TD3** | run <the run> on the branch | **C2**, **F3** (HA1) | 🧪 1 | 🧪 Run | ... | 🚧 Soft: untested |
 
 ## Optional
 
@@ -876,8 +886,9 @@ it, so it is fixed, run or asked.
 - **#** - **TD1**, **TD2** down both tables in one count: within each,
   🙋 rows first.
 - **Where** - the commit, the seam finding, the bycatch row or "new
-  commit" that carries the work, and in brackets the rows of the sections
-  above it closes. The colour is the Findings cell's, never repeated here.
+  commit" that carries the work, then each finding it settles by its
+  **F<n>**, and in brackets the rows of the sections above it closes. The
+  colour is the Findings cell's, never repeated here.
 - **Findings** - the marks of what the row closes: the colours, 🧪 and 🙋
   of its findings, or ⏳ for work not built.
 - **Call** - who acts, and how:
@@ -977,7 +988,7 @@ One commit's review, as it sits under `## In detail`:
 
 **Checked:** traced `validate_all()` into the new lookup; ran `test_lookup` and `test_validate_all`, both pass; grepped every caller of `lookup()`: each builds the key the same way.
 
-#### 🔴 BUG: blacklist lookup crashes on an empty pod list
+#### F1 · 🔴 BUG: blacklist lookup crashes on an empty pod list
 
 - **Where:** `validator/hash.py:88`, `pods[0].name` runs before the empty check
 - **Fails when:** the gateway returns zero pods, which happens on every cluster cold start.
@@ -985,7 +996,7 @@ One commit's review, as it sits under `## In detail`:
 - **Traced:** from `validate_all()` at `validator/hash.py:40`; nothing guards the call.
 - **Fix:** return early on an empty list, before the first index.
 
-#### 🟠 RISK: the failure metric never fires on the timeout path
+#### F2 · 🟠 RISK: the failure metric never fires on the timeout path
 
 - **Where:** `validator/hash.py:123`, logs "pod failed" and never calls `record_failure()`
 - **Triggers when:** a pod times out, the most common real failure.
@@ -993,7 +1004,7 @@ One commit's review, as it sits under `## In detail`:
 - **Traced:** read both failure paths; only the error path calls `record_failure()`.
 - **Fix:** call `record_failure()` before the log on the timeout path.
 
-#### 🟡 QUALITY: the message claims a 50% speed-up nothing backs
+#### F3 · 🟡 QUALITY: the message claims a 50% speed-up nothing backs
 
 - **Where:** the commit message, "Reduce validation time by 50%"
 - **Why:** the diff swaps hashX for hashY, and nothing in it or in the message measures the time.

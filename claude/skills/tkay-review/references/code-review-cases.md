@@ -156,6 +156,11 @@ same for the commit in its place in the earlier CR's In short table.
 **A ping-pong handed with the earlier review is read as "Was it fixed?"
 says.**
 
+**A carried finding keeps its F<n>**, and a new one takes the next free
+number after the earlier review's last, so a number names one finding in
+both reviews. When the earlier review numbered none, the count starts at
+**F1**.
+
 **What is carried is the findings; the call is decided again.** A commit
 judged on its own does not change, but the branch around it does: a later
 commit that fixes its 🔴 or 🟠 turns its call to 👌 Fixed later (by
