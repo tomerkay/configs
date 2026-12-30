@@ -212,8 +212,8 @@ def written_paths(code, argv):
             yield [argv[n]] if known else None
         elif NAME_RE.fullmatch(target):
             assigned = re.findall(
-                rf"""(?m)(?:^|;)\s*{target}\s*=\s*(?:Path\(\s*)?["']([^"'\n{{}}]+)["']"""
-                r"""\s*\)?\s*(?=;|$)""",
+                rf"""(?m)(?:^|;)\s*{target}\s*=\s*(?:(?:pathlib\.)?Path\(\s*)?"""
+                r"""["']([^"'\n{}]+)["']\s*\)?\s*(?=;|$)""",
                 code)
             yield assigned or None
         else:
@@ -485,6 +485,15 @@ def selftest():
             ("write_text on a name assigned a repo Path",
              f"python3 - <<'EOF'\nfrom pathlib import Path\np = Path(\"{repo}/f\")\n"
              "p.write_text(\"x\")\nEOF", outside, {"python"}),
+            ("write_text on a name assigned a repo pathlib.Path",
+             f"python3 - <<'EOF'\nimport pathlib\np = pathlib.Path(\"{repo}/f\")\n"
+             "p.write_text(\"x\")\nEOF", outside, {"python"}),
+            ("write_text on a name assigned a pathlib.Path outside, run in a repo",
+             f"python3 - <<'EOF'\nimport pathlib\np = pathlib.Path(\"{outside}/f\")\n"
+             "p.write_text(\"x\")\nEOF", repo, set()),
+            ("write_text on a pathlib.Path of a string outside, run in a repo",
+             f"python3 - <<'EOF'\nimport pathlib\npathlib.Path(\"{outside}/f\")"
+             ".write_text(\"x\")\nEOF", repo, set()),
             ("-c script writing to an argument outside, run in a repo",
              f"python3 -c 'import sys; open(sys.argv[1], \"w\").write(\"x\")' {outside}/o.yaml",
              repo, set()),
@@ -534,9 +543,6 @@ def selftest():
             ("spelling: a comment after the assigned path",
              f"python3 - <<'EOF'\np = \"{repo}/f\"  # the file\n"
              "open(p, \"w\").write(\"x\")\nEOF", outside, set()),
-            ("spelling: a pathlib.Path assignment",
-             f"python3 - <<'EOF'\nimport pathlib\np = pathlib.Path(\"{repo}/f\")\n"
-             "p.write_text(\"x\")\nEOF", outside, set()),
             ("spelling: Path(name).write_text",
              f"python3 - <<'EOF'\nfrom pathlib import Path\np = \"{repo}/f\"\n"
              "Path(p).write_text(\"x\")\nEOF", outside, set()),

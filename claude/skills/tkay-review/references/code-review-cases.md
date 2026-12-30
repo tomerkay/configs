@@ -8,9 +8,9 @@ standard each case changes.
 **A CR over more than one repo is one CR in one file**, with every section
 of "The CR's sections" in `code-review.md` in its order, and **each section split by repo**.
 Right under a section's heading - or, in `# Commits` and `# To do`, under
-each of their own subheadings, `## In short`, `## In detail`,
-`## Before it merges` and `## Optional` - come its parts, one heading
-level below it:
+each of their own subheadings: `## In short` and `## In detail`, and in
+To do's In short `### Before it merges` and `### Optional` - come its
+parts, one heading level below it:
 
 - **1.** **`Across repos`** - only what needs more than one repo to hold
   or to fix: a goal the repos meet together, a rule broken between them,
@@ -29,7 +29,8 @@ than one repo, otherwise its repo's part, never both.
   the repos.
 - **Under `## In detail`, a commit's review sits one level down** inside
   its repo's part: every heading "Mandatory output shape per commit" in
-  `code-review.md` gives it takes one `#` more.
+  `code-review.md` gives it takes one `#` more, and so does a To do
+  entry's.
 
 **Numbers run through the whole section, across its parts**, so a number
 names one row with no repo tag - the changes, the goals and the To do
@@ -88,7 +89,7 @@ orders.
 
 **SM** and **VM** rows take the calls of a row of a spec table. **A seam
 finding's To do row** goes in the part of the repo that makes the fix,
-with **SF<n>** in its Where cell, or in `Across repos` when the fix spans
+with **SF<n>** on its Details line, or in `Across repos` when the fix spans
 two repos. **SF1** goes in the Work cell of the change row the fix lands
 in, beside its commits, and from there counts exactly as the same finding
 on one of those commits would: it moves the row's Findings and call,
@@ -229,9 +230,10 @@ earlier CR's To do, each row with what became of it.
 | **TD3** | <what the new commit adds> | new commit (G3) | ⏳ 1 | ❌ Still open (no commit adds it) |
 ```
 
-- **#**, **What was to do**, **Where** and **Findings** are the earlier
-  row's, as it was written: Findings is what the row had, not what is
-  open now.
+- **#**, **What was to do** and **Findings** are the earlier row's, as it
+  was written: Findings is what the row had, not what is open now.
+- **Where** is the commit, or the "new commit", on the Details line of the
+  row's entry, with the rows it closes in brackets.
 - **Call** - one of four: **✅ Done (<the commit>)**, the fix is in and what
   it answered now holds; **❌ Still open (<why>)**; **🙋 Answered (<the
   decision and its commit>)**; **🧪 Ran (<the result and its log>)**, and

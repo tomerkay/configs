@@ -8,6 +8,10 @@ in the later command shows the move.
 
 - **Most tools take the directory as a flag**: `git -C <dir>`,
   `make -C <dir>`, `npm --prefix <dir>`, `uv --directory <dir>`.
+- **The program's name is never put in a variable to shorten the line**:
+  after `G="git -C <dir>"; $G show`, a hook or a permission rule reads
+  `$G`, cannot tell that it is a read, and prompts. Write `git -C <dir>`
+  out each time.
 - **A tool that only runs from its own directory gets a subshell**:
   `(cd <dir> && <cmd>)` keeps the move inside that one command, and the
   next command starts where this one did.

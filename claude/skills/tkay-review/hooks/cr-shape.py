@@ -26,7 +26,8 @@ Changes and Summary are held to their table even when written in an older shape:
 A blocked reply is returned once: on the retry `stop_hook_active` is set and the hook stays
 quiet, so it can never hold the session in a loop. With `--write` it checks a review's file
 as the Write or the Edit tool leaves it - `cr-<n>.md`, `plan-review-<n>.md` or
-`doc-review-<n>.md` - since chat shows only part of a review: a Write from the content its call
+`doc-review-<n>.md` - since chat shows only part of a review, and there each To do row must also
+have its entry under In detail, headed with the row's own words: a Write from the content its call
 carries, and an Edit, whose call carries only the changed lines, from the file itself, the one
 file it reads. A fix made through the shell goes unchecked, so a send-back says to fix the
 file with Edit. The file stays written, so a check that misfires never stops a review from
@@ -68,11 +69,9 @@ TABLES = {
                        False),
     "In short": ("| # | What the commit does | Findings | Call | Blocker |", "C", True),
     "🎣 Bycatch": ("| # | What the bycatch is | Findings | Call |", "B", True),
-    "Before it merges": ("| # | What to do | Where | Findings | Call | Fix Profile | Blocker |",
-                         "TD", False),
-    "Before it is built": ("| # | What to do | Where | Findings | Call | Fix Profile | Blocker |",
-                           "TD", False),
-    "Optional": ("| # | What to do | Where | Findings | Call | Fix Profile |", "TD", False),
+    "Before it merges": ("| # | What to do | Findings | Call | Blocker |", "TD", False),
+    "Before it is built": ("| # | What to do | Findings | Call | Blocker |", "TD", False),
+    "Optional": ("| # | What to do | Findings | Call |", "TD", False),
     "Was it fixed": ("| # | What was to do | Where | Findings | Call |", "TD", False),
     "Summary": ("| # | Section | Findings | Call | Blocker |", "SC", False),
     "Seams": ("| # | Between | The promise | How we know | Work | Findings | Call | Blocker |", "SM",
@@ -113,6 +112,9 @@ HEADING_RE = re.compile(r"^(#{1,4}) (.+?)\s*$")
 # below it: a table under one is held as the section's own.
 PART_RE = re.compile(r"^(Across repos|Repo \S.*)$")
 SEPARATOR_RE = re.compile(r"^\|[\s|:-]+\|$")
+# A To do row, and the heading of the entry that explains it under In detail.
+TODO_ROW_RE = re.compile(r"^\|\s*\*\*(TD\d+)\*\*\s*\| ([^|]+?)\s*\|")
+TODO_ENTRY_RE = re.compile(r"^#{3,4} (TD\d+) · (.+?)\s*$")
 REVIEW_FILE_RE = re.compile(r"^(cr|plan-review|doc-review)-\d+\.md$")
 
 
@@ -221,6 +223,25 @@ def table_problems(lines):
     return found
 
 
+def todo_entry_problems(lines):
+    """Each row of a review file's To do with no entry of its own words under In detail. Only
+    a file is held to it, since a reply may quote the tables alone."""
+    rows, entries, in_todo = {}, {}, False
+    for line in lines:
+        heading = HEADING_RE.match(line)
+        if heading and len(heading.group(1)) == 1:
+            in_todo = heading.group(2) == "To do"
+        if not in_todo:
+            continue
+        row, entry = TODO_ROW_RE.match(line.strip()), TODO_ENTRY_RE.match(line)
+        if row:
+            rows[row.group(1)] = row.group(2)
+        elif entry:
+            entries[entry.group(1)] = entry.group(2)
+    return [f"{number} has no entry under To do's In detail headed `### {number} · {title}`"
+            for number, title in rows.items() if entries.get(number) != title]
+
+
 def problems(text):
     found = []
     lines = frame.prose_lines(text)
@@ -241,7 +262,7 @@ def write_reason(payload):
     content = tool_input.get("content") if tool == "Write" else edited_file(path)
     if not isinstance(content, str):
         return None
-    found = problems(content)
+    found = problems(content) + todo_entry_problems(frame.prose_lines(content))
     if not found:
         return None
     return (f"The review file {path} breaks {STANDARD}: " + "; ".join(found)
@@ -283,8 +304,17 @@ def selftest():
                     "|---|---|---|---|---|---|---|\n")
     rule_header = ("| # | Rule | How we know | Work | Findings | Call | Blocker |\n"
                    "|---|---|---|---|---|---|---|\n")
-    todo_header = ("| # | What to do | Where | Findings | Call | Fix Profile | Blocker |\n"
-                   "|---|---|---|---|---|---|---|\n")
+    todo_header = ("| # | What to do | Findings | Call | Blocker |\n"
+                   "|---|---|---|---|---|\n")
+    old_todo_header = ("| # | What to do | Where | Findings | Call | Fix Profile | Blocker |\n"
+                       "|---|---|---|---|---|---|---|\n")
+    todo = (f"# To do\n\n## In short\n\n### Before it merges\n\n{todo_header}"
+            "| **TD1** | Stop retries | 🔴 1 | 🔧 Fix | ⛔ Hard: code |\n\n"
+            "### Optional\n\n| # | What to do | Findings | Call |\n|---|---|---|---|\n"
+            "| **TD2** | Rename a flag | ⚪ 1 | 🔧 Fix (rename) |\n\n"
+            "## In detail\n\n### TD1 · Stop retries\n\n- **Why it matters:** they pile up.\n"
+            "- **Details:** **F1** in **C3** · **Evidence:** CONFIDENT · **Size:** small · "
+            "**Difficulty:** easy\n\n### TD2 · Rename a flag\n\n- **Why it matters:** x\n")
     changes_table = ("| # | What the change does | What it costs | Work | Findings | Call | Blocker |\n"
                      "|---|---|---|---|---|---|---|\n"
                      "| **CH1** | caps retries | none | **C1**, **C2** | 🔴 1 | 🔧 Needs fixes (**C2**) | "
@@ -444,21 +474,24 @@ def selftest():
          f"# Goals\n\n{goals_header}"
          "| | users see no error | the retry test | **C2** | ✨ Gucci | ✅ Met | - |\n", True),
         ("the To do tables in shape",
-         f"# To do\n\n## Before it merges\n\n{todo_header}"
-         "| **TD1** | stop retries | **C3** | 🔴 1 | 🔧 Fix | x | ⛔ Hard: code |\n\n"
-         "## Optional\n\n| # | What to do | Where | Findings | Call | Fix Profile |\n"
-         "|---|---|---|---|---|---|\n| **TD2** | rename | **C3** | ⚪ 1 | 🔧 Fix (rename) | x |\n", False),
+         todo, False),
+        ("a To do table with the old Where and Fix Profile columns",
+         f"# To do\n\n## Before it merges\n\n{old_todo_header}"
+         "| **TD1** | stop retries | **C3** | 🔴 1 | 🔧 Fix | x | ⛔ Hard: code |\n", True),
+        ("the In short of To do is not held to the commits' table",
+         f"# To do\n\n## In short\n\n### Before it merges\n\n{todo_header}"
+         "| **TD1** | stop retries | 🔴 1 | 🔧 Fix | - |\n", True),
         ("a To do table with the old Who column",
          "## Before it merges\n\n| # | What to do | Where | Who | Fix Profile | Blocker |\n"
          "|---|---|---|---|---|---|\n| **TD1** | stop retries | **C3** | 🔧 Fix | x | ⛔ Hard: code |\n",
          True),
         ("a Before it merges table whose Blocker is not the last column",
-         "## Before it merges\n\n| # | What to do | Where | Findings | Call | Blocker | Fix Profile |\n"
-         "|---|---|---|---|---|---|---|\n"
-         "| **TD1** | stop retries | **C3** | 🔴 1 | 🔧 Fix | ⛔ Hard: code | x |\n", True),
+         "## Before it merges\n\n| # | What to do | Findings | Blocker | Call |\n"
+         "|---|---|---|---|---|\n"
+         "| **TD1** | stop retries | 🔴 1 | ⛔ Hard: code | 🔧 Fix |\n", True),
         ("an Optional table with a Blocker column",
-         "## Optional\n\n| # | What to do | Where | Findings | Call | Fix Profile | Blocker |\n"
-         "|---|---|---|---|---|---|---|\n| **TD2** | rename | **C3** | ⚪ 1 | 🔧 Fix | x | - |\n", True),
+         "## Optional\n\n| # | What to do | Findings | Call | Blocker |\n"
+         "|---|---|---|---|---|\n| **TD2** | rename | ⚪ 1 | 🔧 Fix | - |\n", True),
         ("the Was it fixed table in shape",
          "# Was it fixed\n\n| # | What was to do | Where | Findings | Call |\n|---|---|---|---|---|\n"
          "| **TD1** | stop retries | **C3** | 🔴 1 | ✅ Done (**C6**) |\n", False),
@@ -499,7 +532,7 @@ def selftest():
          "|---|---|---|---|---|\n| **C1.a** | a fix | ✨ Gucci | ✅ Ship it | - |\n", True),
         ("a plan review's Before it is built table in shape",
          f"## Before it is built\n\n{todo_header}"
-         "| **TD1** | one source | **T7** | 🟠 1 | 🔧 Fix (plan) | x | ⛔ Hard: design |\n", False),
+         "| **TD1** | one source | 🟠 1 | 🔧 Fix (plan) | ⛔ Hard: design |\n", False),
         ("a Summary table that is not a CR's is left alone",
          "## Summary\n\n| # | What changed | Where |\n|---|---|---|\n| 1 | a hook | x |\n", False),
         ("an empty section's line is no table", "# Incidents\n\nThe spec states no incidents.\n",
@@ -549,11 +582,11 @@ def selftest():
          f"## Repo b\n\n{goals_header}"
          "| **G2** | y | read | **C2** | ✨ Gucci | ✅ Met | - |\n", False),
         ("a To do row under a repo's part inside Before it merges is held",
-         f"## Before it merges\n\n### Repo a\n\n{todo_header}"
-         "| 1 | fix it | **C1** | 🔴 1 | 🔧 Fix | x | ⛔ Hard: code |\n", True),
+         f"### Before it merges\n\n#### Repo a\n\n{todo_header}"
+         "| 1 | fix it | 🔴 1 | 🔧 Fix | ⛔ Hard: code |\n", True),
         ("a Before it merges table under any other heading is still held",
          f"# To do\n\n## Repo a\n\n### Before it merges\n\n{todo_header}"
-         "| 1 | fix it | **C1** | 🔴 1 | 🔧 Fix | x | ⛔ Hard: code |\n", True),
+         "| 1 | fix it | 🔴 1 | 🔧 Fix | ⛔ Hard: code |\n", True),
         ("a table under another heading inside a CR section is left alone",
          "# Goals\n\n## Notes\n\n| # | Fabric | Width |\n|---|---|---|\n| 1 | linen | 2 cm |\n",
          False),
@@ -598,6 +631,17 @@ def selftest():
         ("an Edit of a review file that cannot be read is left alone",
          write("/s/cr-3.md", "x", "Edit", "new_string"), False),
         ("another tool is left alone", write("/s/cr-3.md", bad_table, "Read"), False),
+        ("a file whose every To do row has its entry passes", write("/s/cr-3.md", todo), False),
+        ("a To do row with no entry goes back",
+         write("/s/cr-3.md", todo.split("### TD2 ·")[0]), True),
+        ("an entry whose title is not its row's goes back",
+         write("/s/cr-3.md", todo.replace("### TD1 · Stop retries", "### TD1 · Retries")), True),
+        ("an entry a level down, under a repo's part, counts",
+         write("/s/cr-3.md", todo.replace("### TD", "#### TD")), False),
+        ("a TD row outside To do needs no entry",
+         write("/s/cr-3.md", "# Was it fixed\n\n| # | What was to do | Where | Findings | Call |\n"
+               "|---|---|---|---|---|\n| **TD1** | stop retries | **C3** | 🔴 1 | ✅ Done (**C6**) |\n"),
+         False),
     ]:
         if bool(write_reason(payload)) != expect_reason:
             ok = False

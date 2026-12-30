@@ -13,10 +13,12 @@ hooks:
 **Read `references/code-review.md` before writing a single finding.** It is
 the standard for how a review is written: what blocks the merge, the CR's
 sections from the overview to the To do list, and the shape of a commit's
-review. Two files beside it complete it.
+review. Three files beside it complete it.
 **`references/code-review-grading.md` is read before the code, in every
 review**: it says what a finding is, how bad each one is and what to
-inspect. **`references/code-review-cases.md` is read when one of its cases
+inspect. **`references/code-review-todo.md` is read in every review too**:
+it says what To do holds, and how each row is written so that I can read
+it on its own. **`references/code-review-cases.md` is read when one of its cases
 comes up**: a CR over several repos, what a CR on an MR link may and may
 not do, a repeat CR, and a CR after an earlier one's
 fixes.
@@ -37,6 +39,7 @@ skill's own `references/` so it works installed alone:
 | Read | For |
 |---|---|
 | `references/code-review-grading.md` | every review, before the code is read: how a finding is graded, the rules that keep the grades honest, the checks of the docs in a change, and what to inspect |
+| `references/code-review-todo.md` | every review: what the To do section holds, its two tables, and the plain-words entry each row gets |
 | `references/code-review-cases.md` | only a CR over several repos, a CR asked for on a link, a repeat CR or a CR after an earlier one's fixes: what each case changes |
 | `references/separate-sessions.md` | when a review stops for a question because this session wrote the work or loaded a standard for writing it, when work stops because it wrote a review or loaded a standard for reviewing it, the questions asked before a CR starts, and the fresh-agent review offered once the work is finished |
 | `references/clean-code.md` | every review but a doc review: what clean code is - every code finding is a departure from it |

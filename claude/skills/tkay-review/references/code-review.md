@@ -9,7 +9,8 @@ to report one.
 every review**: it says how a finding is graded and what to inspect.
 **`code-review-cases.md` is read when one of its cases applies**: a CR
 over several repos, a CR asked for on a link, a repeat
-CR, or a CR after an earlier one's fixes.
+CR, or a CR after an earlier one's fixes. **`code-review-todo.md` is read
+in every review**: it says what To do holds and how it is written.
 
 ## How I Want Code Reviews Done
 
@@ -68,8 +69,8 @@ branch and whatever it was given:**
    detail`, each commit's review; see "The commits".
 7. `# 🎣 Bycatch` - what the review turned up on the way; see "The bycatch
    table".
-8. `# To do` - every piece of work the CR asks for, in `## Before it merges`
-   and `## Optional`; see "To do".
+8. `# To do` - every piece of work the CR asks for, `## In short`, then
+   `## In detail`; see "To do".
 9. `# Summary` - the section calls, the branch call, and the 🏓 line when
    To do holds a row; see "The ending".
 
@@ -808,7 +809,8 @@ beside this file, which also says which rows of the session's bycatch file
 the table carries as well; it sits under its own `# 🎣 Bycatch` heading. A
 repeat CR keeps a carried row's number and gives a new row the next free
 one. 🔧 Add fix is a new commit on this branch, once I ask for it - by
-name, or by handing the CR over to be fixed, as "To do" says which.
+name, or by handing the CR over to be fixed, as "What it holds" in
+`code-review-todo.md` says which.
 
 **A problem the branch already fixes is not bycatch.** Its fix is part of
 the commit that carries it - a commit of its own, or a fix another commit
@@ -821,110 +823,10 @@ rows left keep their numbers.
 
 ### To do — before the summary, every CR
 
-**Every piece of work the CR asks for, in one section.** A row says what
-to do and points to where its detail lives; it never repeats the fix a
-finding writes out. The section has two tables: what holds the merge, and
-what does not.
-
-```
-# To do
-
-## Before it merges
-
-| # | What to do | Where | Findings | Call | Fix Profile | Blocker |
-|---|---|---|---|---|---|---|
-| **TD1** | decide: <the question> | **C1**, **F2** (A2) | 🟠 1 · 🙋 1 | 🙋 Your call | **Evidence:** <level> · **Size:** <size> · **Difficulty:** <difficulty> | ⛔ Hard: decision |
-| **TD2** | <what the fix does> | **C3**, **F4** (G2, IN1) | 🔴 1 | 🔧 Fix (product code) | ... | ⛔ Hard: code |
-| **TD3** | run <the run> on the branch | **C2**, **F3** (HA1) | 🧪 1 | 🧪 Run | ... | 🚧 Soft: untested |
-
-## Optional
-
-| # | What to do | Where | Findings | Call | Fix Profile |
-|---|---|---|---|---|---|
-| **TD4** | <a bycatch fix> | **B1** | 🟡 1 | 🔧 Fix (docs) | ... |
-```
-
-- **Before it merges** holds every row that holds the merge: a 🔴 or 🟠, a
-  row not built, a run, a decision a 🙋 marks. With none, it is
-  one line: "Nothing blocks the merge." A bycatch row never holds the merge, whatever its
-  colour: it goes under
-  Optional, a 🙋 Your call row included, and Optional is worked through
-  like the rest, as "What it holds" below says.
-- **Optional** holds the rest. With none, it is one line: "Nothing
-  optional."
-
-**When a prompt asks for each To do row marked blocking, optional or
-needing a decision, these tables are those marks, and the review says
-so in one line above its To do**: a row under Before
-it merges is blocking, a row under Optional is optional, and a row whose
-Call is 🙋 Your call needs a decision, in either table. Nothing is added
-to a row.
-
-**What it holds** is exactly what a session handed the CR to fix does:
-
-- **1.** every 🔴 and 🟠 finding, and every 🙋 with no finding beside it as
-  a 🙋 Your call row, its Fix Profile `-`: for a ⚖️ Close call change,
-  "keep it or drop it?";
-- **2.** every row of a spec table that is not built yet, as a new commit;
-- **3.** every 🧪 UNTESTED finding, as its run - a 🧪 Run row when its
-  Test Profile's Size is small or medium and it needs nothing only I
-  have, a 🙋 Your call row otherwise;
-- **4.** every 🟡 and ⚪ finding whose fix is cheap, but a fix that
-  rewrites history, which stays on the Git row;
-- **5.** every bycatch row whose call is 🔧 Add fix: a 🔧 Fix row when
-  its fix's Evidence is at least LIKELY, its Difficulty easy or super
-  easy and its Size medium or less; a 🙋 Your call row, "fix it now or
-  leave it?", for every other - a large or hard one is always mine;
-  and every bycatch row whose call is 🧪 Run it, as item 3 gives the run
-  of a 🧪 finding;
-- **6.** every ⏸ Leave for now row whose fix is cheap, and every ⏸ Leave
-  for now 🧪 row whose check is cheap, as a 🧪 Run row.
-
-**A fix is cheap when its Fix Profile reads super easy, or small and easy,
-and its Evidence is at least CONFIDENT.** A NICE TO HAVE or ⏸ Leave for
-now fix the review only believes would work - LIKELY or below - is not
-cheap, however small. A 🔧 Add fix has the bar of item 5. **A check is
-cheap when its `Test 🧪` Profile reads super easy, or small and easy, and
-it needs nothing only I have.**
-
-Anything optional beyond that - a 🟡 whose fix is medium, hard or not
-CONFIDENT, a ⏸ Leave for now that is not cheap - stays in its own
-section: not fixed, not asked about, and fixed only when I ask for it. A
-🔧 Add fix or a 🧪 Run it is never left that way: the reviewer recommends
-it, so it is fixed, run or asked.
-
-- **#** - **TD1**, **TD2** down both tables in one count: within each,
-  🙋 rows first.
-- **Where** - the commit, the seam finding, the bycatch row or "new
-  commit" that carries the work, then each finding it settles by its
-  **F<n>**, and in brackets the rows of the sections above it closes. The
-  colour is the Findings cell's, never repeated here.
-- **Findings** - the marks of what the row closes: the colours, 🧪 and 🙋
-  of its findings, or ⏳ for work not built.
-- **Call** - who acts, and how:
-  - **🔧 Fix** - a session changes the code, as the finding writes the fix
-    out, or writes the new commit the row names. Its bracket says what the
-    fix edits, read off the fix as the finding writes it: `(product code)`,
-    `(test code)`, `(rename)`, `(docs)`, or `(new commit)` for a row not
-    built yet;
-  - **🧪 Run** - a session runs what the 🧪 finding names and reports the
-    result, when the run is small or medium and needs nothing only I
-    have. A large run, or one that needs a cluster, a deploy or a
-    credential, is 🙋 Your call, with the exact command for me;
-  - **🙋 Your call** - a decision only I can make; the question and its
-    options are written out under the finding, as "The calls and Profiles
-    of a CR" says.
-- **A fix that needs a history rewrite is never a row.** A reword, a
-  squash or a split of a commit below HEAD, or a rebase onto a moved
-  base, stays where the review already says it: the commit's call, its
-  finding, and the Git row, **IM11**. The CR recommends it. That a branch
-  is behind its base is no finding; whether it needs a rebase to merge is
-  said on the Git row.
-- **Fix Profile** - the Evidence that the fix would work, and its Size and
-  Difficulty; for a run, Size says how long it takes, not how hard it is.
-- **Blocker** - under Before it merges only: what the row closes, as
-  "Hard and soft merge blockers" gives it. Optional has no Blocker
-  column, since its rows hold nothing.
+**Every piece of work the CR asks for, in one section I can read on its
+own**: `## In short`, a row per piece of work, then `## In detail`, each
+row in plain words. `code-review-todo.md`, beside this file, says what it
+holds and how it is written.
 
 ### The ending — after To do, every CR
 

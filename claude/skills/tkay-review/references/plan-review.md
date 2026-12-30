@@ -12,7 +12,8 @@ what to check, and a call that ends it, as Kubernetes runs its
 `plan-shape.md`, beside this file, is the plan template: a full plan is
 held to its sections, a shape plan to "The shape plan's headings" in it.
 The Findings and Call cells, the detail of each finding, the blockers and
-the Design, bycatch and To do tables are `code-review.md`'s, and the
+the Design and bycatch tables are `code-review.md`'s, the To do section
+is `code-review-todo.md`'s, and the
 colours, the 🧪 UNTESTED finding and "Rules that keep the tags honest" are
 `code-review-grading.md`'s; all hold here as written there, and this file
 says what changes when the thing judged is a plan instead of a branch.
@@ -188,9 +189,9 @@ title names it:
 4. `# 🎣 Bycatch` - the table `code-review.md` gives, for what the review
    turned up in the code it read that the plan neither changes nor depends
    on.
-5. `# To do` - as `code-review.md` gives it, with `## Before it is built` in
-   place of `## Before it merges`; a row that edits the plan reads
-   `🔧 Fix (plan)` in its Call cell.
+5. `# To do` - as `code-review-todo.md` gives it, with
+   `### Before it is built` in place of `### Before it merges`; a row that
+   edits the plan reads `🔧 Fix (plan)` in its Call cell.
 6. `# Summary` - the section calls table for Design and Against the plan
    template, then the
    plan's own row, **P1**, in a table of its own: the plan in a sentence,
