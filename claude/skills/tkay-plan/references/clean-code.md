@@ -173,6 +173,41 @@ one error is a finding.
 
 ---
 
+# No halfway state
+
+**When a change takes time to land, prefer to hold other changes until it
+has landed, over defining what each of them means while it is halfway.**
+Every action that can run during the change needs a second rule for that
+time, and the one nobody thought of leaves the state broken. Holding them is
+Fowler's [pessimistic offline
+lock](https://martinfowler.com/eaaCatalog/pessimisticOfflineLock.html): one
+long change at a time, so conflicts are avoided, not resolved.
+
+- **Refuse, never block.** The change in progress is recorded state, and
+  another change to what it touches gets an error that names it; no caller
+  waits.
+- **There is always a way out.** The change can run for hours or fail, so
+  cancelling it is always allowed, and landing, failing and cancelling each
+  lift the hold.
+- **Hold only what the change touches**, and name what the hold costs the
+  operator. Where that is too much, the halfway state stays, and what every
+  other action does during it is written down and tested.
+
+The case that taught it: groups of servers scale under one total, and the
+largest group weight sets the step every other group moves by. An upgrade
+can raise a weight, which takes effect only when its rollout ends.
+
+```
+❌ use the future step from the moment the upgrade is accepted: correct, but
+   every other action needs a second rule for "while the rollout runs"
+✅ refuse other changes to the total until the rollout ends or is cancelled
+```
+
+In a review, a halfway state other actions can meet is a finding, even one
+that cannot be avoided; how severe is judged for the case in hand.
+
+---
+
 # A check that reads state another process writes
 
 **A check that reads state another process writes, and then acts, is

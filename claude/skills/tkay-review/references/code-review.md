@@ -126,6 +126,8 @@ no 🟠 of the test rule in "Rules that keep the tags honest" in
 `code-review-grading.md`. A 🟡 of that rule can sit under ✅ Merge it, and
 the CR names each one. A "No test" 🟠
 I merge past on my word keeps the call below ✅ Merge it, named as waved.
+In a CR told to read the code only, the call rests on the read alone, and
+the overview's Tests line says so.
 
 **The Profiles.** In the row under a commit's In short row:
 
@@ -406,6 +408,8 @@ and the branch by its full name:
 
 **Given:** <each source, one per line, or "the branch only - no spec">
 
+- **Tests:** not run, as asked - every call here rests on reading the code
+
 **Letters:** **F** is a finding, a problem this review found · **TD** is a To do row · <each other letter the review uses, the same way>
 ```
 
@@ -427,6 +431,11 @@ and the branch by its full name:
   "nothing to check in it". Whether it
   runs tests, and what it was not handed, are asked before the review
   starts, as `separate-sessions.md` says.
+- **Tests** is there only in a CR told to read the code only, and is the
+  one place it says so, as "A CR told to read the code only" in
+  `code-review-grading.md` says. When it read recorded runs, the line
+  names them: "not run, as asked - the calls rest on reading the code and
+  on <n> recorded runs".
 - **Letters** says in a few plain words what each letter in front of a
   number stands for, for a reader who has never seen this standard: every
   letter the review uses, and none it does not.
@@ -593,6 +602,7 @@ standards - its usual colour and when a break of it blocks:
 | **DS12** | public names say what is true | A name means one thing, literally | 🟡 | a label or status value false for some case, not shipped yet |
 | **DS13** | a value someone must change without a build is a knob, and only that | Knobs | 🟡 | an operator will need to change the value during an incident, and only a new build can |
 | **DS14** | a check is judged by what writes what it reads | A check that reads state another process writes | 🟠 | always: a write between the check's read and the act can leave the act wrong for good |
+| **DS15** | no halfway state | same name | 🟡 / 🟠 | judged for the case: an action taken while a change is halfway can leave the state wrong, or the change has no way out |
 | **IM1** | no option, parameter or abstraction nobody asked for | Over-engineering | 🟡 | never, as **DS10** |
 | **IM2** | no value or logic written twice | One source of truth | 🟡 | as **DS11** |
 | **IM3** | internal names mean one thing, literally | A name means one thing, literally | 🟡 | never: only the next reader pays |

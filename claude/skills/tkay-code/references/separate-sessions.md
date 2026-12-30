@@ -93,12 +93,12 @@ never puts the review rules into this session.
   a session that cannot pick the model leaves "on <model>" out. The
   answers to the questions before a CR fill its tests, plan and spec
   lines. The agent writes the whole review and its file, and returns only
-  the parts that hold what I decide on, as the template lists them, with
-  the file's full path last. The session shows me exactly that, in the
-  order returned, with its own notes, marked as its own, above the path
-  line. It names the path as `deliverables.md` says, opening that line
-  with 📄 and a title unless it already opens with them, and leaves every
-  other line of the return as it is. Only a finding already fixed is shown
+  its summary, as the template says, with the file's full path last. The
+  session shows me exactly that and nothing beside it: no To do row, no
+  finding and no note of its own, until I ask for one. It names the
+  path as `deliverables.md` says, opening that line with 📄 and a title
+  unless it already opens with them, and leaves every other line of the
+  return as it is. Only a finding already fixed is shown
   another way, as below.
 
   **What it shows is set by the agent's return, never by the session's
@@ -106,8 +106,8 @@ never puts the review rules into this session.
   work would choose what I read first of its own review, and could
   soften it. The session quotes the return unchanged, never rewords it,
   and never edits the file. It opens the file only to print a part I ask
-  for, verbatim, or to act on a row the return left out; its context
-  holds the return, not the whole review.
+  for, verbatim, to quote what is not fixed, as below, or to work its
+  To do once I ask for the fixes; until then its context holds the return, not the whole review.
 
   **A finding the session fixed before I saw the review is shown as
   fixed, never as the return gives it.** By then the return judges work
@@ -118,9 +118,9 @@ never puts the review rules into this session.
   - one numbered line per fixed finding: its colour as the review gave
     it, what went wrong in plain words, the commit that fixed it, and the
     test or the run that shows it;
-  - quoted from the return, unchanged: every finding that is not fixed,
-    fixed in part or disputed, and every decision the review asks of me.
-    Leaving one of these out, or rewording it, is the softening the rule
+  - quoted from the review's file, unchanged: every finding that is not
+    fixed, fixed in part or disputed, and every decision the review asks
+    of me. Leaving one of these out, or rewording it, is the softening the rule
     above stops.
 
   The case that taught it: a session fixed five findings and then showed
@@ -128,7 +128,7 @@ never puts the review rules into this session.
   push, and I could not tell which of the two held.
 
   **A note of the session's never argues away, by assertion, a way the
-  work can go wrong that the return names** - as a finding, a cost or a
+  work can go wrong that the review names** - as a finding, a cost or a
   doubt, whatever weight the review gave it. The note on it is the
   trace that settles it, written out step by step so I can check it, or
   a test that fails when the hazard is real; with neither, the note
@@ -215,7 +215,7 @@ what is at hand:
 - **No record, and no CI on the commit under review:**
 
   ```
-  ⚠️ Should this CR read the code only, or also run the tests? No test record was given and no CI ran on this commit, so running them means running all of them. Read only, every claim that needs a run stays untested, and the merge waits on tests.
+  ⚠️ Should this CR read the code only, or also run the tests? No test record was given and no CI ran on this commit, so running them means running all of them. Read only, the review says once, in its overview, that no tests ran, and its call rests on reading the code.
   ```
 
 - **A record or CI with runs a review may read, every one of them on
@@ -224,14 +224,14 @@ what is at hand:
   with their count:
 
   ```
-  ⚠️ Should this CR read the code only, or also run the tests? <The test record | CI> holds <n> passing runs on this commit, which it will read, not repeat; running adds only the new test against the parent commit and anything <the record | CI> misses. Read only, those stay untested.
+  ⚠️ Should this CR read the code only, or also run the tests? <The test record | CI> holds <n> passing runs on this commit, which it will read, not repeat; running adds only the new test against the parent commit and anything <the record | CI> misses. Read only, the review says once, in its overview, that those were not run.
   ```
 
 - **A record none of whose runs a review may read, or only some**, with
   the counts:
 
   ```
-  ⚠️ Should this CR read the code only, or also run the tests? <n> of the test record's <m> runs can't be read as passing on this commit, so running means running those again[, about <their time>]. Read only, every claim that needs a run stays untested, and the merge waits on tests.
+  ⚠️ Should this CR read the code only, or also run the tests? <n> of the test record's <m> runs can't be read as passing on this commit, so running means running those again[, about <their time>]. Read only, the review says once, in its overview, that no tests ran, and its call rests on reading the code.
   ```
 
   Their time is the sum of how long each of those runs took, as the
@@ -255,9 +255,10 @@ what is at hand:
   neither the tests line nor the plan line is asked there.
 - **It is asked once per session**, so a review in a fresh agent is handed
   the answers.
-- **"Read only" runs nothing**: every claim that needs a run is a 🧪
-  untested finding, or a 🟠 when the review doubts it, and the branch
-  call waits on tests.
+- **"Read only" runs nothing, and the review says so once**, in a bullet
+  of its overview. No claim is marked untested anywhere else, and the
+  branch call does not wait on tests. A doubt the review can name about
+  the code is still a 🟠.
 - **A review another agent started never asks**: nobody is there to
   answer. It runs tests, reading what its record covers, unless its
   prompt says to read only, and names what it was not given on its Given

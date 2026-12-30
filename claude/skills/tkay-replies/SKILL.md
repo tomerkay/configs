@@ -52,7 +52,7 @@ once the skill is loaded, and sends a reply back once when one is broken.
 One more puts a line beside every prompt after the skill is loaded that
 looks like several items, reminding that the reading list comes before
 the first tool call; the prompt that comes before the skill is loaded
-gets no reminder.
+gets no reminder, and neither does another agent's report.
 
 **A reply sent back is written again whole when it is short, and
 corrected when it is long.** A hook runs when the reply ends, so the

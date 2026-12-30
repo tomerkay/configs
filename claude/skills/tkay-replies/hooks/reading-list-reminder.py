@@ -9,6 +9,9 @@ model still judges whether the message could be misread,
 one item or many; the hook only puts the rule beside the prompt, where a reminder loaded at
 session start is thousands of tokens away.
 
+A message another agent sends, a subagent's report included, reaches this hook as a prompt,
+between `<agent-message>` tags; what stands between them is not read.
+
 It decides from the prompt alone and prints nothing on any other prompt. A failure exits 1,
 which Claude Code reports and ignores - this hook never blocks a prompt on its own error.
 `--selftest` runs the cases.
@@ -25,6 +28,8 @@ FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
 ITEM_RE = re.compile(r"(?:^|\s)(\d{1,2})[.)](?=\s)")
 # A question mark inside a URL's query string is followed by a character, never a space.
 QUESTION_RE = re.compile(r"\?+(?=\s|$)")
+# Claude Code indents every line of the message, so a closing tag that opens a line is its own.
+AGENT_MESSAGE_RE = re.compile(r"^<agent-message\b.*?^</agent-message>", re.MULTILINE | re.DOTALL)
 
 REMINDER = ("This message looks like several items. If what you take from it could differ "
             "from what was meant, the reply's first text, before any tool call, is the reading "
@@ -47,7 +52,7 @@ def prose(text):
 
 
 def looks_like_several_items(prompt):
-    text = prose(prompt)
+    text = prose(AGENT_MESSAGE_RE.sub("", prompt))
     numbers = {int(n) for n in ITEM_RE.findall(text)}
     return len(numbers) >= 2 or len(QUESTION_RE.findall(text)) >= 2
 
@@ -76,6 +81,11 @@ def selftest():
          "why does this fail?\n```\n1) a\n2) b\n```\n", False),
         ("items after a closed fence count", "```\nls\n```\n1) a\n2) b\n", True),
         ("a question that ends the prompt", "merged? and the owner?", True),
+        ("a subagent's report is no prompt of mine",
+         'Another Claude session sent a message:\n<agent-message from="a1">\n  1. one\n'
+         "  2. two\n  </agent-message>\n  ```\n  is it? was it?\n</agent-message>\n", False),
+        ("items beside a subagent's report count",
+         '<agent-message from="a1">\n  1. one\n</agent-message>\nmerged? and the owner?', True),
     ]
     ok = True
     for name, prompt, expect in cases:

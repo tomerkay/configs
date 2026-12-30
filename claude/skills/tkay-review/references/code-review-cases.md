@@ -43,8 +43,8 @@ call - it carries its repo in front, `<repo> **C2**`, `<repo> **DS4**`.
 
 **The title names every repo**: `# Across repo <repo> branch <branch>,
 repo <repo> branch <branch> CR`. The overview's `Across repos` part says
-what the change does across the repos and holds the Given line; each
-repo's part says what its branch does.
+what the change does across the repos and holds the Given line, and the
+Tests line when there is one; each repo's part says what its branch does.
 
 **The seams are what only a CR over several repos judges**: what one repo
 reads that another writes - an API, a flag, a values key, a metric name.

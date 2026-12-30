@@ -103,6 +103,29 @@ next step. A fix I ask for anyway is code after a CR, and
 `references/separate-sessions.md` asks its question first. A plan review
 edits no plan, and a doc review no doc, on the same terms.
 
+## Every review is human readable
+
+**Every line of a review is clear on one read to someone who has not
+opened the work it judges**, as `references/human-readable.md` says: a CR,
+a plan review or a doc review, written here or by a fresh agent, in its
+file and in chat. A finding's title and a table's cells are held to it
+hardest: I read them first, and shorthand creeps in there.
+
+- **A title says what goes wrong, and for whom, in everyday words.** The
+  function, the file and the key go on the finding's Where line.
+- **A name the code or the review made up is explained where it first
+  appears**, or replaced by what the thing does.
+- **Before the file is written, every title and every cell is read again
+  as that reader.** One that needs the code open to be followed is
+  rewritten, never left for the detail below it to explain.
+
+```
+❌ one GPU count per place leaves the smaller nodes out of the supply,
+   while the planned acquire still takes one into a cell as a whole node
+✅ a smaller machine is never counted as free, yet the planner can still
+   hand one out as if it were full size
+```
+
 ## Every CR is also a file
 
 **Every CR is written whole, in one write, to a new markdown file**, in a
@@ -114,7 +137,7 @@ CR and a new file. A CR over several repos is one file too. The file ends with t
 `references/deliverables.md` says; the reply names it, as the list below
 says.
 
-**Chat shows only what I decide on, quoted from the file unchanged**,
+**Chat shows only the review's summary, quoted from the file unchanged**,
 whoever wrote the review: these parts are what a review in a fresh agent
 returns, and what a review written here shows, so it reads the same in
 chat either way:
@@ -124,25 +147,17 @@ chat either way:
 - **2.** The `# Summary` section: its table, its call
   and its 🏓 line when it has one, or in a CR over several repos every
   part's, and the overall call.
-- **3.** What holds the merge - or, in a plan review, the build - in To
-  do, every part of it, and every 🙋 Your call row of `## Optional`,
-  each whole, under its table's heading and header row.
-- **4.** In a repeat CR after a round of fixes, its `# Was it fixed`
-  table, which answers whether each earlier row was done.
-- **5.** The review file, named as `references/deliverables.md` says, in
-  every reply that shows the review - a reply that shows nothing else of
-  it included.
+- **3.** The review file, named as `references/deliverables.md` says.
 
-Nothing in the first four is reworded or cut, and any other part of the
-review is printed from the file, unchanged, when I ask for it. Under each
-row of item 3 may follow at most a few lines of the finding it points to,
-quoted unchanged, and the session's own notes come above the path,
-marked as its own - as `references/separate-sessions.md` lets a relayed
-review show.
+**Nothing else of the review comes with them**: no To do row, no finding,
+no decision it asks of me, no `# Was it fixed` table and no note of the
+session's own. The summary's call names the To do rows that hold the
+merge, and the file holds them. Any other part is printed from the file,
+unchanged, when I ask for it.
 
 A plan review is a file the same way, named `plan-review-<n>.md`, and a
 doc review is `doc-review-<n>.md`. Neither holds its own path, as
-`references/deliverables.md` says, and the reply names each as item 5
+`references/deliverables.md` says, and the reply names each as item 3
 says.
 
 ## The repo's conventions win

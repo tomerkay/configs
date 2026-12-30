@@ -44,7 +44,7 @@ A departure from `clean-code.md` keeps the colour the checklist below gives it.
 - **No severity deflation.** Never bury a 🔴 inside a nit list and never soften it ("might be worth considering..."). If it's broken, the first words after its number are "🔴 **BUG**:".
 - **Verify before tagging 🔴.** Read the code path, grep the callers, check HEAD. If you couldn't verify, tag it **🔴 BUG (UNVERIFIED)** and state exactly what you couldn't check.
 - **✅ Ship it, 🪓 Split, 📝 Reword and 📭 Missing description need executed evidence, not reasoning.** Every runtime claim a commit's correctness rests on - a path resolving, a command working, a permission rule firing, a script running from another directory - is proven by running or rendering it before the commit's call is written, and the review names the command that proved it. "The docs say so" is a reason to expect it works, not proof that it does. A command that changes state is proven by its dry run or render, or handed to me to run - never run to prove it.
-  **Every test you can run yourself is run before the commit's call is written, as `assessment.md` says of a change - without asking and without reporting it as a finding - unless the CR was told to read the code only, as `separate-sessions.md` says: then it runs nothing - no test, build, render or dry run, wherever this standard orders one - and each claim that needs a run is a 🧪 UNTESTED finding, or a 🟠 RISK (UNVERIFIED) when the review has a doubt it can name, as below.** A local command, a render, a dry run, a script run from a scratch directory, a read against something already reachable: run it, and the review names the command and what it showed. **A run the writer, a goal run or CI already passed on the exact code under review is read, never run again**: `recorded-runs.md` says when a recorded run counts, and which runs no writer makes, so the review still runs them itself. A run is left to me only when its proof genuinely needs me: something only I can supply (a cluster, a machine, a credential, a setting), a command that would change state with no dry run, or a test long or costly enough that it is worth my decision. What the claim becomes depends on what you found when you traced it:
+  **Every test you can run yourself is run before the commit's call is written, as `assessment.md` says of a change - without asking and without reporting it as a finding - unless the CR was told to read the code only: then "A CR told to read the code only" below holds instead.** A local command, a render, a dry run, a script run from a scratch directory, a read against something already reachable: run it, and the review names the command and what it showed. **A run the writer, a goal run or CI already passed on the exact code under review is read, never run again**: `recorded-runs.md` says when a recorded run counts, and which runs no writer makes, so the review still runs them itself. A run is left to me only when its proof genuinely needs me: something only I can supply (a cluster, a machine, a credential, a setting), a command that would change state with no dry run, or a test long or costly enough that it is worth my decision. What the claim becomes depends on what you found when you traced it:
   - **You traced it and found nothing wrong**: a **🧪 UNTESTED** finding. It names the claim and the command that would prove it, and gives the commit `🧪 Needs test` until it is run; once I accept it untested, the call reads `🧪 Needs test (accepted untested)`.
   - **You have a doubt you can name**: a **🟠 RISK (UNVERIFIED)**. It names the doubt, the claim and the command that would settle it, and blocks ✅ Ship it until it is run or I accept it as untested - and accepting it changes no colour: it stays a 🟠 I chose to merge past.
 
@@ -77,6 +77,30 @@ A departure from `clean-code.md` keeps the colour the checklist below gives it.
       - **Does it pin something no other test does?** A test of nothing the component promises, or of a promise another test already pins → 🟡, with the fix "delete it" - the other test, when the spec names this one.
 - **Still report the nits.** NICE TO HAVE ≠ "don't mention". They come last, after every finding that blocks, where they can't be mistaken for real problems. A commit with only ⚪ nits is clean, and its ✅ Ship it says so.
 - **🟠 is not a wish list.** If everything is 🟠, the colour means nothing and I'll start ignoring it. Be willing to write 🟡 and stand behind it.
+
+### A CR told to read the code only
+
+**When the answer on tests is "read only", as `separate-sessions.md` gives
+it, the CR says so once, on the overview's Tests line, and nowhere else.**
+Leaving the runs out was my choice: a 🧪 on every claim hands that choice
+back to me as findings, and holds the merge on it. This section wins over
+every rule that orders a run or a 🧪:
+
+- **It runs nothing**: no test, build, render or dry run. A recorded run
+  is still read, as `recorded-runs.md` says.
+- **It carries no 🧪**: no finding, count, call, blocker, To do row or
+  bycatch row, and no other line that says a claim was not run. A run only
+  I could make is left out the same way.
+- **A claim it traced and found sound holds**: the commit, the change, the
+  spec row and the branch get the call they would get had the run passed.
+  The Evidence stays honest: CONFIDENT at most, unless a recorded run
+  backs the claim.
+- **What is wrong with the code is still a finding.** A doubt it can name
+  is a plain 🟠 RISK: its Traced line says what the read showed, and it
+  has no UNVERIFIED mark and none of the labels that go with one. A
+  promise with no test is still a "No test" finding.
+- **In a repeat CR**, an earlier 🧪 row nobody ran since gets no row in
+  `# Was it fixed`.
 
 ### Docs in the change — every CR
 

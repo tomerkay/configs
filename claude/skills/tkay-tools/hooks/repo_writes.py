@@ -20,7 +20,8 @@ It refuses:
    and of names each set once to a string, or the command-line argument a `sys.argv[N]`
    names. A call whose path neither the text nor the command
    line gives - an argument holding a `$` among them - counts when the run starts inside
-   a repo. A write made another way passes unseen, as does a script file run by its path.
+   a repo, with a reason that says the path could not be read. A write made another way
+   passes unseen, as does a script file run by its path.
 
 It never changes a call's input. A config that fails to load denies every call, as does
 a crash.
@@ -54,6 +55,11 @@ INLINE_PYTHON_REASON = (
     "prompt. Change the file with the Edit tool, one Edit call per change, or write it "
     "with the Write tool; inline Python that only reads and prints is fine. Output meant "
     "for a file outside every repo: print it, and redirect the output there.")
+UNREAD_PATH_REASON = (
+    "This inline Python writes a file whose path the hook cannot read from the code, and it "
+    "starts inside a git repo, so the write may land there and draw a permission prompt. For "
+    "a file outside every repo, spell the whole path as one string in the call that writes "
+    "it. Change a file in a repo with the Edit or Write tool.")
 
 # The writers of file_writes that are shell writes: a copy, a move or a delete into a repo
 # is how work installs.
@@ -215,21 +221,25 @@ def written_paths(code, argv):
             yield None if path is None else [path]
 
 
-def inline_python_writes_into_repo(command, cwd):
-    """True when inline Python in the command writes a file inside a repo: a write call
-    whose path lies in one, or, for a call whose path neither the code's text nor the
-    command line gives, a run that starts inside one. A relative path counts from where
-    the run starts, and is not judged when only the shell knows where that is."""
+def inline_python_reason(command, cwd):
+    """Why the inline Python in the command is refused, or None: INLINE_PYTHON_REASON for a
+    write call whose path lies in a repo, else UNREAD_PATH_REASON for a call whose path
+    neither the code's text nor the command line gives, in a run that starts inside one. A
+    relative path counts from where the run starts, and is not judged when only the shell
+    knows where that is."""
+    reason = None
     for code, folder, argv in inline_python_runs(command, cwd):
         for paths in written_paths(code, argv):
             if paths is None:
-                paths = ["x"]
+                if folder is not None and inside_repo("x", folder):
+                    reason = UNREAD_PATH_REASON
+                continue
             for path in paths:
                 if folder is None and not os.path.isabs(os.path.expanduser(path)):
                     continue
                 if inside_repo(path, folder):
-                    return True
-    return False
+                    return INLINE_PYTHON_REASON
+    return reason
 
 
 def decide_bash(command, cwd):
@@ -237,8 +247,9 @@ def decide_bash(command, cwd):
     reasons = []
     if shell_writes_into_repo(command, cwd):
         reasons.append(SHELL_WRITE_REASON)
-    if inline_python_writes_into_repo(command, cwd):
-        reasons.append(INLINE_PYTHON_REASON)
+    python_reason = inline_python_reason(command, cwd)
+    if python_reason:
+        reasons.append(python_reason)
     return (DENY, " ".join(reasons)) if reasons else None
 
 
@@ -301,7 +312,8 @@ def selftest():
             if got is None:
                 return set()
             return {name for name, reason in (("shell", SHELL_WRITE_REASON),
-                                              ("python", INLINE_PYTHON_REASON))
+                                              ("python", INLINE_PYTHON_REASON),
+                                              ("unread path", UNREAD_PATH_REASON))
                     if reason in got[1]}
 
         # (label, command, cwd, the kinds of write it holds)
@@ -410,13 +422,13 @@ def selftest():
              f"python3 -c 'p=\"{outside}/f\";p=\"{repo}/f\"; open(p,\"w\")'", outside,
              {"python"}),
             ("path built after a `;`, run in a repo",
-             "python3 -c 'import os; p=os.getcwd(); open(p,\"w\")'", repo, {"python"}),
+             "python3 -c 'import os; p=os.getcwd(); open(p,\"w\")'", repo, {"unread path"}),
             ("stdin script writing to an assigned repo path",
              f"python3 - <<'EOF'\np=\"{repo}/api.go\"\ns=open(p).read()\n"
              "with open(p, \"w\") as f:\n    f.write(s)\nEOF", outside, {"python"}),
             ("write to a path the code builds, beside an unrelated string, in a repo",
              "python3 - <<'EOF'\nimport os\nx=\"/x\"\n"
-             "open(os.environ[\"T\"],\"w\").write(x)\nEOF", repo, {"python"}),
+             "open(os.environ[\"T\"],\"w\").write(x)\nEOF", repo, {"unread path"}),
             ("a name and a string joined, outside, run in a repo",
              f"python3 - <<'EOF'\np='{outside}/'\nopen(p+'n.txt','w').write('x')\nEOF", repo,
              set()),
@@ -435,32 +447,38 @@ def selftest():
              "python3 - <<'EOF'\np='sub/'\nopen(p+'n.txt','w')\nEOF", repo, {"python"}),
             ("a joined name assigned twice, run in a repo",
              f"python3 - <<'EOF'\np='{repo}/'\np='{outside}/'\nopen(p+'n','w')\nEOF", repo,
-             {"python"}),
+             {"unread path"}),
+            ("a name set twice from joins, outside, run in a repo",
+             f"python3 - <<'EOF'\nd='{outside}/'\np=d+'a'\nopen(p,'w')\np=d+'b'\n"
+             "open(p,'w')\nEOF", repo, {"unread path"}),
+            ("a path the code builds, then a repo path, run in a repo",
+             "python3 - <<'EOF'\nimport os\nopen(os.environ['T'],'w')\n"
+             f"open('{repo}/f','w')\nEOF", repo, {"python"}),
             ("a joined name changed by +=, run in a repo",
              f"python3 - <<'EOF'\np='{outside}/'\np+='../repo/'\nopen(p+'n','w')\nEOF", repo,
-             {"python"}),
+             {"unread path"}),
             ("a joined name a loop also binds, run in a repo",
              f"python3 - <<'EOF'\np='{outside}/'\nfor p in ['', 'sub/']:\n"
-             "    open(p+'n','w')\nEOF", repo, {"python"}),
+             "    open(p+'n','w')\nEOF", repo, {"unread path"}),
             ("a joined name a parameter also binds, run in a repo",
              f"python3 - <<'EOF'\np='{outside}/'\ndef w(p):\n    open(p+'n','w')\nw('')\nEOF",
-             repo, {"python"}),
+             repo, {"unread path"}),
             ("a joined name an import also binds, run in a repo",
              f"python3 - <<'EOF'\np='{outside}/'\nfrom x import y as p\nopen(p+'n','w')\nEOF",
-             repo, {"python"}),
+             repo, {"unread path"}),
             ("a joined name a star import may bind, run in a repo",
              f"python3 - <<'EOF'\np='{outside}/'\nfrom x import *\nopen(p+'n','w')\nEOF",
-             repo, {"python"}),
+             repo, {"unread path"}),
             ("a joined name a tuple also binds, run in a repo",
              f"python3 - <<'EOF'\np='{outside}/'\np, q = '', ''\nopen(p+'n','w')\nEOF",
-             repo, {"python"}),
+             repo, {"unread path"}),
             ("a joined name set from a call, run in a repo",
              "python3 - <<'EOF'\nimport os\np=os.getcwd()\nopen(p+'/n','w')\nEOF", repo,
-             {"python"}),
+             {"unread path"}),
             ("a joined part the shell expands, run in a repo",
-             f"python3 - <<EOF\np='{outside}/'\nopen(p+'$X','w')\nEOF", repo, {"python"}),
+             f"python3 - <<EOF\np='{outside}/'\nopen(p+'$X','w')\nEOF", repo, {"unread path"}),
             ("a join in code that does not parse, run in a repo",
-             f"python3 - <<'EOF'\np='{outside}/'\nopen(p+'n','w'\nif\nEOF", repo, {"python"}),
+             f"python3 - <<'EOF'\np='{outside}/'\nopen(p+'n','w'\nif\nEOF", repo, {"unread path"}),
             ("write to a path the code builds, run outside every repo",
              "python3 - <<'EOF'\nimport os\nopen(os.environ[\"T\"],\"w\").write(\"x\")\nEOF",
              outside, set()),
@@ -484,11 +502,11 @@ def selftest():
              f"python3 -c 'import sys; from pathlib import Path; "
              f"Path(sys.argv[1]).write_text(\"x\")' {repo}/f", outside, {"python"}),
             ("an argument only the shell knows, run in a repo",
-             "python3 -c 'import sys; open(sys.argv[1], \"w\")' \"$OUT/f\"", repo, {"python"}),
+             "python3 -c 'import sys; open(sys.argv[1], \"w\")' \"$OUT/f\"", repo, {"unread path"}),
             ("an argument only the shell knows, run outside every repo",
              "python3 -c 'import sys; open(sys.argv[1], \"w\")' \"$OUT/f\"", outside, set()),
             ("an argument index past the command line, run in a repo",
-             "python3 -c 'import sys; open(sys.argv[3], \"w\")' a", repo, {"python"}),
+             "python3 -c 'import sys; open(sys.argv[3], \"w\")' a", repo, {"unread path"}),
             ("printed output redirected outside every repo, run in a repo",
              f"python3 -c 'print(1)' > {outside}/g.yaml", repo, set()),
             ("stdin script that only reads, in a repo",
@@ -531,7 +549,7 @@ def selftest():
              f"python3 -c 'open(file=\"{repo}/f\", mode=\"w\")'", outside, set()),
             ("spelling: a loop over the path, run in a repo",
              "python3 - <<'EOF'\nfor p in [\"f\"]:\n    open(p, \"w\").write(\"x\")\nEOF",
-             repo, {"python"}),
+             repo, {"unread path"}),
             # targets only the shell knows are not judged
             ("skipped: a redirect to a path holding a variable, in a repo",
              "echo x > \"$OUT/f\"", repo, set()),
