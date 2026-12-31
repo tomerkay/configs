@@ -20,6 +20,7 @@ task-specific standards.
 | Ending a reply that made a file or a link for me to read, open or use - a ping-pong, a prompt file for a review | `references/deliverables.md` |
 | Writing or moving deploy tooling, a topology file or values — anything that decides what lives under `dev/` versus `deploy/` | `references/deploy-layout.md` — before creating or moving the file |
 | Writing or changing any code, a chart, a dashboard or config, or unsure whether a comment, mechanism, default or config key is acceptable | `references/clean-code.md` and `references/security.md` — **read both in full before the first line** |
+| Writing or changing a test | `references/tests.md` — **before the first test** |
 | Writing any line into a repo - code, a chart, config, a doc, a test - that could carry a copy, a specific value or a person's setup | `references/content-hygiene.md` |
 | Writing code, or a CR asked for, in a session that may already hold the other | `references/separate-sessions.md` |
 | Running a test on code you wrote, or handing that code to a review | `references/test-record.md` — **before the first test run** |

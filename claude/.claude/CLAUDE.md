@@ -267,12 +267,17 @@ of its own:
   <file>` before anything else**; when the broken hook denies that, print it
   for me as a `! <command>` and stop.
 - **A hook's script is deleted only once no open session still registers
-  it.** A session loads its registrations when it starts, so one that
-  still names a deleted script fails on every call that registration
+  it.** A session reads a plugin's `hooks.json` when it starts, so one
+  that still names a deleted script fails on every call that registration
   guards, and a `|| exit 2` entry blocks them all, until the session
-  restarts. Remove the registration and the text that names the hook in
-  one commit, and delete the script in a later one, from a fresh session,
-  once the sessions that started before it are closed.
+  restarts. A hook registered in a skill's own frontmatter is the other
+  way round: a session that has loaded the skill picks up a change to it
+  while it runs, as the
+  [skills docs](https://code.claude.com/docs/en/skills#edit-a-skill-during-a-session)
+  say of `SKILL.md`, so a hook added there starts running in open
+  sessions at once. Remove the registration and the text that names the
+  hook in one commit, and delete the script in a later one, from a fresh
+  session, once the sessions that started before it are closed.
 
 **If a hook is already broken**, the first line of your reply says so, names
 what it now denies, and gives the `! git -C ~/.claude restore <file>` that
@@ -286,9 +291,11 @@ normal path** - a hook in `settings.json` and one in a skill's frontmatter
 alike.
 
 - **It decides from its payload and a small state file of its own.** It
-  never reads the transcript, walks a directory tree, or calls the network
-  or a model. A subprocess runs only where the answer needs one - `git` for
-  a repo's state - with a timeout.
+  never reads the whole transcript, walks a directory tree, or calls the
+  network or a model. Of the transcript it may read a fixed number of
+  bytes from the end, which costs the same however long the session is.
+  A subprocess runs only where the answer needs one - `git` for a repo's
+  state - with a timeout.
 - **It prints only when it denies, asks or reports.** What a hook adds to
   the context is paid for in tokens on every turn it fires, and a Stop hook
   that sends a reply back costs a whole turn, so its check is one that

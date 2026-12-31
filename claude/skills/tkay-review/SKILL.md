@@ -43,6 +43,7 @@ skill's own `references/` so it works installed alone:
 | `references/code-review-cases.md` | only a CR over several repos, a CR asked for on a link, a repeat CR or a CR after an earlier one's fixes: what each case changes |
 | `references/separate-sessions.md` | when a review stops for a question because this session wrote the work or loaded a standard for writing it, when work stops because it wrote a review or loaded a standard for reviewing it, the questions asked before a CR starts, and the fresh-agent review offered once the work is finished |
 | `references/clean-code.md` | every review but a doc review: what clean code is - every code finding is a departure from it |
+| `references/tests.md` | every review but a doc review: what a good test checks - every finding on a test is a departure from it |
 | `references/security.md` | every review but a doc review: the security questions every code change is asked |
 | `references/recorded-runs.md` | every review but a doc review: which recorded runs a review reads instead of running again, and which it still runs itself |
 | `references/assessment.md` | the frame every call and Profile in a CR is written in |

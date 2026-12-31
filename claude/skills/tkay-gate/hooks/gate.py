@@ -52,9 +52,10 @@ from command_parser import (
     CHDIR_PROGRAMS, CHILD_WRAPPERS, DANGER_PROGRAMS, GH_GLOBAL_VALUE_FLAGS, HANDLERS,
     HARMLESS_TARGETS, KUBECTL_GLOBAL_VALUE_FLAGS, LOOP_HEADERS, PUBLISHING_SCRIPTS, PYTHON_RE,
     READ, READ_PROGRAMS, RUNS_CODE, SCRIPT_HANDLERS, SCRIPT_OUTPUTS, SHELL_EXPANSION_CHARS,
-    TAR_EXTRACT_LONG, TAR_EXTRACT_SHORT, WRITE_PROGRAMS, cd_sticks, cd_target,
+    SHELLS, TAR_EXTRACT_LONG, TAR_EXTRACT_SHORT, WRITE_PROGRAMS, cd_sticks, cd_target,
     changes_only_outside_repos, classify_command, classify_program, classify_words,
-    command_lines, cp_paths, env_chdir, git_merge_file_writes, git_subcommand_args,
+    command_lines, cp_paths, env_chdir, git_global_width, git_merge_file_writes,
+    git_subcommand_args, git_trace_files,
     go_may_rewrite_module, go_without_dir, helm_words, ln_paths, mode_paths, parse_line,
     path_from, positionals, program_of, python_script, resolved_dir, rm_paths, shell_body,
     split_globals, split_prefix, strip_prefix, unknown_programs_as, uv_run_command,
@@ -107,8 +108,13 @@ UNZIP_SAFE_SHORT = set("qonujabCLX")
 UNZIP_ENV_RE = re.compile(r"\bUNZIP(?:OPT)?=")
 # GOTCHA: the lexer strips quotes, so a `~` the shell leaves literal ('~', "~", \~) reaches the
 # scratch check looking like one it expands, and the shell expands `~` with its own HOME, which
-# the command may set. A command holding either expands no `~` at all.
-NO_HOME_EXPANSION_RE = re.compile(r"""['"\\]~|HOME""")
+# the command may set. A command holding either expands no `~` at all; one that only reads
+# `$HOME` or `${HOME}` sets nothing.
+NO_HOME_EXPANSION_RE = re.compile(r"""['"\\]~|(?<!\$)(?<!\$\{)HOME|\$\{HOME[^}]""")
+# An assignment can reach the body of a `sh -c` after it, whose own text never shows it.
+ASSIGNMENT_RE = re.compile(r"(?<![-\w])[A-Za-z_]\w*\+?=")
+# The words that open and close a loop's body, where a statement runs again after those below.
+LOOP_BODY_RE = re.compile(r"(?:^|[;&|\n])\s*(?:do|done)\b")
 CLONE_VALUE_FLAGS = {"-u", "--upstream-remote-name", "-g", "--group"}
 
 # What the config sets, once per process: the folders whose repos the gate guards, by
@@ -331,10 +337,10 @@ def git_target_dir(here, args):
     """The directory a git invocation changes: the clone's destination for `clone`, the
     `-C` directory or the working directory otherwise, or None when built at run time."""
     repo_dir, rest = here, list(args)
-    while rest and rest[0] in ("-C", "-c", "--git-dir", "--work-tree", "--no-pager", "-P"):
+    while rest and git_global_width(rest[0]):
         if rest[0] == "-C" and len(rest) > 1:
             repo_dir = resolved_dir(repo_dir, rest[1])
-        rest = rest[2:] if rest[0] in ("-C", "-c", "--git-dir", "--work-tree") else rest[1:]
+        rest = rest[git_global_width(rest[0]):]
     if rest[:1] != ["clone"] or repo_dir is None:
         return repo_dir
     clone_args, _ = split_globals(rest[1:], GIT_CLONE_VALUE_FLAGS)
@@ -344,6 +350,87 @@ def git_target_dir(here, args):
     dest = pos[1] if len(pos) > 1 else pos[0].rstrip("/").rsplit("/", 1)[-1]
     dest = re.sub(r"\.git$", "", dest) if len(pos) == 1 else dest
     return resolved_dir(repo_dir, dest)
+
+
+# Every GIT_ variable but the ones known to name no file or folder git writes, the setting that
+# names a work tree, and a variable whose name the shell builds, which may be any.
+GIT_PLACE_RE = re.compile(
+    r"\bGIT_(?!(?:AUTHOR|COMMITTER|EDITOR|SEQUENCE_EDITOR|PAGER|TERMINAL_PROMPT|SSH|ASKPASS"
+    r"|MERGE_AUTOEDIT|OPTIONAL_LOCKS)(?:_[A-Z0-9_]+)?\b)[A-Z]|(?i:core\.worktree)"
+    r"|\$\{?\w+\}?\w*\+?=|\b(?:export|declare|typeset)\s+(?:-\w+\s+)*[\"']?\$")
+GIT_SEPARATE_DIR = "--separate-git-dir"
+# The settings a -c may give, by name: any other could name a place or an alias.
+GIT_SAFE_SETTING_RE = re.compile(
+    r"(?i:(?:user|commit|tag|gpg|advice|color|http|protocol|init|merge|rebase|pull|fetch|log"
+    r"|diff|status)\.|core\.(?:editor|pager|autocrlf|quotepath)=)")
+# The subcommands whose writes stay in the repo git runs in, whatever words they are given.
+GIT_OWN_REPO_SUBCOMMANDS = {
+    "add", "am", "branch", "checkout", "cherry-pick", "clean", "commit", "fetch", "gc", "merge",
+    "mv", "notes", "pull", "rebase", "reflog", "remote", "reset", "restore", "revert", "rm",
+    "stash", "switch", "tag"}
+
+
+def git_stays_in_its_directory(command, here, args):
+    """True when a git command's working directory and -C are the only place it can write.
+
+    Everything else that could point git at a repo has to be known to stay outside the repo
+    roots, so an option, a setting or a GIT_ variable the gate does not know answers False.
+    """
+    rest = git_subcommand_args(args)
+    own = args[:len(args) - len(rest)]
+    if not rest:
+        return True
+    sub, given = rest[0], rest[1:]
+    if GIT_PLACE_RE.search(command) or sub.startswith("-") or SHELL_EXPANSION_CHARS & set(sub):
+        return False
+    base = git_target_dir(here, [*own, "status"])
+    # A clone leaves the repo it is run from alone.
+    if base is None or (sub != "clone" and git_dir_inside_roots(base)):
+        return False
+    places = []
+    for option, value in zip(own, own[1:] + [""]):
+        if option == "-c" and not GIT_SAFE_SETTING_RE.match(value):
+            return False
+        if option.startswith(("--git-dir", "--work-tree")):
+            places.append(option.partition("=")[2] or value)
+    # A clone's destination is the clone check's, and its source is only read.
+    if sub == "clone":
+        # git takes any start of an option that fits no other, `--sep` and up here.
+        given = [w for before, w in zip(["", *given], given) if w.startswith("--")
+                 or (len(before) > 4 and GIT_SEPARATE_DIR.startswith(before))]
+    if sub not in GIT_OWN_REPO_SUBCOMMANDS:
+        places += [w.partition("=")[2] if w.startswith("--") else w[2:] if w.startswith("-") else w
+                   for w in given]
+    return all(not SHELL_EXPANSION_CHARS & set(p)
+               and not guarded(os.path.join(base, os.path.expanduser(p)))
+               for p in places if p)
+
+
+def guarded(path):
+    """True when path lies inside a repo root and outside every gate scratch root."""
+    real = os.path.realpath(path) + "/"
+    return inside_roots(path) and not real.startswith(GATE_SCRATCH_ROOTS)
+
+
+def git_dir_inside_roots(directory):
+    """True when the repo a directory belongs to keeps its history inside a repo root: a
+    worktree's or a separated repo's .git is a file that names it."""
+    here = os.path.realpath(directory)
+    while True:
+        dot_git = os.path.join(here, ".git")
+        if os.path.isfile(dot_git):
+            try:
+                with open(dot_git) as f:
+                    named = f.readline().partition("gitdir:")[2].strip()
+            except (OSError, UnicodeDecodeError):
+                return True
+            return guarded(os.path.join(here, named))
+        if os.path.exists(dot_git):
+            return guarded(dot_git)
+        parent = os.path.dirname(here)
+        if parent == here:
+            return False
+        here = parent
 
 
 def clone_destination(here, prog, args):
@@ -434,7 +521,7 @@ def runs_opaque_code(words):
         return helm_pos[:1] == ["plugin"] and helm_pos[1:2] in (
             ["install"], ["add"], ["update"], ["up"], ["uninstall"], ["rm"], ["remove"])
     # A shell runs a script file, unless it runs a -c body the parser reads as commands.
-    if prog in ("bash", "sh", "zsh", "dash"):
+    if prog in SHELLS:
         return shell_body(args) is None and bool(pos)
     # A known program called by its path, such as /bin/cp, keeps its own rating.
     return "/" in words[0] and not known_program(prog)
@@ -893,26 +980,64 @@ def sed_edits_only_scratch(here, args):
             and all(inside_gate_scratch(path_from(here, p)) for p in pos))
 
 
-def gate_blockers(command, cwd, run_time_dir=None):
+def goflags_of(words):
+    """The flags every GOFLAGS assignment among words gives go."""
+    return [flag for w in words if w.startswith("GOFLAGS=")
+            for flag in w.split("=", 1)[1].split()]
+
+
+def words_that_set(words):
+    """The words of a segment that sets a variable for the commands after it: an assignment
+    with no program, an export or a declare, or go's own `go env -w`."""
+    prefix, program = split_prefix(words)
+    if not program:
+        return prefix
+    sets = (program_of(program) in ("export", "declare", "typeset")
+            or (program_of(program) == "go" and positionals(program[1:])[:1] == ["env"]))
+    return program if sets else []
+
+
+def goflags_set_in(command):
+    """The flags of every GOFLAGS a statement of the command sets, wherever it stands."""
+    flags = []
+    for line in command_lines(command):
+        try:
+            segments = parse_line(line)[0]
+        except ValueError:
+            continue
+        for words in segments:
+            flags += goflags_of(words_that_set(words))
+    return flags
+
+
+def gate_blockers(command, cwd, run_time_dir=None, goflags=()):
     """The words of each program the gate holds, a `tee` of each redirect target outside
     scratch, or [None] for a line it cannot parse; empty when nothing changes a repo by a
     route the text shows.
 
     A read, a change only to state outside every repo, opaque code, a write that lands in a
-    gate scratch root, git run in one or outside the repo roots, an `rm` or a mode change
-    of literal files outside every repo, and any other write whose working directory and
-    every named path lie outside the repo roots all pass, except a redirect, a mkdir,
+    gate scratch root, git run in one or outside the repo roots with nothing that could
+    point it elsewhere, an `rm` or a mode change of literal files outside every repo, and any
+    other write whose working directory and every named path lie outside the repo roots all
+    pass, except a redirect, a mkdir,
     touch, cp, mv or tee, a patch, and a go other than `go env`, each held to scratch
     wherever it writes but for a redirect to a sink such as /dev/null or a plain cp onto
-    /dev/null; every write left is held to scratch. The working directory follows
+    /dev/null; every write left is held to scratch, and a program the shell names at run
+    time is held wherever it runs. The working directory follows
     every `cd`, and is unknown after one that may not stick; a relative redirect target
     counts from it as it stands where the redirect opens.
     run_time_dir, when given, stands for the directory a `cd` moves to when only the shell
     knows it.
+    The body of a `sh -c` is judged as commands of its own, run where the shell starts: what
+    is held in it holds the command, and a body with nothing held clears the shell only when
+    nothing outside it can change what it does. goflags are the flags of a GOFLAGS set
+    outside the command, which go reads as its own; one an earlier segment sets joins them.
     """
     # base is the shell's working directory; here is where the segment's command runs,
     # which uv's --directory can move.
     blockers, base = [], cwd
+    if LOOP_BODY_RE.search(command):
+        goflags = [*goflags, *goflags_set_in(command)]
     for line in command_lines(command):
         try:
             segments, targets, apart, target_at = parse_line(line)
@@ -931,6 +1056,10 @@ def gate_blockers(command, cwd, run_time_dir=None):
             blockers.extend(["tee", t] for t in targets_of.pop(index, ())
                             if t not in HARMLESS_TARGETS
                             and not inside_gate_scratch(path_from(base, t)))
+            goflags = [*goflags, *goflags_of(words_that_set(words))]
+            # git opens a trace file as the shell opens a redirect's.
+            blockers.extend(["tee", t] for t in git_trace_files(words)
+                            if not inside_gate_scratch(path_from(base, t)))
             stripped = strip_prefix(words)
             wrappers = set(split_prefix(words)[0])
             here, words = uv_run_command(env_chdir(base, words), stripped)
@@ -942,6 +1071,15 @@ def gate_blockers(command, cwd, run_time_dir=None):
                 if not child:
                     base = (cd_target(base, prog, args) or run_time_dir) if moves else None
                 continue
+            if prog == "go" and goflags:
+                words = [*words, *goflags]
+                args = words[1:]
+            body = shell_body(args) if prog in SHELLS else None
+            if body is not None:
+                held = gate_blockers(body, here, run_time_dir, [*goflags, *goflags_of(wrappers)])
+                if held:
+                    blockers.extend(held)
+                    continue
             level = classify_program(prog, args)
             if level == READ:
                 continue
@@ -953,6 +1091,13 @@ def gate_blockers(command, cwd, run_time_dir=None):
             # whatever its verb; the one local file it writes, a kubeconfig, is the
             # extension's OUTSIDE_ASKS row, and a redirect was held above.
             if prog in getattr(command_parser.extension, "REMOTE_ONLY_CLIS", ()):
+                continue
+            # The words after the body are its $0, $1 and on, and it may run them. The clone
+            # check reads no body, so a clone it would ask about clears nothing.
+            if body is not None and not (
+                    args[args.index(body) + 1:] or ASSIGNMENT_RE.search(command)
+                    or NO_HOME_EXPANSION_RE.search(command) or GIT_PLACE_RE.search(command)
+                    or clone_decisions(body, here)):
                 continue
             if test_run_writes_beside_tests(here, prog, args):
                 blockers.append(words)
@@ -967,7 +1112,8 @@ def gate_blockers(command, cwd, run_time_dir=None):
                 blockers.append(words)
                 continue
             if prog == "git":
-                target = git_target_dir(here, args)
+                target = (git_target_dir(here, args)
+                          if git_stays_in_its_directory(command, here, args) else None)
                 # The directory itself may be a scratch root, so it counts as inside one.
                 if target is not None and (os.path.realpath(target) + "/").startswith(
                         GATE_SCRATCH_ROOTS):
@@ -1068,6 +1214,10 @@ def gate_blockers(command, cwd, run_time_dir=None):
             saved = command_parser.local_file_targets(prog, args)
             if saved and all(saved_outside_repos(here, t) for t in saved):
                 continue
+            # A program the shell names at run time may be any, and change any repo.
+            if SHELL_EXPANSION_CHARS & set(prog):
+                blockers.append(words)
+                continue
             # go generate and go work sync write where directives and the workspace say, so
             # go keeps the rules above.
             if prog not in SCRATCH_WRITERS | MODE_WRITERS | {"go", "patch"} \
@@ -1113,6 +1263,8 @@ SHELL_PATH_REASON = ("a write path, or the directory a cd before it moves to, is
                      "write it out literally")
 NAMED_REF_FETCH_REASON = ("a fetch into a named ref leaves the ref in the repo: drop the "
                           "`:<dst>` and pin the commit with `git rev-parse FETCH_HEAD`")
+BUILT_PROGRAM_REASON = ("the shell names the program at run time, so the gate cannot tell what "
+                        "it runs: write its name out")
 UNKNOWN_PROGRAM_REASON = "unclassified - fix the handler in the command parser"
 
 
@@ -1136,12 +1288,15 @@ def named_ref_fetch(words):
 def decide_bash(command, gate_open, cwd):
     command = with_assigned_path(command)
     out = clone_decisions(command, cwd)
-    if gate_open or classify_command(command) == READ:
+    # The rating of a go command does not know of a GOFLAGS set outside its own words.
+    if gate_open or (classify_command(command) == READ and "GOFLAGS" not in command):
         return out
     blockers = gate_blockers(command, cwd)
     if not blockers:
         return out
-    if only_unknown_writes(blockers):
+    if all(words and SHELL_EXPANSION_CHARS & set(program_of(words)) for words in blockers):
+        out.append((ASK, BUILT_PROGRAM_REASON))
+    elif only_unknown_writes(blockers):
         out.append((ASK, UNKNOWN_PROGRAM_REASON))
     elif held_for_shell_paths(blockers) or held_for_shell_dir(command, cwd):
         out.append((DENY, SHELL_PATH_REASON))
@@ -1509,6 +1664,11 @@ def run_selftest(fixtures):
         (False, "Bash", "echo '~'\nmkdir -p ~/.cache/d", DENY),
         (False, "Bash", "export HOME=/x; mkdir -p ~/.cache/d", DENY),
         (False, "Bash", "HOME=/x\nmkdir -p ~/.cache/d", DENY),
+        (False, "Bash", "read HOME; mkdir -p ~/.cache/d", DENY),
+        (False, "Bash", "echo ${HOME:=/x}; mkdir -p ~/.cache/d", DENY),
+        # Reading $HOME moves no `~`.
+        (False, "Bash", "echo $HOME ${HOME}; mkdir -p ~/.cache/d", None),
+        (False, "Bash", "echo $HOME; mkdir -p ~/repos/d", DENY),
         (False, "Bash", "mkdir -p ~/repos/d", DENY),
         (False, "Bash", "mkdir -p ~other/.cache/d", DENY),
         (False, "Bash", "tar -x -C ~/repo", DENY),
@@ -1657,6 +1817,21 @@ def run_selftest(fixtures):
         (False, "Bash", "go test -mod=mod ./pkg/foo", DENY),
         (False, "Bash", "GOFLAGS=-mod=mod go test ./pkg/foo", DENY),
         (False, "Bash", "GOFLAGS=-mod=mod go vet ./pkg/foo", DENY),
+        # So does a GOFLAGS an earlier statement sets, and only for what comes after it.
+        (False, "Bash", "export GOFLAGS=-mod=mod; go test ./...", DENY),
+        (False, "Bash", "export A=1 GOFLAGS='-v -mod=mod' && go vet ./...", DENY),
+        (False, "Bash", "GOFLAGS=-mod=mod; export GOFLAGS; go test ./...", DENY),
+        (False, "Bash", "declare -x GOFLAGS=-mod=mod\ngo test ./...", DENY),
+        (False, "Bash", "go env -w GOFLAGS=-mod=mod && go test ./...", DENY),
+        (False, "Bash", "export GOFLAGS=-mod=mod; sh -c 'go test ./...'", DENY),
+        (False, "Bash", "go test ./... && export GOFLAGS=-mod=mod", None),
+        (False, "Bash", "for i in 1 2; do go test ./...; export GOFLAGS=-mod=mod; done", DENY),
+        (False, "Bash", "while true\ndo\ngo vet ./...\nexport GOFLAGS='-v -mod=mod'\ndone", DENY),
+        (False, "Bash", "for i in 1 2; do go test ./...; done", None),
+        (False, "Bash", "export GOFLAGS=-v; go test ./...", None),
+        (False, "Bash", "export GOFLAGS=-mod=mod; ls", None),
+        (False, "Bash", "GOFLAGS=-mod=mod make test; pytest tests", None),
+        (False, "Bash", f"cd {scratch}d && export GOFLAGS=-mod=mod; go test ./...", None),
         (False, "Bash", "go list -mod=mod ./...", DENY),
         (False, "Bash", f"cd {scratch}d && GOFLAGS=-mod=mod go vet ./...", None),
         # A test run passes the gate like other opaque code, unless its own flags write
@@ -2118,10 +2293,97 @@ def run_selftest(fixtures):
                         ">/dev/null", None),
         (False, "Bash", "brew bundle dump", DENY),
         # Only repos under the roots are the gate's: a write elsewhere passes, unless it
-        # names a path into a root or runs an inline script.
+        # names a path into a root.
         (False, "Bash", "cd /opt/x && make install", None),
         (False, "Bash", f"cd /opt/x && make install PREFIX={rx}", DENY),
         (False, "Bash", "cd /opt/x && bash -lc 'touch /etc/y'", DENY),
+        # A shell's -c body runs where the shell starts, and is held to the same rules.
+        (False, "Bash", f"cd /opt/x && caffeinate -i sh -c 'npm ci && npm run package' "
+                        f"> {scratch}b.log 2>&1", None),
+        (False, "Bash", "cd /opt/x && sh -c 'cd sub && npm ci'", None),
+        (False, "Bash", "cd /opt/x && sh -c \"bash -c 'npm ci'\"", None),
+        (False, "Bash", f"cd {rx} && sh -c 'npm ci'", DENY),
+        (False, "Bash", f"cd /opt/x && sh -c 'cd {rx} && npm ci'", DENY),
+        (False, "Bash", f"cd /opt/x && sh -c 'npm ci && git -C {rx} commit -m x'", DENY),
+        (False, "Bash", f"cd /opt/x && sh -c 'npm ci > {rx}/log'", DENY),
+        (False, "Bash", f"cd /opt/x && sh -c \"bash -c 'cd {rx} && npm ci'\"", DENY),
+        (False, "Bash", f"cd /opt/x && env -C {rx} sh -c 'npm ci'", DENY),
+        (False, "Bash", f"cd /opt/x && sh -c 'cd \"$0\" && npm ci' {rx}", DENY),
+        (False, "Bash", "cd \"$D\" && sh -c 'npm ci'", DENY),
+        (False, "Bash", "sh -c 'npm ci'", DENY),
+        (False, "Bash", "cd /opt/x && sh -c 'pytest tests/test_x.py --snapshot-update'", DENY),
+        (False, "Bash", "cd /opt/x && A=1 sh -c 'pytest tests/test_x.py --snapshot-update'", DENY),
+        # Outside the roots git passes only when all that could point it at a repo is known.
+        (False, "Bash", f"cd /opt/x && export GIT_DIR={rx}/.git; git commit -m y", DENY),
+        (False, "Bash", f"cd /opt/x && GIT_WORK_TREE={rx} git checkout -- .", DENY),
+        (False, "Bash", f"cd /opt/x && GIT_COMMON_DIR={rx}/.git git commit -m y", DENY),
+        (False, "Bash", "cd /opt/x && read GIT_DIR < f; export GIT_DIR; sh -c 'git commit -m y'",
+         DENY),
+        (False, "Bash", f"cd /opt/x && git --git-dir={rx}/.git commit -m y", DENY),
+        (False, "Bash", f"cd {scratch} && git --work-tree {rx} checkout -- .", DENY),
+        (False, "Bash", f"cd /opt/x && git --bare --git-dir={rx}/.git commit -m y", DENY),
+        (False, "Bash", f"cd /opt/x && git --no-optional-locks -C {rx} commit -am y", DENY),
+        (False, "Bash", f"cd /opt/x && git --unknown -C {rx} commit -am y", DENY),
+        (False, "Bash", f"cd /opt/x && git -c core.worktree={rx} checkout -- .", DENY),
+        (False, "Bash", "cd /opt/x && git -c alias.x='!f' x", DENY),
+        (False, "Bash", f"cd /opt/x && git init --separate-git-dir={rx}/.git", DENY),
+        (False, "Bash", f"cd /opt/x && git init --se={rx}/.git && git commit -am y", DENY),
+        (False, "Bash", f"cd /opt/x && git init --se {rx}/.git", DENY),
+        (False, "Bash", f"cd /opt/x && git clone --separate-git-dir={rx}/.git https://h/a.git y",
+         DENY),
+        (False, "Bash", f"cd /opt/x && git clone --separate-git-dir {rx}/g https://h/a.git y",
+         DENY),
+        (False, "Bash", f"cd /opt/x && git clone --sep {rx}/g https://h/a.git y", DENY),
+        (False, "Bash", f"cd /opt/x && GIT_TRACE={rx}/t.log git commit -m y", DENY),
+        (False, "Bash", f"cd /opt/x && V=GIT_; export \"${{V}}DIR={rx}/.git\"; git commit -m y",
+         DENY),
+        (False, "Bash", f"GIT_TRACE={rx}/t.log git status", DENY),
+        (False, "Bash", f"GIT_TRACE={scratch}t.log git status", None),
+        (False, "Bash", "GIT_TRACE=1 git status", None),
+        (False, "Bash", f"GIT_TRACE={rx}/t.log sh -c 'git status'", DENY),
+        (False, "Bash", f"export GIT_TRACE2_EVENT={rx}/t.log; git status", DENY),
+        (False, "Bash", "cd /opt/x && export \"$V\"; git commit -m y", DENY),
+        (False, "Bash", "cd /opt/x && export A=$B; git commit -m y", None),
+        (False, "Bash", f"cd /opt/x && git worktree add {rx}/w", DENY),
+        (False, "Bash", f"cd /opt/x && git format-patch -o{rx}/p HEAD~1", DENY),
+        (False, "Bash", "cd /opt/x && git init \"$D\"", DENY),
+        (False, "Bash", f"cd /opt/x && git apply --unsafe-paths --directory={rx} p.diff", DENY),
+        (False, "Bash", "cd /opt/x && git apply p.diff && git reflog delete HEAD@{1}", None),
+        (False, "Bash", "cd /opt/x && git commit -am 'fix: a b' && git tag v1", None),
+        (False, "Bash", "cd /opt/x && GIT_AUTHOR_NAME=a git -c user.name=b commit -m \"$M\"", None),
+        (False, "Bash", "cd /opt/x && git --git-dir=/opt/y/.git commit -m y", None),
+        (False, "Bash", "cd /opt/x && git init y && git worktree add ../z", None),
+        (False, "Bash", "cd /opt/x && git -c core.editor=vim", None),
+        (False, "Bash", "git --no-optional-locks status", None),
+        (False, "Bash", f"git --git-dir={rx}/.git log", None),
+        # A program built at run time may change any repo.
+        (False, "Bash", f"cd /opt/x && set -- git -C {rx} commit -m x; \"$@\"", ASK),
+        (False, "Bash", "cd /opt/x && $TOOL install", ASK),
+        (False, "Bash", "cd /opt/x && \"$DIR/bin/pip\" install x", None),
+        # A body may run the words after it, which its own text never shows.
+        (False, "Bash", f"cd /opt/x && sh -c '\"$@\"' _ git -C {rx} commit -m x", ASK),
+        (False, "Bash", f"cd /opt/x && sh -c 'exec \"$@\"' _ rm -rf {rx}/README.md", ASK),
+        (False, "Bash", f"cd /opt/x && sh -c '$0' 'git -C {rx} commit -m x'", ASK),
+        # What the outer command sets reaches the body.
+        (False, "Bash", f"cd /opt/x && KREW_ROOT={rx}/k sh -c 'kubectl krew install ctx'", DENY),
+        (False, "Bash", f"cd {scratch} && HOME={rx} sh -c 'mkdir -p ~/d'", DENY),
+        (False, "Bash", "HOME=/x sh -c 'mkdir -p ~/.cache/d'", DENY),
+        (False, "Bash", f"KREW_ROOT={rx}/k sh -c 'kubectl krew install ctx'", DENY),
+        (False, "Bash", "FOO=1 sh -c 'pytest tests'", None),
+        # A GOFLAGS set in the body or on the shell is judged as one on the go command.
+        (False, "Bash", "sh -c 'GOFLAGS=-mod=mod go test ./...'", DENY),
+        (False, "Bash", "GOFLAGS=-mod=mod sh -c 'go test ./...'", DENY),
+        (False, "Bash", "GOFLAGS=-mod=mod sh -c 'go vet ./...'", DENY),
+        (False, "Bash", "env GOFLAGS='-v -mod=mod' sh -c \"bash -c 'go test ./...'\"", DENY),
+        (False, "Bash", "GOFLAGS=-v sh -c 'go test ./...'", None),
+        (False, "Bash", "GOFLAGS=-mod=mod sh -c 'echo go'", None),
+        (False, "Bash", f"cd {scratch}d && GOFLAGS=-mod=mod sh -c 'go test ./...'", None),
+        (False, "Bash", f"cd {scratch}d && GOFLAGS=-mod=mod sh -c 'cd {rx} && go test ./...'",
+         DENY),
+        (False, "Bash", f"cd {scratch}d && GOFLAGS='-mod=mod -modfile={rx}/go.mod' "
+                        "sh -c 'go test ./...'", DENY),
+        # A clone in a body never gets past the clone check unasked.
+        (False, "Bash", "cd /opt/x && sh -c 'git clone https://h/a/b.git'", DENY),
         (False, "Bash", "cd /opt/x && git stash", None),
         (False, "Bash", "cd /opt/x && go generate ./...", DENY),
         (False, "Bash", f"cd {home} && pip install x", None),
@@ -2232,10 +2494,12 @@ def run_selftest(fixtures):
         ("git fetch origin x:refs/cr/a main:main", BASH_REFUSAL),
         (f"git fetch origin x:refs/cr/a && touch {rx}/f", BASH_REFUSAL),
     ]
+    reason_cases += [("cd /opt/x && $TOOL install", (ASK, BUILT_PROGRAM_REASON))]
     for command, expected in reason_cases:
         got = decide_call("Bash", {"command": command}, False,
                           os.path.join(REPO_ROOTS[0], "no-repo"))
-        check(f"reason {command}", got, (DENY, expected))
+        check(f"reason {command}", got,
+              expected if isinstance(expected, tuple) else (DENY, expected))
     check("a clone outside the roots names them",
           clone_outside_roots_reason(), "clones a repo outside ~/repos, ~/.claude, where the "
           "gate would not guard it")
@@ -2324,6 +2588,10 @@ def run_selftest(fixtures):
     with open(os.path.join(scratch_dir, "indent.diff"), "w") as f:
         f.write("--- f.md\n+++ f.md\n@@ -1 +1 @@\n-a\n+b\n"
                 " --- README.md\n +++ README.md\n @@ -1 +1 @@\n -a\n +b\n")
+    linked = os.path.join(fixtures, "linked")
+    os.makedirs(linked)
+    with open(os.path.join(linked, ".git"), "w") as f:
+        f.write(f"gitdir: {on_main}/.git/worktrees/linked\n")
     GATE_SCRATCH_ROOTS = (os.path.realpath(scratch_dir) + "/",)
     REPO_ROOTS = (os.path.realpath(root) + "/",)
     gate_cases = [
@@ -2443,6 +2711,9 @@ def run_selftest(fixtures):
         ("Bash", {"command": "git commit -m x"}, DENY),
         ("Bash", {"command": f"git -C {on_main} stash"}, DENY),
         ("Bash", {"command": f"git -C {scratch_dir} init -q"}, None),
+        # A worktree's .git is a file that names the repo its commits land in.
+        ("Bash", {"command": f"git -C {linked} commit -m x"}, DENY),
+        ("Bash", {"command": f"cd {linked} && git --no-pager log"}, None),
         ("Bash", {"command": f"git clone https://example.com/r.git {scratch_dir}/r"}, None),
         ("Bash", {"command": f"cd {scratch_dir} && git clone https://example.com/r.git"},
          None),

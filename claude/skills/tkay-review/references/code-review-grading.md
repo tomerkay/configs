@@ -30,7 +30,7 @@ The four colours, the bar each one sets and how one is picked are
 #### F3 · 🧪 UNTESTED: <the claim only a run proves>
 ```
 
-A departure from `clean-code.md` keeps the colour the checklist below gives it.
+A departure from `clean-code.md` or `tests.md` keeps the colour the checklist below gives it.
 
 **Who introduced it does not change the colour, and only sometimes where it goes:**
 
@@ -67,12 +67,12 @@ A departure from `clean-code.md` keeps the colour the checklist below gives it.
   - Clever code a plain version replaces with the same behaviour → 🟡. Clever code hiding a bug you traced → 🔴 for the bug, and the plain version is the fix.
   - Suspicious logic you traced and it's genuinely wrong → 🔴. Suspicious logic you can't prove either way → 🟠, and say what would prove it.
   - Perf: measurable regression on a hot path → 🟠 minimum. Cold path → 🟡.
-  - The test rule: a test pins a promise - a behaviour the component's callers rely on, never each function behind it. "Tests check the contract, not the code" in `clean-code.md` says what a good one checks.
+  - The test rule: a test pins a promise - a behaviour the component's callers rely on, never each function behind it. `tests.md` says what a good one checks.
     - **No test**: a promise the branch adds or changes with no test through the component's public interface → 🟠 when a unit test could fail on the code without it. A bug fix is one, with the bug as the promise. When no unit test could - a race, a behaviour only a live cluster shows, a change to config alone - it is 🟡, and a bracket after the finding's tag names which of those it is. A test the spec names that the branch does not have is a "No test" finding too, and that one is 🟠 whatever kind of test it is.
     - **Every test the branch adds or changes is asked these questions**, the first two from Google's [What to look for in a code review](https://google.github.io/eng-practices/review/reviewer/looking-for.html):
       - **Would it fail if the promise broke?** A test that cannot (the expected value computed with the code's own formula, the unit under test mocked out, an exception swallowed) → 🟠.
       - **Does it pin only what is promised?** A test that goes red when something nobody promised changes (private state, mocked internals, a whole-object snapshot, an outside service's format) → 🟡, with the fix "pin only the promise".
-      - **Does it give the same result on every run?** A test whose result can change with no change to the code (a sleep to wait for something, the live clock, unseeded randomness, state another test leaves behind, a retry around it) → 🟠. "The same code gives the same result" in `clean-code.md` says how to fix it.
+      - **Does it give the same result on every run?** A test whose result can change with no change to the code (a sleep to wait for something, the live clock, unseeded randomness, state another test leaves behind, a retry around it) → 🟠. "The same code gives the same result" in `tests.md` says how to fix it.
       - **Is it the lightest test that pins the promise?** An end-to-end run where a unit test would pin it, and the spec did not name it → 🟡, with the fix "the lighter test".
       - **Does it pin something no other test does?** A test of nothing the component promises, or of a promise another test already pins → 🟡, with the fix "delete it" - the other test, when the spec names this one.
 - **Still report the nits.** NICE TO HAVE ≠ "don't mention". They come last, after every finding that blocks, where they can't be mistaken for real problems. A commit with only ⚪ nits is clean, and its ✅ Ship it says so.
@@ -181,7 +181,7 @@ Each category below has a **default severity** - deviate only with a stated reas
    - Consistent formatting across similar log messages?
 
 6. **Design and implementation** [default: the row's usual colour in "The Design and Implementation tables" in `code-review.md`]
-   - **Ask every rule of `clean-code.md` of the change**, and give each its call.
+   - **Ask every rule of `clean-code.md` and `tests.md` of the change**, and give each its call.
    - Should things be ordered or grouped differently? Any TODOs or FIXMEs that shouldn't be there?
    - A name that only a comment explains is the wrong name: make it longer or split it. When a diff changes what a field means, grep every reader of it.
    - Flag every redundant comment, one that states the obvious or repeats what the code or a log says, and every parameter defined but never used.

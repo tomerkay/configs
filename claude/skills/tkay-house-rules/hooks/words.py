@@ -31,7 +31,7 @@ import sys
 
 import command_parser
 from command_parser import (
-    CHDIR_PROGRAMS, ENV_ASSIGN_RE, OUTSIDE_ASKS, PYTHON_RE, READ_ONLY_SCRIPTS, Outside,
+    CHDIR_PROGRAMS, ENV_ASSIGN_RE, OUTSIDE_ASKS, PYTHON_RE, READ_ONLY_SCRIPTS, SHELLS, Outside,
     cd_sticks, cd_target, changes_file, command_lines, effects_outside_repos, env_chdir,
     git_subcommand_args, has_flag, help_only, invocations, parse_line, positionals,
     program_of, python_run, python_script, resolved_dir, shell_body, split_prefix,
@@ -201,7 +201,7 @@ def script_of(words):
     if not words:
         return None
     prog, args = program_of(words), words[1:]
-    if prog in ("bash", "sh", "zsh", "dash"):
+    if prog in SHELLS:
         if shell_body(args) is not None:
             return None
         pos = positionals(args)
@@ -485,7 +485,7 @@ def script_decisions(command, cwd, exported=None):
             # env's -C moves where the program runs, not the shell.
             seg_here = env_chdir(here, segment)
             inner_at, inner = uv_run_command(seg_here, words)
-            if inner and program_of(inner) in ("bash", "sh", "zsh", "dash"):
+            if inner and program_of(inner) in SHELLS:
                 body = shell_body(inner[1:])
                 if body is not None:
                     handed = dict(exported)

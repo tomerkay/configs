@@ -31,6 +31,36 @@ GENERIC_CASES = [
     ("curl -sX DELETE https://h/x", DANGER),
     ("curl -sX GET https://h/x", READ),
     ("curl -sd a=1 https://h/x", WRITE),
+    # codesign and plutil read when they check or print, and write when they sign or convert.
+    ("codesign --verify --deep /Applications/X.app", READ),
+    ("codesign -dvvv --entitlements :- /Applications/X.app", READ),
+    ("codesign -d --entitlements out.plist X.app", WRITE),
+    ("codesign -d --extract-certificates X.app", WRITE),
+    ("codesign --force --deep --sign - X.app", WRITE),
+    ("codesign -v --remove-signature X.app", WRITE),
+    ("plutil -extract CFBundleIdentifier raw X.app/Contents/Info.plist", READ),
+    ("plutil -p Info.plist", READ),
+    ("plutil Info.plist", READ),
+    ("plutil -convert json -o - Info.plist", READ),
+    ("plutil -convert json Info.plist", WRITE),
+    ("plutil -extract K xml1 Info.plist", WRITE),
+    ("plutil -extract K raw -o out Info.plist", WRITE),
+    ("plutil -convert json -- -o - Info.plist", WRITE),
+    ("plutil -replace K -string v Info.plist", WRITE),
+    # git's options that take no value change nothing of what its subcommand does.
+    ("git --no-optional-locks status", READ),
+    ("git --literal-pathspecs -C /x log", READ),
+    ("git --no-optional-locks commit -m x", WRITE),
+    # A trace variable that names a file makes a git read write it.
+    ("GIT_TRACE=/x/t.log git status", WRITE),
+    ("env GIT_TRACE_PACKET=~/t.log git log", WRITE),
+    ("export GIT_TRACE=/x/t.log", WRITE),
+    ("GIT_TRACE=1 git status", READ),
+    # split writes its pieces as files, with no option needed.
+    ("split -l 1 README.md out_", WRITE),
+    # A manual page cleaned up for a search is a read all the way through.
+    ("man codesign | col -b | sed -n '1,330p' | grep -n -i output", READ),
+    ("nm -g libx.dylib | col -b > out.txt", WRITE),
     # caffeinate's options are not the program it runs.
     ("caffeinate -i go vet ./x", READ),
     ("caffeinate -dims -t 600 rm -rf /etc", DANGER),

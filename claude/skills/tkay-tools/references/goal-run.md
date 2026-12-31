@@ -196,6 +196,19 @@ Ask me only for that, for the slow checks, for what a step above
 puts to me, and for what none of this answers: the repo and the files
 that must never be staged.
 
+**One request is one goal, and splitting it is never offered.** A goal
+is split only when I ask for that in words that name the split - "make
+it two goals", "one goal per night". Nothing else puts the work to me
+in pieces: no question before handover, no pick among options, no
+second goal file, and no goal that builds a part and leaves the rest.
+When you judge the work better run as several goals - more than one
+night holds, a part that waits on a step only I can take - the goal is
+still written whole, and the reply that hands it over says, in one line
+that asks nothing, that you recommend several goals, where you would
+cut and why. That line is a note and never a question: no yes of mine
+to anything else in the reply splits the goal, and neither does my
+silence.
+
 **The goal is written into a markdown file in a scratch directory that
 outlives the session, and the reply never prints it** - I open the file
 and copy from it. The file opens with "Run these, in order": each step
@@ -253,12 +266,19 @@ taught it, a goal that sent itself to a new session:
   rule the run needs and the goal left out shows as a missing line.
 - **Drawbacks:** two or three one-line bullets on where it may stall, what
   it will not catch and what it decides without me, then one for each
-  slow check I declined, with what it leaves uncovered.
+  slow check I declined, with what it leaves uncovered, and one for a
+  split you recommend and I did not ask for, with where you would cut.
 
 **The reply says in one line what the goal builds and names the goal
 file by its full path.** The `/goal` line names the plan or the
-request and the goal file for the run to read first, and states the stop
-condition in full - each of the three states a suite may end in, the
+request and the goal file for the run to read first. **It says the
+cycles in its own words, never by pointing at the goal file**: up to
+three, each a CR, its fixes and then the suites, ending at the first
+cycle whose suites phase made no commits, or at the third and its final
+CR - so the line alone shows me how many rounds the run owes, and the
+goal's checker holds every reply against it. It then states the stop
+condition in full - that the cycles ended, in one of those two ways,
+each of the three states a suite may end in, the
 waiting one for any recorded reason, and the last CR's two ends, its call
 or its review waiting on me, and, in a goal with the screenshots step,
 every state screenshotted or named as not taken - as things the

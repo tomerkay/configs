@@ -6,10 +6,14 @@ hooks:
     - hooks:
         - type: command
           command: 'python3 "${CLAUDE_PLUGIN_ROOT}/hooks/fence-shape.py"'
+        - type: command
+          command: 'python3 "${CLAUDE_PLUGIN_ROOT}/hooks/context-offer.py"'
   UserPromptSubmit:
     - hooks:
         - type: command
           command: 'python3 "${CLAUDE_PLUGIN_ROOT}/hooks/reading-list-reminder.py"'
+        - type: command
+          command: 'python3 "${CLAUDE_PLUGIN_ROOT}/hooks/context-offer.py"'
 ---
 
 # Reply shapes
@@ -39,6 +43,7 @@ drawn from code illustrates a rule and never narrows it.
 | shows how a change or a thing will look | `references/before-and-after.md` |
 | is anything but a fact, a yes or a no, or a single short paragraph | `references/tldr.md`, already below |
 | answers a request for work that would spend tokens in bulk | `references/token-warnings.md` |
+| answers a prompt that came with a line saying how full the context is, or a request for work that would probably fill the context | `references/context-offer.md` |
 | ends while work of yours still runs and will wake you when it ends | `references/still-working.md` |
 | ends - what its last lines show of where the session stands | `references/closing.md`, already below |
 
@@ -52,7 +57,18 @@ once the skill is loaded, and sends a reply back once when one is broken.
 One more puts a line beside every prompt after the skill is loaded that
 looks like several items, reminding that the reading list comes before
 the first tool call; the prompt that comes before the skill is loaded
-gets no reminder, and neither does another agent's report.
+gets no reminder, and neither does another agent's report. A third
+puts a line beside a prompt I typed when the context is nearly full,
+once each time it fills and never in a session it saw set a goal or
+one that has a scheduled job, which it notes when a reply ends. When a
+reply ends, it also shows me a message for each compaction since the
+last reply ended, with the tokens before and after; its docstring says
+how to switch it off. How much room the context has left
+is printed by:
+
+```
+python3 ${CLAUDE_SKILL_DIR}/hooks/context-offer.py --room
+```
 
 **A reply sent back is written again whole when it is short, and
 corrected when it is long.** A hook runs when the reply ends, so the

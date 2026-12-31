@@ -7,11 +7,12 @@ this session's directory under `~/.cache/claude-handoff`**: scratch,
 intermediate output, a script, a snapshot, a staged copy, a message file.
 The session directory is named `<YYYY-MM-DD>-<slug>` after the day and the
 session's work, spelled as `naming.md` says. The fork's
-subdirectory is the first 8 characters of
-the session ID in the harness's scratchpad path. A new session is one
-fork. A forked session inherits the conversation and the session
-directory's name, but gets a session ID of its own, so it writes in a
-subdirectory of its own. A subagent is not a fork: it writes in the
+subdirectory is the first 8 characters of the session ID, which the
+session's shell holds in `CLAUDE_CODE_SESSION_ID`; an ID read off a path
+may be that of a session since cleared. A new session is one fork. A
+forked session inherits the conversation and the session directory's
+name, but gets a session ID of its own, so it writes in a subdirectory of
+its own. A subagent is not a fork: it writes in the
 subdirectory of the fork that spawned it. Nothing is written at the top
 level of `~/.cache/claude-handoff` or of the session directory. Create
 either directory if it is missing.

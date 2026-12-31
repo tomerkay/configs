@@ -10,8 +10,8 @@ one.
 `code-review-grading.md`, `code-review-todo.md` and
 `code-review-cases.md`, give, but for every
 section "The CR's sections" in `code-review.md` tags *judges running
-code*, and the rules that judge only code - `clean-code.md` and
-`security.md`, which a doc review does not read. Every other section, the
+code*, and the rules that judge only code - `clean-code.md`, `tests.md`
+and `security.md`, which a doc review does not read. Every other section, the
 doc checks of "Docs in the change" in `code-review-grading.md` and the
 Summary with its section calls included, is written as those four files
 give it, so a section the CR gains or loses is gained or lost here too.

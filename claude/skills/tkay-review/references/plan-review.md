@@ -267,7 +267,8 @@ The worst finding decides it, in the order ❌, 🔧, 🧪, ✅:
 | `🧪 Build after a spike (<the run or the experiment>)` | no 🔴 or 🟠, and a 🧪: a claim only a run the reviewer could not make, or a prototype, settles |
 | `❌ Back to design (<the problem or the architecture>)` | the problem is the wrong one, or the architecture fails a concrete scenario no edit fixes |
 
-**(🍰 No brainer)** may follow ✅ Build it and ❌ Back to design, on the
-judgement `assessment.md` gives. **A Plan Profile whose Evidence reads
-DOUBTFUL, REFUTED or UNKNOWN never gets ✅ Build it**, as no such Profile
-gets a go-ahead in a CR.
+**(🍰 No brainer)** may follow ✅ Build it and ❌ Back to design, and
+**(🐇 Rabbit hole)** may follow every call, both on the judgement
+`assessment.md` gives. **A Plan Profile whose Evidence reads DOUBTFUL,
+REFUTED or UNKNOWN never gets ✅ Build it**, as no such Profile gets a
+go-ahead in a CR.

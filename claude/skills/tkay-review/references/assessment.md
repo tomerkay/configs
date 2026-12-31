@@ -168,8 +168,8 @@ because of the harm hides that cost.
   outage, a leak. It follows ❌❌ Strongly don't, ❌ Don't or ⚖️ Close
   call.
 
-A harm badge goes after the reason in brackets and before 🍰, each in its
-own brackets. The case that taught it:
+A harm badge goes after the reason in brackets, then 🐇, then 🍰, each in
+its own brackets. The case that taught it:
 
 ```
 a hotfix that stops a live leak by rewriting a hot path that may break
@@ -180,6 +180,19 @@ a hotfix that stops a live leak by rewriting a hot path that may break
 **The call and the Evidence never stand in for each other.** Doubt about
 whether the change works is the Evidence in its Profile, never a ⚖️ Close
 call, and a change you are sure works is not a stronger call for it.
+
+**(🐇 Rabbit hole)** follows any call when the work has to find something
+out first and nobody can say yet how far that goes: it may turn into long
+research. It is a fact I should know before I answer, neither good nor
+bad, and it never moves the call.
+
+- **It is not Size or Difficulty**, which rate the work with the facts
+  known: a huge rename whose every step is known never earns it, and a
+  one-line fix for a crash nobody can explain does.
+- **It is not Evidence**, which says how well a claim is backed: a doubt
+  one test settles is Evidence alone.
+- **The badge names no hole.** What has to be found out is one plain
+  sentence in the text around the assessment, so the call stays short.
 
 **(🍰 No brainer)** follows a call when the call is easy as well as right:
 what it asks is plain, nothing argues the other way, and I would gain

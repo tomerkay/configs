@@ -93,16 +93,17 @@ READ_PROGRAMS = {
     "bzcat", "xzcat", "dig", "nslookup", "host", "ping", "traceroute", "mtr", "whois",
     "journalctl", "kustomize", "mypy", "pyright", "flake8", "pylint", "shellcheck",
     "yamllint", "hadolint", "glow", "bat", "fzf", "tldr", "man", "info", "cksum", "iconv",
-    "look", "join", "split", "fmt", "pr", "tac", "expr", "let", "arch", "nproc", "sysctl",
+    "look", "join", "fmt", "pr", "tac", "expr", "let", "arch", "nproc", "sysctl",
     "ifconfig", "ip", "route", "arp", "ioreg", "system_profiler", "pbpaste", "mdfind",
-    "gofmt", "gpg",
+    "gofmt", "gpg", "col", "colrm", "unexpand", "ul", "sum", "apropos", "whatis", "manpath",
+    "vm_stat", "w", "who", "last", "nm", "size", "otool", "groups", "users", "logname", "ncal",
+    "zipinfo",
 }
-# `split`, `gpg`, `iconv` write files only with explicit output options the handlers below catch.
 
 WRITE_PROGRAMS = {
     "cp", "mv", "mkdir", "touch", "ln", "install", "patch", "tee", "truncate", "chmod", "chown",
     "chgrp", "zip", "gzip", "gunzip", "bzip2", "xz", "open", "osascript", "code", "vim", "nvim",
-    "vi", "nano", "emacs", "ssh", "scp", "sftp", "source", ".", "eval", "uvx", "pipx",
+    "split", "vi", "nano", "emacs", "ssh", "scp", "sftp", "source", ".", "eval", "uvx", "pipx",
     "psql", "mysql", "sqlite3", "redis-cli", "mongosh", "perl", "ruby", "node", "deno", "bun",
     "pre-commit", "kubectx", "kubens", "k9s", "pbcopy", "say", "afplay", "xattr",
     "defaults", "crontab", "ollama",
@@ -266,14 +267,28 @@ def generic_verbs(args):
     return WRITE
 
 
+GIT_VALUE_GLOBALS = {"-C", "-c", "--git-dir", "--work-tree"}
+# git's global options that take no value and name no place.
+GIT_FLAG_GLOBALS = {"--no-pager", "-P", "-p", "--paginate", "--no-optional-locks",
+                    "--literal-pathspecs", "--glob-pathspecs", "--noglob-pathspecs",
+                    "--icase-pathspecs", "--no-replace-objects", "--no-lazy-fetch", "--no-advice"}
+
+
+def git_global_width(word):
+    """How many words one of git's own options takes up ahead of the subcommand, or 0 for a
+    word that is none the parser knows."""
+    if word in GIT_VALUE_GLOBALS:
+        return 2
+    return int(word in GIT_FLAG_GLOBALS or word.startswith(("--git-dir=", "--work-tree=")))
+
+
 def git_subcommand_args(args):
     """The git subcommand and its arguments, with the global options ahead of it removed."""
     rest = list(args)
     # GOTCHA: only the words ahead of the subcommand are git's own. After it, a word shaped
     # like --git-dir= is the subcommand's: archive's -o value, merge-file's -L label.
-    while rest and (rest[0] in ("-C", "-c", "--git-dir", "--work-tree", "--no-pager", "-P")
-                    or rest[0].startswith(("--git-dir=", "--work-tree="))):
-        rest = rest[2:] if rest[0] in ("-C", "-c", "--git-dir", "--work-tree") else rest[1:]
+    while rest and git_global_width(rest[0]):
+        rest = rest[git_global_width(rest[0]):]
     return rest
 
 
@@ -1301,6 +1316,43 @@ def classify_defaults(args):
     return READ if pos and pos[0] in ("read", "read-type", "domains", "find") else WRITE
 
 
+# The codesign options that check or show a signature and write no file: --entitlements,
+# --file-list and -r write to the path they are given, unless it is `-`.
+CODESIGN_READ_RE = re.compile(r"-[dv]+|--(verify|display|deep|all-architectures|xml)"
+                              r"|--(verbose|strict)(=.*)?|-r-")
+CODESIGN_STDOUT_VALUES = {"--entitlements": ("-", ":-"), "--file-list": ("-",)}
+
+
+def classify_codesign(args):
+    checks = any(re.fullmatch(r"-[dv]+|--verify|--display", a) for a in args)
+    i = 0
+    while i < len(args):
+        if args[i] in CODESIGN_STDOUT_VALUES:
+            if args[i + 1:i + 2] and args[i + 1] in CODESIGN_STDOUT_VALUES[args[i]]:
+                i += 2
+                continue
+            return WRITE
+        if args[i].startswith("-") and not CODESIGN_READ_RE.fullmatch(args[i]):
+            return WRITE
+        i += 1
+    return READ if checks else WRITE
+
+
+def classify_plutil(args):
+    """plutil's first argument names what it does, and a file there means a syntax check.
+    Only `-o -` keeps a converted plist, or one extracted as a plist, off the file it read."""
+    options = args[:args.index("--")] if "--" in args else args
+    outputs = [options[i + 1:i + 2] for i, a in enumerate(options) if a == "-o"]
+    if any(o != ["-"] for o in outputs) or has_flag(options, "-e", "-header"):
+        return WRITE
+    op = options[0] if options else ""
+    if op in ("-p", "-lint", "-type", "-help") or (op and not op.startswith("-")):
+        return READ
+    if op == "-extract" and options[2:3] == ["raw"]:
+        return READ
+    return READ if op in ("-extract", "-convert") and outputs else WRITE
+
+
 def classify_crontab(args):
     return READ if has_flag(args, "-l") else WRITE
 
@@ -1394,6 +1446,8 @@ HANDLERS = {
     "openssl": classify_openssl,
     "op": classify_op,
     "defaults": classify_defaults,
+    "codesign": classify_codesign,
+    "plutil": classify_plutil,
     "crontab": classify_crontab,
     "sysctl": classify_sysctl,
     "nvidia-smi": classify_nvidia_smi,
@@ -1417,10 +1471,11 @@ def unknown_programs_as(level):
         _unknown_level = previous
 
 
+SHELLS = {"bash", "sh", "zsh", "dash"}
 # Programs that hand their arguments to another command, so a trailing `--help` is that
 # command's argument and asks for no help at all.
-RUNNERS = {"bash", "sh", "zsh", "dash", "python", "python3", "node", "perl", "ruby", "deno",
-           "bun", "uv", "uvx", "npx", "bunx", "xargs", "find", "env", "make", "gmake"}
+RUNNERS = SHELLS | {"python", "python3", "node", "perl", "ruby", "deno", "bun", "uv", "uvx",
+                    "npx", "bunx", "xargs", "find", "env", "make", "gmake"}
 
 
 def help_only(prog, args):
@@ -1561,14 +1616,25 @@ def exports_python_env(command):
     return False
 
 
+def git_trace_files(words):
+    """The files the GIT_TRACE variables a segment sets make git write its trace into."""
+    prefix, program = split_prefix(words)
+    if program and program_of(program) in ("export", "declare", "typeset"):
+        prefix = prefix + program[1:]
+    return [w.split("=", 1)[1] for w in prefix if re.match(r"GIT_TRACE\w*=[/~$]", w)]
+
+
 def classify_words(words):
+    traces = git_trace_files(words)
     prefix, words = split_prefix(words)
     if not words:
-        return READ
+        return WRITE if traces else READ
     prog = program_of(words)
     if prog in LOOP_HEADERS:
         return READ
     level = classify_program(prog, words[1:])
+    if traces:
+        level = worst(level, WRITE)
     # env's -P finds the program on a path the command names, so any file can run.
     if "env" in prefix and "-P" in prefix[prefix.index("env"):]:
         level = worst(level, RUNS_CODE)
@@ -1958,7 +2024,7 @@ def invocations_in(words):
         return
     args = words[1:]
     yield prog, args
-    if prog in ("bash", "sh", "zsh", "dash"):
+    if prog in SHELLS:
         body = shell_body(args)
         if body is not None:
             yield from invocations(body)

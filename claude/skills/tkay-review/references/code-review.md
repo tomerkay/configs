@@ -1,9 +1,9 @@
 # Code Review Standards
 
-**Read `severity.md` before the first finding, and `clean-code.md` and
-`security.md` too in every review but a doc review.** The last two define
-clean code, and `severity.md` how bad a departure is; this file says how
-to report one.
+**Read `severity.md` before the first finding, and `clean-code.md`,
+`tests.md` and `security.md` too in every review but a doc review.** The
+last three define clean code, and `severity.md` how bad a departure is;
+this file says how to report one.
 
 **`code-review-grading.md`, beside this file, is read before the code, in
 every review**: it says how a finding is graded and what to inspect.
@@ -61,10 +61,10 @@ branch and whatever it was given:**
 4. `# Contract`, `# Readiness`, `# Incidents` - whether it keeps the
    promises its spec makes for the running software; see "The spec
    tables". *Judges running code.*
-5. `# Design` and `# Implementation` - every rule of `clean-code.md`, and
-   the commits as a whole, held against the branch at the level its break
-   lives; see "The Design and Implementation tables". *Judges running
-   code.*
+5. `# Design` and `# Implementation` - every rule of `clean-code.md` and
+   `tests.md`, and the commits as a whole, held against the branch at
+   the level its break lives; see "The Design and Implementation
+   tables". *Judges running code.*
 6. `# Commits` - `## In short`, each commit in one line, then `## In
    detail`, each commit's review; see "The commits".
 7. `# 🎣 Bycatch` - what the review turned up on the way; see "The bycatch
@@ -290,6 +290,11 @@ on a CR call: harm a commit does is a 🔴 finding. The shape:
 🧪 Needs test (a run on a live cluster) (🚧 Soft blocker: untested) (🙌 Stops harm)   a hotfix for a live leak, traced, not yet run
 ```
 
+**(🐇 Rabbit hole)** may follow every commit, change, bycatch and branch
+call, on the same judgement `assessment.md` gives for a change: what the
+call asks for next, a fix or a test, may turn into research. A branch's
+call carries it when a change does.
+
 **The go-ahead floor.**
 
 - **A commit, bycatch or change whose Profile reads DOUBTFUL,
@@ -469,8 +474,8 @@ never folded into one row where a weak part hides behind a strong one.
 - **Each change carries a call on it as it stands at HEAD**, one of the
   change calls of "The calls and Profiles of a CR": what to do with this
   part, never whether the branch merges. The call carries nothing but its
-  bracket, which says what the change needs, and a 🙌 or 🍰 badge when it
-  earns one.
+  bracket, which says what the change needs, and a 🙌, 🐇 or 🍰 badge when
+  it earns one.
 - **The Change Profile judges the change as it lands**: whether it works
   once every commit it lives in is in, how much it touches and how hard it
   is to get right. A commit's Profile judges the commit alone, and what a
@@ -562,8 +567,9 @@ says", holding the status the spec claims.
 
 ### The Design and Implementation tables — before the commits, every CR
 
-**Every rule of `clean-code.md`, and the branch's git history as IM11,
-get a row at the level its break lives, in the same order in every CR**.
+**Every rule of `clean-code.md` and `tests.md`, and the branch's git
+history as IM11, get a row at the level its break lives, in the same
+order in every CR**.
 `# Design` judges the structure - who owns what, what state is kept and
 who writes it, how the parts call each other - and `# Implementation`
 judges the lines:
@@ -584,8 +590,9 @@ judges the lines:
 
 **The rows, in the order and with the numbers every CR gives them**, each
 with the section it judges - of `clean-code.md`, "same name" where the
-section is named as its rule is, or for **IM11** of the two commit
-standards - its usual colour and when a break of it blocks:
+section is named as its rule is, for **IM8** the whole of `tests.md`, or
+for **IM11** of the two commit standards - its usual colour and when a
+break of it blocks:
 
 | # | Rule | Section | Usual | Blocks (🟠, or 🔴 when the failure can be shown) when |
 |---|---|---|---|---|
@@ -604,6 +611,7 @@ standards - its usual colour and when a break of it blocks:
 | **DS13** | a value someone must change without a build is a knob, and only that | Knobs | 🟡 | an operator will need to change the value during an incident, and only a new build can |
 | **DS14** | a check is judged by what writes what it reads | A check that reads state another process writes | 🟠 | always: a write between the check's read and the act can leave the act wrong for good |
 | **DS15** | no halfway state | same name | 🟡 / 🟠 | judged for the case: an action taken while a change is halfway can leave the state wrong, or the change has no way out |
+| **DS16** | a person's setting is theirs to change | same name | 🟠 | a refusal that names the setting would have done, or the change comes with no warning the person will see |
 | **IM1** | no option, parameter or abstraction nobody asked for | Over-engineering | 🟡 | never, as **DS10** |
 | **IM2** | no value or logic written twice | One source of truth | 🟡 | as **DS11** |
 | **IM3** | internal names mean one thing, literally | A name means one thing, literally | 🟡 | never: only the next reader pays |
@@ -611,7 +619,7 @@ standards - its usual colour and when a break of it blocks:
 | **IM5** | the plain version wins | same name | 🟡 | never |
 | **IM6** | every bad path is counted, then logged | same name | 🟠 | always: a failure nobody can see |
 | **IM7** | a check costs what its answer is worth | same name | 🟡 | it sits on a hot path |
-| **IM8** | tests check the contract, not the code | same name | 🟡 | a 🟠 of the test rule in "Rules that keep the tags honest" in `code-review-grading.md` |
+| **IM8** | tests check the contract, not the code | `tests.md` | 🟡 | a 🟠 of the test rule in "Rules that keep the tags honest" in `code-review-grading.md` |
 | **IM9** | enums over strings | same name | 🟡 | a string value already misspelled somewhere |
 | **IM10** | on a hot path, a measurement decides the cost, both ways | Performance: the measurement decides, both ways | 🟠 | the code is on a hot path and builds costly state per call, or its cost grows faster than its input |
 | **IM11** | clean git history | `commit-boundaries.md`, and "Verifying a commit message" in `commits.md` | 🟡 / ⚪ | never |

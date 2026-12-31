@@ -15,3 +15,10 @@ read before it is given more time.
 
 The workaround expires when a plain `claude -p` call answers inside the
 sandbox with no host listed.
+
+**A `claude -p` call is rated a read only with both of its tool surfaces
+off**: `--tools ""` takes away the built-in tools, and `--disallowedTools
+'mcp__*'` the connectors. Any other call is rated a write, since the
+session it starts can edit files and post, and whatever holds a write
+back holds that call back too. A call that needs only the model's answer,
+or what a hook is shown, carries both flags from the first try.
